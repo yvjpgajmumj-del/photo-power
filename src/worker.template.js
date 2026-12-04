@@ -267,6 +267,7 @@ async function stripeHook(req, env) {
 }
 
 // ===== 集計ページ（運営者用） =====
+const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
 async function admin(env, url) {
   if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
   const db = env.DB, days = [];
@@ -283,10 +284,16 @@ async function admin(env, url) {
   for (const r of scn.results) (M[r.day] = M[r.day] || {}).scn = r.n;
   const row = d => `<tr><td>${d.slice(5).replace('-', '/')}</td><td>${g(d, 'pv')}</td><td>${g(d, 'vis')}</td><td>${g(d, 'scn')}</td><td>${g(d, 'scan_free') + g(d, 'scan_pm')}<small>${g(d, 'scan_pm') ? '（P' + g(d, 'scan_pm') + '）' : ''}</small></td><td>${g(d, 'buy')}</td></tr>`;
   const t = days[0];
-  return new Response(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>集計｜PHOTO POWER</title><style>body{margin:0;background:#0a1420;color:#eaf7fb;font:15px/1.6 system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:20px 14px 50px}h1{font-size:22px;margin:0 0 12px}.k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}.k div{background:#122332;border-radius:12px;padding:10px 12px}.k b{display:block;font-size:26px;color:#9ff0e6;font-variant-numeric:tabular-nums}.k span{color:#8fb0bf;font-size:13px}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:8px 4px;border-bottom:1px solid #244257;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:#8fb0bf;font-weight:400;font-size:12px}small{color:#ffd24a}p{color:#8fb0bf;font-size:12px}</style></head><body><main>
+  const sum = (k, n) => days.slice(0, n).reduce((a, d) => a + g(d, k), 0);
+  const srcRows = Object.keys(SRC_LABEL).map(k => [k, g(t, 'src:' + k), sum('src:' + k, 7), sum('src:' + k, 14)]).filter(r => r[3] > 0).sort((a, b) => b[3] - a[3] || b[1] - a[1]);
+  const srcTable = srcRows.length ? `<table><thead><tr><th>入口</th><th>今日</th><th>7日間</th><th>14日間</th></tr></thead><tbody>${srcRows.map(r => `<tr><td>${esc(SRC_LABEL[r[0]])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}<tr><td>うち挑戦状リンクから</td><td>${g(t, 'src_chal')}</td><td>${sum('src_chal', 7)}</td><td>${sum('src_chal', 14)}</td></tr></tbody></table>` : '<p>まだデータがありません（この機能を入れた後の訪問から数えます）。</p>';
+  return new Response(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>集計｜PHOTO POWER</title><style>body{margin:0;background:#0a1420;color:#eaf7fb;font:15px/1.6 system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:20px 14px 50px}h1{font-size:22px;margin:0 0 12px}h2{font-size:17px;margin:28px 0 6px}.k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}.k div{background:#122332;border-radius:12px;padding:10px 12px}.k b{display:block;font-size:26px;color:#9ff0e6;font-variant-numeric:tabular-nums}.k span{color:#8fb0bf;font-size:13px}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:8px 4px;border-bottom:1px solid #244257;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{color:#8fb0bf;font-weight:400;font-size:12px}small{color:#ffd24a}p{color:#8fb0bf;font-size:12px}</style></head><body><main>
 <h1>PHOTO POWER 集計</h1>
 <div class="k"><div><span>今日の訪問（表示回数）</span><b>${g(t, 'pv')}</b></div><div><span>今日来た人</span><b>${g(t, 'vis')}</b></div><div><span>今日のSCAN</span><b>${g(t, 'scan_free') + g(t, 'scan_pm')}</b></div><div><span>今日の購入</span><b>${g(t, 'buy')}</b></div>
 <div><span>これまでに来た人</span><b>${all || 0}</b></div><div><span>これまでの購入</span><b>${paid || 0}</b></div></div>
+<h2>どこから来たか</h2>${srcTable}
+<p>1回の訪問を1回と数えます。LINE・Instagram・TikTokなどはアプリ内で開いたときに見分けます。Safariで開き直された場合や、元のサイトが情報を渡さない場合は「直接」になります。</p>
+<h2>日ごとの数</h2>
 <table><thead><tr><th>日付</th><th>表示回数</th><th>来た人</th><th>SCANした人</th><th>SCAN回数</th><th>購入</th></tr></thead><tbody>${days.map(row).join('')}</tbody></table>
 <p>「来た人」は端末の数です（同じ人が別のスマホで来ると2人になります）。SCAN回数の（P）はプレミアムSCANの数。バックアップ済みのプレイヤー：${backups || 0}人。日付は日本時間。</p>
 </main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
@@ -312,6 +319,8 @@ export default {
       if (p === '/api/status' && req.method === 'GET') {
         const d = url.searchParams.get('d'); if (!okDev(d)) return json({ error: 'bad device' }, 400);
         ctx && ctx.waitUntil(bump(env.DB, 'v:' + d, jstDay(), 1).catch(() => {}));
+        const sm = /^([a-z]{1,12})(\.c)?$/.exec(url.searchParams.get('src') || '');
+        if (sm && ctx) { const k = SRC_LABEL[sm[1]] ? sm[1] : 'other'; ctx.waitUntil(stat(env.DB, 'src:' + k)); if (sm[2]) ctx.waitUntil(stat(env.DB, 'src_chal')); }
         return json(await status(env, d, await isTester(req, env)));
       }
       if (p === '/admin') return await admin(env, url);
