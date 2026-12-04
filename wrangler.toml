@@ -1,0 +1,11 @@
+# Cloudflareの設定。GitHubに送ると、Cloudflareが自動でデプロイする。
+name = "photo-power"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+# ダッシュボードで入れた変数を消さない（シークレットはもともと消えない）
+keep_vars = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "photo-power"
+database_id = "5ce96823-c303-49ec-a27d-1b392dc87c45"
