@@ -1,3 +1,4 @@
+// PHOTO POWER server (auto-deploy from GitHub)
 // PHOTO POWER サーバー（Cloudflare Workers 用・このファイル1つで動きます）
 // 必要な設定（Cloudflare の Worker → 設定 → バインディング／変数とシークレット）
 //   DB                    : D1 データベースのバインディング（必須）
