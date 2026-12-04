@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHOTO POWER</title>
+<meta name="theme-color" content="#0a1420">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PHOTO POWER">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="description" content="写真をSCANして、POWER値・ランク・必殺技を判定する無料のお遊びアプリ。あなたの写真に、力を。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PHOTO POWER">
+<meta property="og:description" content="写真をSCANして、POWER値・ランク・必殺技を判定。あなたの写真に、力を。">
+<meta property="og:url" content="__ORIGIN__/">
+<meta property="og:image" content="__ORIGIN__/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Noto+Sans+JP:wght@400;700;900&family=Noto+Sans+KR:wght@400;700;900&family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+/* VOICE: 近未来の写真SCANシステム。静かで精密、結果だけは派手に。
+   IDEA: スキャナーの計測パネル。写真を載せると測定が走る。
+   PICTURE: 写真そのものが主役。SCAN中はリングとスキャン線が重なる。
+   COLOUR and TYPE: ダークネイビー地＋シアン1色、白と淡い水色の文字。数字はChakra Petch、本文はNoto Sans。
+   LAYOUT: スマホ1カラム基準、最大480px幅で中央寄せ。ボタンは親指の届く下側に。 */
+:root{color-scheme:dark;--bg:#0a1420;--panel:#122332;--panel2:#183044;--line:#244257;--cy:#5fd3c4;--cy2:#9ff0e6;--ink:#eaf7fb;--mut:#8fb0bf;--od:#ff5fa2;--bt:#ffd24a;--f:"Noto Sans JP","Noto Sans KR","Noto Sans SC",system-ui,sans-serif}
+:root[lang=ko]{--f:"Noto Sans KR","Noto Sans JP",system-ui,sans-serif}:root[lang=zh-CN]{--f:"Noto Sans SC","Noto Sans JP",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#12283a 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.6 var(--f);overflow-x:clip;min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+.num,.en{font-family:"Chakra Petch",var(--f)}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--cy2);outline-offset:2px}
+.view{display:none}.view.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.top{display:grid;grid-template-columns:88px minmax(0,1fr) 88px;align-items:center;min-height:44px;margin-bottom:8px}
+.back{display:flex;align-items:center;gap:6px;color:var(--mut);min-height:44px}
+.ttl{font:700 17px "Chakra Petch",var(--f);text-align:center;letter-spacing:.03em}
+.hbtn{justify-self:end;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);color:var(--cy);font:700 18px "Chakra Petch"}
+.langbar{display:flex;justify-content:flex-end}
+.lang{display:flex;align-items:center;gap:6px;background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:0 12px;min-height:40px;color:var(--mut);font-size:14px}
+.lang select{color:var(--ink);font-size:16px;min-height:38px;padding-right:4px;-webkit-appearance:none;appearance:none}
+.lang select option{background:#122332}
+.hero{text-align:center;padding:12px 0 18px}
+.logo{width:54px;height:54px;margin:0 auto 10px;display:block}
+h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.02em;margin:0}
+.tag{color:var(--cy);font:500 14px "Chakra Petch",sans-serif;letter-spacing:.08em;margin:8px 0 2px}
+.sub{color:var(--mut);margin:0}
+.box{border:1.5px solid var(--cy);border-radius:20px;padding:18px;background:rgba(10,20,32,.6)}
+.box h2{text-align:center;font-size:20px;margin:0 0 4px}
+.left{text-align:center;color:var(--mut);font-size:14px;margin:0 0 12px}.left b{color:var(--cy2);font-family:"Chakra Petch"}
+.prevtag{display:block;text-align:center;font-size:12px;color:var(--bt);margin:-6px 0 10px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--panel);border-radius:16px;padding:24px 12px;min-height:150px;text-align:center;cursor:pointer}
+.drop b{font-size:17px}.drop small{color:var(--mut);font-size:13px}
+.btn{display:grid;place-items:center;width:100%;min-height:54px;border-radius:14px;background:var(--cy);color:#06222a;font-weight:900;font-size:17px;margin-top:14px;text-decoration:none;text-align:center;padding:6px 10px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:var(--panel2);color:var(--ink);font-weight:700;font-size:15px}
+.btn.xbtn{background:#000;color:#fff;border:1.5px solid #333;font-size:15px;display:flex;gap:8px;align-items:center;justify-content:center}
+.btn.gold{background:linear-gradient(90deg,#ffd24a,#ff9f5f);color:#2a1606}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.tile{background:var(--panel);border-radius:16px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;padding:8px;text-align:center}
+.tile svg{color:var(--cy)}.tile small{color:var(--mut);font-weight:400;font-size:12px}
+.note{color:var(--mut);font-size:13px;text-align:center;margin:14px 0 0}
+.lnk{color:var(--mut);text-decoration:underline;font-size:12px;min-height:36px;display:block;margin:6px auto 0}
+.foot{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:6px}.foot a{color:var(--mut);font-size:12px;min-height:36px;display:flex;align-items:center}
+.prev{position:relative;border-radius:16px;overflow:hidden;background:var(--panel);aspect-ratio:1/1}
+.prev img{width:100%;height:100%;object-fit:cover;display:block}
+.chg{position:absolute;right:10px;bottom:10px;background:rgba(10,20,32,.8);border-radius:999px;padding:8px 14px;font-size:13px;min-height:36px}
+.lbl{display:block;font-weight:700;margin:18px 0 8px}.lbl span{color:var(--mut);font-weight:400;font-size:13px}
+input[type=text]{width:100%;font:16px var(--f);color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;min-height:50px}
+input[type=text]:focus{border-color:var(--cy);outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);font-size:15px}
+.chip[aria-pressed=true]{border-color:var(--cy);background:rgba(95,211,196,.15);color:var(--cy2);font-weight:700}
+.pmsel{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--bt);background:rgba(255,210,74,.08);cursor:pointer;min-height:56px}
+.pmsel input{width:22px;height:22px;accent-color:#ffd24a;flex:none}.pmsel span{font-weight:700}.pmsel small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.scan{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1/1;background:#000}
+.scan img{width:100%;height:100%;object-fit:cover;filter:saturate(.6) brightness(.75)}
+.scan svg{position:absolute;inset:0;width:100%;height:100%}
+.ring{transform-origin:50% 50%;animation:spin 3s linear infinite}.ring.r2{animation-duration:5s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sline{position:absolute;left:0;right:0;height:3px;background:var(--cy2);box-shadow:0 0 18px 4px rgba(95,211,196,.7);animation:sl 1.4s ease-in-out infinite alternate}
+@keyframes sl{from{top:4%}to{top:95%}}
+.scan.od .sline{background:#ffc2dc;box-shadow:0 0 24px 8px rgba(255,95,162,.8)}.scan.od svg{stroke:var(--od)}
+.read{text-align:center;margin-top:18px}
+.read .num{font-size:44px;font-weight:700;color:var(--cy2);letter-spacing:.04em}
+.phase{color:var(--mut);min-height:26px}.phase.od{color:var(--od);font:700 20px "Chakra Petch";letter-spacing:.1em}
+.flags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.flag{font:700 14px "Chakra Petch";letter-spacing:.12em;padding:6px 12px;border-radius:8px;border:1.5px solid currentColor;animation:glow 1.6s ease-in-out infinite alternate}
+.flag.od{color:var(--od);background:rgba(255,95,162,.12)}.flag.bt{color:var(--bt);background:rgba(255,210,74,.12)}
+@keyframes glow{from{box-shadow:0 0 0 currentColor}to{box-shadow:0 0 16px -2px currentColor}}
+.card{position:relative;border-radius:22px;padding:14px;background:linear-gradient(160deg,#173247,#0b1724 55%);border:1.5px solid var(--cy);box-shadow:0 0 40px rgba(95,211,196,.18)}
+.card.od{border-color:var(--od);box-shadow:0 0 44px rgba(255,95,162,.3)}.card.od .pw .num{color:#ffc2dc;text-shadow:0 0 20px rgba(255,95,162,.7)}
+.card.pm{border-color:var(--bt);box-shadow:0 0 44px rgba(255,210,74,.28);background:linear-gradient(160deg,#3a3016,#171407 30%,#0b1724 70%)}
+.card.pm .pw .num{color:#fff0b8;text-shadow:0 0 20px rgba(255,210,74,.6)}
+.cph{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+.cph img{width:100%;height:100%;object-fit:cover;display:block}
+.rank{position:absolute;top:10px;right:10px;min-width:58px;height:58px;padding:0 10px;border-radius:14px;display:grid;place-items:center;font:700 28px "Chakra Petch";background:rgba(6,18,28,.85);border:2px solid var(--rc);color:var(--rc)}
+.rank.long{font-size:18px;letter-spacing:.08em}
+.attr{position:absolute;left:10px;bottom:10px;padding:6px 12px;border-radius:999px;background:rgba(6,18,28,.85);font-weight:700;font-size:14px;border:1.5px solid var(--ac);color:var(--ac)}
+.nrow{display:flex;align-items:center;gap:10px;margin:12px 4px 0}.nrow .cname{flex:1;margin:0}
+.bdg{display:flex;align-items:center;gap:6px;flex:none}
+.attr2{padding:5px 11px;border-radius:999px;background:rgba(6,18,28,.6);font-weight:700;font-size:13px;border:1.5px solid var(--ac);color:var(--ac);white-space:nowrap}
+.rank2{min-width:46px;height:46px;padding:0 8px;border-radius:12px;display:grid;place-items:center;font:700 24px "Chakra Petch";background:rgba(6,18,28,.6);border:2px solid var(--rc);color:var(--rc)}
+.rank2.long{font-size:14px;letter-spacing:.06em}
+.cname{font-size:22px;font-weight:900;margin:12px 4px 0;line-height:1.3;overflow-wrap:anywhere}
+.tbox{display:flex;align-items:center;gap:10px;margin:10px 4px 0;padding:8px 10px;border-radius:12px;border:1.5px solid var(--tc);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 18%,transparent),transparent)}
+.tbox .tl{display:flex;flex-direction:column;align-items:center;min-width:6.2em;line-height:1.3}.tbox .tl em{font-style:normal;font-weight:700;font-size:12px;color:var(--tc);white-space:nowrap}
+.tbox .st4{font-size:14px;letter-spacing:0;color:var(--tc);white-space:nowrap}
+.tbox div{display:flex;flex-direction:column;line-height:1.35}
+.tbox small{font:700 11px "Chakra Petch";letter-spacing:.12em;color:var(--tc)}
+.tbox b{font-size:16px}
+.tbox.LEGEND,.tbox.MYTHIC{animation:glow 1.6s ease-in-out infinite alternate;color:var(--tc)}.tbox.LEGEND b,.tbox.MYTHIC b{color:var(--ink)}
+.tbox.MYTHIC{border:2px solid transparent;background:linear-gradient(#1b1630,#101a2a) padding-box,linear-gradient(90deg,#ff7a59,#ffd24a,#6fdc8c,#5fb8ff,#c49bff,#ff9ee8) border-box}
+.rb{background:linear-gradient(90deg,#ff7a59,#ffd24a,#6fdc8c,#5fb8ff,#c49bff,#ff9ee8);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.ccat{color:var(--mut);font-size:13px;margin:6px 4px 0}
+.pw{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 4px 4px;flex-wrap:wrap}
+.rnk{margin:2px 4px 0;font-weight:900;font-size:15px;color:var(--rc)}.rnk span{font:700 13px "Chakra Petch";letter-spacing:.06em;margin-right:6px}
+.pw small{color:var(--mut);font:700 14px "Chakra Petch",var(--f);letter-spacing:.06em}
+.pw .num{font-size:clamp(36px,11vw,48px);font-weight:700;color:var(--cy2);line-height:1;text-shadow:0 0 18px rgba(95,211,196,.5);white-space:nowrap}
+.stats{display:grid;gap:7px;margin:12px 4px}
+.st{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.2em;gap:10px;align-items:center;font-size:14px}
+.bar{height:8px;border-radius:9px;background:#0a1824;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#2f9d91,var(--cy2));width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.st b{text-align:right;font-family:"Chakra Petch"}
+.abl{background:rgba(95,211,196,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px}
+.abl small{color:var(--cy);font:700 13px "Chakra Petch";letter-spacing:.1em}
+.fl{margin-top:6px;color:#c9dde5;font-size:14px;line-height:1.7}.who{text-align:right;color:var(--mut);font-size:13px;margin-top:2px}
+.abl p{margin:2px 0 0;font-weight:700}.abl p+span{color:var(--mut);font-size:14px}
+.cmt{margin:10px 4px 4px;padding:12px;border-radius:12px;background:rgba(159,240,230,.06);border:1px dashed var(--line);font-size:15px;line-height:1.7}
+.cmt small{display:block;color:var(--cy);font:700 13px "Chakra Petch";letter-spacing:.1em;margin-bottom:2px}
+.card.pm .cmt{border-color:rgba(255,210,74,.5)}.card.pm .cmt small{color:var(--bt)}
+.row{display:flex;gap:10px}.row .btn{margin-top:12px}
+.ad{margin-top:16px;border:1.5px dashed var(--line);border-radius:12px;min-height:64px;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:12px;padding:4px;margin-bottom:14px}
+.tabs button{min-height:42px;border-radius:9px;font-weight:700;font-size:14px;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--panel2);color:var(--cy2)}
+.dex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dx{background:var(--panel);border-radius:14px;overflow:hidden;text-align:left;border:1px solid var(--line)}
+.dx.od{border-color:var(--od)}.dx.pm{border-color:var(--bt)}
+.dx img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.dx div{padding:8px 10px}.dx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx .num{color:var(--cy2);font-size:17px}.dx em{font-style:normal;float:right;font:700 14px "Chakra Petch";color:var(--rc)}
+.dx small{display:block;color:var(--mut);font-size:12px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.rgrp{border-radius:14px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);background:var(--panel)}
+.rgrp h4{margin:0 0 8px;display:flex;align-items:center;gap:8px;font:700 14px "Chakra Petch",var(--f);color:var(--tc)}
+.rgrp h4 span{margin-left:auto;color:var(--mut);font-weight:400}
+.tset{display:flex;flex-wrap:wrap;gap:6px}
+.tg{font-size:13px;padding:5px 10px;border-radius:8px;border:1px solid var(--tc);color:var(--tc)}
+.tg.lock{border-color:var(--line);color:#4d6878}
+.rk{display:grid;grid-template-columns:2em 52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left}
+.rk img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.rk .num{color:var(--cy2);font-size:17px;white-space:nowrap}.rk>b{font:700 20px "Chakra Petch";color:var(--cy)}
+.rk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rk:first-child{border:1.5px solid var(--bt)}.rk:first-child>b{color:var(--bt)}
+.modal{position:fixed;inset:0;background:rgba(3,8,14,.92);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}
+.mbox{max-width:420px;width:100%;max-height:100%;overflow:auto;text-align:center}
+.mbox img{width:100%;border-radius:14px;display:block}
+.mbox p{color:var(--mut);font-size:14px;margin:10px 0 0}
+.help{text-align:left}.help h2{font-size:20px;margin:0 0 12px;text-align:center}.help h3{font-size:15px;margin:16px 0 8px;color:var(--cy)}
+.rtab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rtab div{background:var(--panel);border-radius:10px;padding:8px 4px;text-align:center;border:1.5px solid var(--rc)}
+.rtab b{display:block;font:700 16px "Chakra Petch";color:var(--rc)}.rtab span{display:block;font:500 12px "Chakra Petch";color:var(--mut);white-space:nowrap}.rtab i{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--ink);line-height:1.3;margin-top:2px}
+.rr{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:10px;align-items:center;background:var(--panel);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:14px}
+.rr b{color:var(--tc);font:700 13px "Chakra Petch",var(--f);line-height:1.35}.rr b em{display:block;font-style:normal;font-weight:500;font-size:12px;opacity:.85}.rr b i{display:block;font-style:normal;letter-spacing:1px}
+.hx{font-size:14px;color:#c9dde5;background:var(--panel);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.hx b{font-family:"Chakra Petch";letter-spacing:.06em}
+.plan{background:var(--panel);border-radius:18px;padding:18px;text-align:left;border:1.5px solid var(--line)}
+.plan.pre{border-color:var(--bt);margin-top:12px}
+.plan h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px}.plan h3 span{font-family:"Chakra Petch",var(--f);color:var(--cy2);white-space:nowrap}
+.plan.pre h3 span{color:var(--bt)}
+.plan ul{margin:8px 0 0;padding-left:1.2em;color:var(--mut);font-size:14px}
+.xbox{text-align:left}.xbox h2{font-size:20px;margin:0 0 6px;text-align:center}.xbox h3{font-size:15px;margin:18px 0 6px;color:var(--cy)}
+.xbox p{color:#c9dde5;font-size:14px;margin:4px 0}
+.code{font:700 clamp(24px,8vw,32px) "Chakra Petch";letter-spacing:.12em;text-align:center;color:var(--cy2);background:var(--panel);border:1.5px dashed var(--cy);border-radius:14px;padding:14px 8px;margin:10px 0 0;user-select:all}
+.xbox input{text-transform:uppercase;letter-spacing:.1em;font-family:"Chakra Petch",var(--f)}
+.bk{font-size:12px;color:var(--mut);text-align:center;margin-top:12px}
+.tip{margin-top:14px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--panel)}
+.tip p{margin:0;font-size:14px;color:#c9dde5}.tip b{color:var(--cy2)}.tip .row .btn{margin-top:10px;min-height:46px;font-size:15px}
+.badge{display:flex;justify-content:center;margin-top:16px}.badge a{display:inline-flex;min-height:44px;align-items:center}.badge img{height:40px;width:auto;display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--cy);color:#06222a;font-weight:700;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.ring,.sline,.view.on,.flag,.tbox.LEGEND,.tbox.MYTHIC{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="view on" id="v-home">
+  <div class="langbar"><label class="lang"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><select id="langSel" aria-label="Language"></select></label></div>
+  <div class="hero">
+    <svg class="logo" viewBox="0 0 54 54" fill="none" stroke="#5fd3c4" stroke-width="3.5" stroke-linecap="round"><path d="M4 16V8a4 4 0 0 1 4-4h8M38 4h8a4 4 0 0 1 4 4v8M50 38v8a4 4 0 0 1-4 4h-8M16 50H8a4 4 0 0 1-4-4v-8M13 27h28"/></svg>
+    <h1>PHOTO POWER</h1>
+    <p class="tag">YOUR PHOTO. YOUR POWER.</p>
+    <p class="sub" data-i="tag"></p>
+  </div>
+  <div class="box">
+    <h2 data-i="scanH"></h2>
+    <p class="left" id="leftTxt"></p>
+    <span class="prevtag" id="prevTag" hidden data-i="preview"></span>
+    <label class="drop" for="file" tabindex="0">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#5fd3c4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21M16 5h6M19 2v6"/></svg>
+      <b data-i="pick"></b>
+      <small data-i="pickSub"></small>
+    </label>
+    <input type="file" id="file" accept="image/*" hidden>
+    <button class="btn" id="goReg" disabled data-i="start"></button>
+  </div>
+  <div class="grid2">
+    <button class="tile" data-go="dex"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span class="en">POWER ARCHIVE</span><small id="arcN"></small></button>
+    <button class="tile" data-go="rank"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4a2 2 0 0 1 0-4h2M18 9h2a2 2 0 0 0 0-4h-2M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.8 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.2.6 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0z"/></svg><span data-i="todayBest"></span><small id="todayTop"></small></button>
+  </div>
+  <div class="tip" id="tip" hidden><p id="tipTxt"></p><div class="row"><button class="btn" id="tipBtn" hidden data-i="tipAdd"></button><button class="btn ghost" id="tipX" data-i="close"></button></div></div>
+  <p class="note" data-i="privNote"></p>
+  <button class="lnk" id="reset" hidden data-i="reset"></button>
+  <div class="badge"><a href="https://tsukutta.app/apps/7a84b94b-9e0b-4495-bd7a-56a7607ce8b9" target="_blank" rel="noopener"><img src="https://tsukutta.app/api/badge/7a84b94b-9e0b-4495-bd7a-56a7607ce8b9?lang=ja" alt="Tsukuttaに掲載中" height="40" loading="lazy" onerror="this.closest('.badge').hidden=true"></a></div>
+  <div class="foot"><button class="lnk" id="xOpen" data-i="xfer" style="margin:0;text-decoration:underline"></button></div>
+  <div class="foot" id="foot"><a href="/legal" data-i="legal"></a><a href="/privacy" data-i="privacy"></a></div>
+</section>
+
+<section class="view" id="v-reg">
+  <div class="top"><button class="back" data-go="home">‹ <span data-i="back"></span></button><span class="ttl" data-i="reg"></span><span></span></div>
+  <div class="prev"><img id="regImg" alt=""><label class="chg" for="file" data-i="change"></label></div>
+  <label class="lbl" for="nm"><span data-i="nameL" style="color:inherit;font-weight:700;font-size:16px"></span> <span data-i="max"></span></label>
+  <input type="text" id="nm" maxlength="16" autocomplete="off">
+  <span class="lbl" data-i="genre"></span>
+  <div class="chips" id="cats"></div>
+  <label class="pmsel" id="pmBox" hidden><input type="checkbox" id="pm"><span><span data-i="pmUse"></span><small id="pmTxt"></small></span></label>
+  <button class="btn" id="goScan" disabled data-i="start"></button>
+</section>
+
+<section class="view" id="v-scan">
+  <div class="top"><span></span><span class="ttl" data-i="scanning"></span><span></span></div>
+  <div class="scan" id="scBox"><img id="scImg" alt="">
+    <svg viewBox="0 0 100 100" fill="none" stroke="#5fd3c4"><g class="ring"><circle cx="50" cy="50" r="34" stroke-width=".8" stroke-dasharray="14 6"/></g><g class="ring r2"><circle cx="50" cy="50" r="27" stroke-width="1.6" stroke-dasharray="3 5" opacity=".8"/></g><circle cx="50" cy="50" r="2" fill="#9ff0e6" stroke="none"/><path d="M6 18V6h12M82 6h12v12M94 82v12H82M18 94H6V82" stroke-width="1.4"/></svg>
+    <div class="sline"></div>
+  </div>
+  <div class="read"><div class="num" id="ctr">000000</div><div class="phase" id="phase"></div></div>
+</section>
+
+<section class="view" id="v-res">
+  <div class="top"><button class="back" data-go="home">‹ <span data-i="home"></span></button><span class="ttl">SCAN RESULT</span><button class="hbtn" data-help aria-label="?">?</button></div>
+  <div id="cardWrap"></div>
+  <div class="row"><button class="btn" id="share" data-i="share"></button></div>
+  <div class="row"><a class="btn xbtn" id="xPost" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.3 8.3L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.8-8.9L1.5 2h6.7l4.7 6.2L18.9 2Zm-1.2 18h1.7L7.3 3.9H5.5L17.7 20Z"/></svg><span data-i="xPost"></span></a><button class="btn ghost" id="copy" data-i="copy"></button></div>
+  <div class="row"><button class="btn ghost" id="again" data-i="again"></button></div>
+  <div class="ad" data-i="ad"></div>
+</section>
+
+<section class="view" id="v-dex">
+  <div class="top"><button class="back" data-go="home">‹ <span data-i="back"></span></button><span class="ttl">POWER ARCHIVE</span><button class="hbtn" data-help aria-label="?">?</button></div>
+  <span class="lbl" style="margin-top:4px"><span data-i="tColl" style="color:inherit;font-weight:700;font-size:16px"></span> <span id="tN"></span></span>
+  <div id="tSet"></div>
+  <span class="lbl"><span data-i="history" style="color:inherit;font-weight:700;font-size:16px"></span> <span id="dexN"></span></span>
+  <div class="dex" id="dexList"></div>
+</section>
+
+<section class="view" id="v-rank">
+  <div class="top"><button class="back" data-go="home">‹ <span data-i="back"></span></button><span class="ttl" data-i="ranking"></span><span></span></div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="today" data-i="todayBest"></button><button role="tab" aria-selected="false" data-t="all" data-i="allTime"></button></div>
+  <div id="rkList"></div>
+  <p class="note" data-i="rankNote"></p>
+</section>
+
+</div>
+<div class="modal" id="modal"><div class="mbox"><img id="shareImg" alt=""><button class="btn" id="snsBtn" hidden data-i="snsPost"></button><p data-i="saveHint"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
+<div class="modal" id="helpM"><div class="mbox help" id="helpBox"></div></div>
+<div class="modal" id="limit"><div class="mbox">
+  <h2 style="margin:0 0 4px;font-size:20px" id="limT"></h2>
+  <p style="margin:0 0 14px" data-i="limSub"></p>
+  <div class="plan"><h3><span data-i="freePlan" style="color:inherit;font-family:inherit"></span><span>¥0</span></h3><ul><li data-i="f1"></li><li data-i="f2"></li><li data-i="f3"></li></ul></div>
+  <div class="plan pre"><h3><span data-i="premPlan" style="color:inherit;font-family:inherit"></span><span id="priceTag"></span></h3><ul><li data-i="p1"></li><li data-i="p2"></li><li data-i="p3"></li><li data-i="p4"></li></ul><p style="margin:8px 0 0;font-size:13px" id="packTxt"></p>
+  <a class="btn gold" id="buy"></a></div>
+  <button class="btn ghost" data-close data-i="close"></button>
+</div></div>
+<div class="modal" id="xM"><div class="mbox xbox">
+  <h2 data-i="xfer"></h2><p data-i="xLead"></p>
+  <h3 data-i="xIssueH"></h3><p data-i="xIssueP"></p>
+  <button class="btn" id="xIssue" data-i="xIssueB"></button><div id="xCode"></div>
+  <h3 data-i="xUseH"></h3><p data-i="xUseP"></p>
+  <input type="text" id="xIn" maxlength="11" autocomplete="off" placeholder="XXXXX-XXXXX" style="margin-top:6px">
+  <button class="btn ghost" id="xUse" data-i="xUseB"></button>
+  <p class="bk" id="bkTxt"></p>
+  <button class="btn ghost" data-close data-i="close"></button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+
+/* ===== 言語 ===== [日本語, English, 简体中文, 한국어] */
+const LANGS=[['ja','日本語','ja'],['en','English','en'],['zh','简体中文','zh-CN'],['ko','한국어','ko']];
+const LI={ja:0,en:1,zh:2,ko:3};
+let lang=ls.get('pp_lang')||(()=>{const n=(navigator.language||'ja').toLowerCase();return n.startsWith('ja')?'ja':n.startsWith('zh')?'zh':n.startsWith('ko')?'ko':'en'})();
+const D={
+ tag:['あなたの写真に、力を。','Give your photos power.','让你的照片拥有力量。','당신의 사진에 힘을.'],
+ scanH:['写真をSCANする','SCAN a photo','SCAN照片','사진 SCAN하기'],
+ left:['本日の無料SCAN 残り {n} / 3','Free SCANs left today: {n} / 3','今日免费SCAN剩余 {n} / 3','오늘 남은 무료 SCAN {n} / 3'],
+ premLeft:['プレミアム残り {n}回','Premium: {n} left','高级剩余 {n} 次','프리미엄 {n}회 남음'],
+ preview:['プレビュー版：AIコメントは公開版で動きます','Preview: AI comments work in the live version','预览版：AI评语在正式版中可用','미리보기: AI 코멘트는 정식판에서 작동합니다'],
+ pick:['写真を選択・撮影','Choose or take a photo','选择或拍摄照片','사진 선택・촬영'],
+ pickSub:['人物・動物・食べ物・風景・建物など','People, animals, food, scenery, buildings and more','人物・动物・美食・风景・建筑等','인물・동물・음식・풍경・건물 등'],
+ start:['SCANを開始する','Start SCAN','开始SCAN','SCAN 시작'],
+ photos:['{n}枚','Photos: {n}','{n} 张','{n}장'],
+ todayBest:['今日の最強',"Today's strongest",'今日最强','오늘의 최강'],
+ allTime:['歴代','All time','历代','역대'],
+ noRec:['まだ記録なし','No record yet','暂无记录','아직 기록 없음'],
+ privNote:['写真は端末の外に送信しません。AIコメントには数値と名前だけを使います。','Your photos never leave your device. AI comments use only the name and scores.','照片不会离开你的设备。AI评语只使用名称和数值。','사진은 기기 밖으로 전송되지 않습니다. AI 코멘트에는 이름과 수치만 사용합니다.'],
+ reset:['テスト用：本日のSCAN回数をリセット','Test: reset today\'s SCAN count','测试用：重置今日SCAN次数','테스트용: 오늘 SCAN 횟수 초기화'],
+ legal:['特定商取引法に基づく表記','Legal notice (Japan)','特定商业交易法标识','특정상거래법 표기'],
+ privacy:['プライバシー','Privacy','隐私','개인정보'],
+ back:['戻る','Back','返回','뒤로'],home:['トップ','Home','首页','홈'],
+ reg:['写真登録','New photo','登记照片','사진 등록'],change:['写真を変更','Change photo','更换照片','사진 변경'],
+ nameL:['名前をつける','Name it','取个名字','이름 붙이기'],max:['（最大16文字）','(up to 16 characters)','（最多16字）','(최대 16자)'],
+ ph:['例：朝のカフェラテ','e.g. Morning latte','例：早晨的拿铁','예: 아침의 카페라테'],
+ genre:['ジャンル','Category','类别','장르'],
+ pmUse:['プレミアムSCANを使う','Use Premium SCAN','使用高级SCAN','프리미엄 SCAN 사용'],
+ pmSub:['残り{n}回・特別演出／超レアTITLE抽選／詳しいコメント','{n} left · special effects, ultra-rare TITLE draw, detailed comment','剩余{n}次・特别演出／超稀有TITLE抽选／详细评语','{n}회 남음・특별 연출／초레어 TITLE 추첨／상세 코멘트'],
+ scanning:['SCAN中','SCANNING','SCAN中','SCAN 중'],
+ ph0:['形状を解析中…','Analyzing shapes…','正在解析形状…','형태 분석 중…'],ph1:['色彩エネルギーを測定中…','Measuring color energy…','正在测量色彩能量…','색채 에너지 측정 중…'],
+ ph2:['属性を判定中…','Detecting attribute…','正在判定属性…','속성 판정 중…'],ph3:['POWER値を算出中…','Calculating POWER…','正在计算POWER值…','POWER 수치 산출 중…'],
+ ph4:['解析結果を受信中…','Receiving results…','正在接收解析结果…','분석 결과 수신 중…'],
+ pp0:['プレミアム解析を起動…','Starting premium analysis…','启动高级解析…','프리미엄 분석 시작…'],pp2:['TITLEを抽選中…','Drawing your TITLE…','正在抽选TITLE…','TITLE 추첨 중…'],
+ share:['共有用の画像を作る','Create share image','生成分享图片','공유 이미지 만들기'],
+ copy:['テキストをコピー','Copy text','复制文字','텍스트 복사'],again:['もう一枚','Scan another','再来一张','한 장 더'],
+ ad:['広告表示エリア（無料プラン・予定）','Ad space (free plan, planned)','广告位（免费版・计划中）','광고 영역 (무료 플랜・예정)'],
+ tColl:['TITLE コレクション','TITLE collection','TITLE收藏','TITLE 컬렉션'],history:['SCAN履歴','SCAN history','SCAN记录','SCAN 기록'],
+ emptyA:['まだSCANした写真がありません。トップから最初の1枚をSCANしましょう。','No SCANs yet. Start with your first photo from the home screen.','还没有SCAN过照片。从首页SCAN第一张吧。','아직 SCAN한 사진이 없어요. 홈에서 첫 사진을 SCAN해 보세요.'],
+ ranking:['ランキング','Ranking','排行榜','랭킹'],
+ rankNote:['いまは自分の記録内の順位です。全体ランキングは今後追加予定。','Ranks are among your own SCANs for now. A global ranking is coming.','目前为个人记录内的排名。全体排行榜即将推出。','지금은 내 기록 안의 순위입니다. 전체 랭킹은 추가 예정입니다.'],
+ emptyT:['今日はまだSCANしていません。',"You haven't SCANned today.",'今天还没有SCAN。','오늘은 아직 SCAN하지 않았어요.'],
+ emptyR:['SCANするとここに順位が表示されます。','Your ranking appears here after you SCAN.','SCAN后这里会显示排名。','SCAN하면 여기에 순위가 표시됩니다.'],
+ saveHint:['画像を長押しして保存し、SNSに投稿できます。','Long-press the image to save it, then post it anywhere.','长按图片保存后即可发布到社交平台。','이미지를 길게 눌러 저장한 뒤 SNS에 올릴 수 있어요.'],
+ close:['閉じる','Close','关闭','닫기'],
+ limEnd:['本日の無料SCANは終了',"Today's free SCANs are used up",'今日免费SCAN已用完','오늘의 무료 SCAN 종료'],
+ limSub:['明日になると、また3回SCANできます。','You get 3 more tomorrow.','明天可以再SCAN 3次。','내일 다시 3회 SCAN할 수 있어요.'],
+ freePlan:['無料プラン','Free','免费版','무료 플랜'],premPlan:['プレミアムSCAN','Premium SCAN','高级SCAN','프리미엄 SCAN'],
+ f1:['1日3回までSCAN','Up to 3 SCANs a day','每天最多SCAN 3次','하루 최대 3회 SCAN'],f2:['POWER値・属性・TRAIT・AIコメント','POWER, attribute, TRAIT and AI comment','POWER值・属性・TRAIT・AI评语','POWER 수치・속성・TRAIT・AI 코멘트'],f3:['カード保存（広告表示あり）','Save cards (with ads)','保存卡片（含广告）','카드 저장 (광고 포함)'],
+ p1:['特別なSCAN演出','Special SCAN effects','特别SCAN演出','특별한 SCAN 연출'],p2:['超レアTITLEの抽選','Ultra-rare TITLE draw','超稀有TITLE抽选','초레어 TITLE 추첨'],p3:['金色のカードデザイン','Gold card design','金色卡片设计','골드 카드 디자인'],p4:['詳しいSCANコメント','Detailed SCAN comment','详细SCAN评语','상세 SCAN 코멘트'],
+ pack:['{p}で{n}回分。購入後この画面に戻ると反映されます。','{n} SCANs for {p}. Return here after paying to see them added.','{p}可用{n}次。付款后回到此页面即可生效。','{p}에 {n}회분. 결제 후 이 화면으로 돌아오면 반영됩니다.'],
+ buy:['プレミアムSCANを購入','Buy Premium SCAN','购买高级SCAN','프리미엄 SCAN 구매'],soon:['プレミアムSCAN（準備中）','Premium SCAN (coming soon)','高级SCAN（准备中）','프리미엄 SCAN (준비 중)'],
+ copied:['コピーしました','Copied','已复制','복사했어요'],copyFail:['コピーできませんでした','Could not copy','复制失败','복사하지 못했어요'],
+ net:['通信できませんでした。電波の良い場所で再度お試しください','Connection failed. Please try again with a better signal.','网络连接失败，请在信号良好的地方重试','통신에 실패했어요. 신호가 좋은 곳에서 다시 시도해 주세요'],
+ aiSkip:['AIコメントは混雑中のため省略しました（回数は消費されていません）','AI comment skipped due to high demand (no SCAN was used)','AI评语繁忙已省略（未消耗次数）','AI 코멘트가 혼잡하여 생략했어요 (횟수는 차감되지 않았어요)'],
+ btToast:['自己ベスト更新！','New personal best!','刷新个人最佳！','자기 최고 기록 경신!'],
+ bt:['自己ベスト更新','NEW BEST','刷新最佳','최고 기록 경신'],xPost:['Xでポスト','Post on X','发布到X','X에 게시'],
+ paySoon:['決済機能は準備中です','Payments are coming soon','支付功能准备中','결제 기능은 준비 중이에요'], xfer:['データ引き継ぎ','Transfer data','数据转移','데이터 이전'],
+ xLead:['SCANの記録とTITLEコレクションは自動でバックアップされます。機種変更のときは、引き継ぎコードで新しいスマホに移せます。','Your SCAN records and TITLE collection are backed up automatically. Use a transfer code to move them to a new phone.','SCAN记录和TITLE收藏会自动备份。换手机时，可用转移码迁移到新手机。','SCAN 기록과 TITLE 컬렉션은 자동으로 백업돼요. 기기를 바꿀 때는 이전 코드로 새 폰에 옮길 수 있어요.'],
+ xIssueH:['① 今のスマホで','① On your current phone','① 在当前手机上','① 지금 쓰는 폰에서'],
+ xIssueP:['コードを発行して、メモやスクショで控えてください。7日間有効で、1回だけ使えます。','Get a code and save it (note or screenshot). Valid for 7 days, one use only.','生成转移码并记下来（备忘或截图）。7天内有效，仅可使用一次。','코드를 발급해 메모나 스크린샷으로 저장하세요. 7일간 유효하며 1회만 사용할 수 있어요.'],
+ xIssueB:['引き継ぎコードを発行','Get transfer code','生成转移码','이전 코드 발급'],
+ xUseH:['② 新しいスマホで','② On your new phone','② 在新手机上','② 새 폰에서'],
+ xUseP:['控えたコードを入力してください。POWER値・TITLE・必殺技・プレミアム回数が移ります（写真は端末の外に出さないため、カード画像は移りません）。','Enter the code. POWER, TITLEs, special moves and Premium SCANs move over (photos never leave your device, so card images do not).','输入转移码。POWER值、TITLE、必杀技和高级次数会被转移（照片不会离开设备，因此卡片图片不会转移）。','코드를 입력하세요. POWER 수치・TITLE・필살기・프리미엄 횟수가 옮겨져요 (사진은 기기 밖으로 나가지 않아 카드 이미지는 옮겨지지 않아요).'],
+ xUseB:['コードを入力して引き継ぐ','Transfer with code','输入转移码并转移','코드 입력하고 이전하기'],
+ xCopy:['コードをコピー','Copy code','复制转移码','코드 복사'],
+ xValid:['有効期限：{d}まで','Valid until {d}','有效期至：{d}','유효기간: {d}까지'],
+ xDone:['引き継ぎが完了しました（{n}件）','Transfer complete ({n} records)','转移完成（{n}条）','이전이 완료됐어요 ({n}건)'],
+ xBad:['コードが正しくないか、期限切れです','The code is wrong or expired','转移码不正确或已过期','코드가 올바르지 않거나 만료됐어요'],
+ xMany:['回数が多すぎます。明日もう一度お試しください','Too many tries. Please try again tomorrow','尝试次数过多，请明天再试','시도가 너무 많아요. 내일 다시 시도해 주세요'],
+ xOff:['データ引き継ぎは公開版で使えます','Data transfer works in the live version','数据转移在正式版中可用','데이터 이전은 정식판에서 사용할 수 있어요'],
+ bkLast:['最終バックアップ：{d}','Last backup: {d}','最后备份：{d}','마지막 백업: {d}'],
+ bkNone:['まだバックアップされていません','Not backed up yet','尚未备份','아직 백업되지 않았어요'],
+  snsPost:['SNSに投稿する','Share to social media','分享到社交平台','SNS에 공유하기'],
+ shareFail:['共有できませんでした。画像を長押しして保存してください','Could not share. Long-press the image to save it.','分享失败，请长按图片保存','공유하지 못했어요. 이미지를 길게 눌러 저장해 주세요'],
+ tipIOS:['画面下の<b>共有ボタン</b>（□に↑）→「<b>ホーム画面に追加</b>」で、アプリのように使えて記録も消えにくくなります。','Tap the <b>Share</b> button (□↑) → <b>Add to Home Screen</b> to use it like an app and keep your records safer.','点击<b>分享</b>按钮（□↑）→「<b>添加到主屏幕</b>」，即可像应用一样使用，记录也更不易丢失。','<b>공유</b> 버튼(□↑) → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있고 기록도 잘 지워지지 않아요.'],
+ tipAnd:['ホーム画面に追加すると、アプリのように使えて記録も消えにくくなります。','Add it to your home screen to use it like an app and keep your records safer.','添加到主屏幕后，可像应用一样使用，记录也更不易丢失。','홈 화면에 추가하면 앱처럼 쓸 수 있고 기록도 잘 지워지지 않아요.'],
+ tipAdd:['ホーム画面に追加','Add to Home Screen','添加到主屏幕','홈 화면에 추가'],
+ imgLoad:['写真を読み込めませんでした。別の写真でお試しください','Could not load this photo. Please try another.','无法读取照片，请换一张试试','사진을 불러오지 못했어요. 다른 사진으로 시도해 주세요'],imgFail:['画像を作れませんでした','Could not create the image','无法生成图片','이미지를 만들지 못했어요'],
+ resetDone:['SCAN回数をリセットしました','SCAN count reset','已重置SCAN次数','SCAN 횟수를 초기화했어요'],
+ sp:['必殺技','SPECIAL MOVE','必杀技','필살기'],
+ power:['POWER値','POWER','POWER值','POWER 수치'],attrFmt:['{a}属性','{a}','{a}属性','{a} 속성'],
+ atk:['攻撃','Attack','攻击','공격'],def:['防御','Defense','防御','방어'],spd:['素早さ','Speed','速度','스피드'],mag:['魔力','Magic','魔力','마력'],
+ shareTxt:['【PHOTO POWER】「{name}」のPOWER値は {p}！ ランク{r}／{a}{t}{od} #PHOTOPOWER','[PHOTO POWER] "{name}" hit {p} POWER! Rank {r} / {a}{t}{od} #PHOTOPOWER','【PHOTO POWER】「{name}」的POWER值为 {p}！等级{r}／{a}{t}{od} #PHOTOPOWER','【PHOTO POWER】「{name}」의 POWER 수치는 {p}! 랭크 {r} / {a}{t}{od} #PHOTOPOWER'],
+ helpT:['ランクとレアリティの見方','How ranks & rarity work','等级与稀有度说明','랭크와 레어도 보는 법'],
+ rankH:['ランク：POWER値で決まります','Rank: set by your POWER','等级：由POWER值决定','랭크: POWER 수치로 결정돼요'],
+ rarH:['TITLEのレアリティ：★が多いほど貴重','TITLE rarity: more ★ = rarer','TITLE稀有度：★越多越珍贵','TITLE 레어도: ★가 많을수록 귀해요'],
+ r1:['いつでも出る基本のTITLE','Basic titles that can appear anytime','随时可能获得的基础TITLE','언제든 나올 수 있는 기본 TITLE'],
+ r2:['写真のジャンルで出るものも','Some depend on the photo category','部分由照片类别决定','사진 장르에 따라 나오는 것도 있어요'],
+ r3:['一番高い能力や、属性によって出る','Earned from your top stat or attribute','由最高能力或属性决定','가장 높은 능력이나 속성으로 획득'],
+ r4:['OVERDRIVEやPOWER値10万超えなどで出る','From OVERDRIVE, 100,000+ POWER and more','由OVERDRIVE、POWER值超10万等获得','OVERDRIVE・POWER 10만 돌파 등으로 획득'],
+ r5:['OMEGAランクや100万超えで出やすい','More likely at OMEGA rank or 1,000,000+','OMEGA等级或超100万时更易获得','OMEGA 랭크나 100만 돌파 시 잘 나와요'],
+ r6:['めったに出ない最上位。一部はプレミアム限定','The rarest of all. Some are Premium-only','最顶级，极难获得。部分为高级专属','가장 귀한 최상위. 일부는 프리미엄 전용'],
+ pmOdds:['プレミアムSCANは★3以上が確定し、★5以上が出る確率が約3倍になります','Premium SCANs guarantee ★3 or higher and triple the chance of ★5+','高级SCAN保底★3以上，★5以上的概率约为3倍','프리미엄 SCAN은 ★3 이상 확정, ★5 이상 확률이 약 3배가 돼요'],
+ approx:['約{p}','~{p}','约{p}','약 {p}'],
+ spH:['特別な演出','Special events','特别演出','특별 연출'],
+ odX:['約8%の確率で発動。POWER値が2〜3倍に','Triggers about 8% of the time. POWER ×2–3','约8%概率触发，POWER值变为2～3倍','약 8% 확률로 발동. POWER 수치 2~3배'],
+ btX:['自分の最高記録を更新すると出る','Appears when you beat your personal best','刷新个人最高纪录时出现','자기 최고 기록을 경신하면 나와요']
+};
+const t=(k,v={})=>{const a=D[k];let s=a?(a[LI[lang]]??a[0]):k;for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const L4=a=>a[LI[lang]]??a[0];
+
+/* ===== ゲームデータ ===== */
+const CATS=[['person',['人物','People','人物','인물']],['animal',['動物','Animals','动物','동물']],['food',['食べ物','Food','美食','음식']],['scene',['風景','Scenery','风景','풍경']],['building',['建物','Buildings','建筑','건물']],['thing',['モノ','Objects','物品','사물']],['other',['その他','Other','其他','기타']]];
+const BONUS={person:{def:8},animal:{spd:10},food:{mag:8},scene:{def:4,mag:4},building:{def:10},thing:{atk:8},other:{}};
+const ATTR={
+ fire:[['炎','Fire','炎','불꽃'],'#ff7a59',[[['紅蓮の一撃','Crimson Strike','红莲一击','홍련의 일격'],['見る者の心拍数を上げる',"Raises the viewer's heart rate",'让观者心跳加速','보는 이의 심박수를 올린다']],[['灼熱オーラ','Blazing Aura','灼热气场','작열 오라'],['周囲の温度を2℃上げる','Warms the room by 2°C','让周围温度上升2℃','주위 온도를 2℃ 올린다']]]],
+ thunder:[['雷','Thunder','雷','번개'],'#ffd24a',[[['閃光ステップ','Flash Step','闪光步','섬광 스텝'],['一瞬で視線を奪う','Steals every glance in an instant','一瞬间夺走视线','한순간에 시선을 빼앗는다']],[['黄金の残像','Golden Afterimage','黄金残像','황금 잔상'],['記憶に強く焼きつく','Burns itself into memory','深深烙印在记忆里','기억에 강하게 새겨진다']]]],
+ forest:[['森','Forest','森','숲'],'#6fdc8c',[[['深緑の加護','Verdant Blessing','深绿庇护','심록의 가호'],['見る者の疲れを癒やす',"Soothes the viewer's fatigue",'治愈观者的疲惫','보는 이의 피로를 풀어준다']],[['芽吹きの力','Power of Sprouting','萌芽之力','싹트는 힘'],['時間とともに強くなる','Grows stronger over time','随时间变得更强','시간이 지날수록 강해진다']]]],
+ water:[['水','Water','水','물'],'#5fb8ff',[[['静寂の波紋','Ripple of Silence','静寂涟漪','정적의 파문'],['場の空気を落ち着かせる','Calms the whole room','让现场气氛平静下来','주변 분위기를 차분하게 한다']],[['蒼の結界','Azure Barrier','苍之结界','푸른 결계'],['あらゆる騒音を遮断','Blocks out all noise','隔绝一切噪音','모든 소음을 차단한다']]]],
+ mystic:[['幻','Mystic','幻','환상'],'#c49bff',[[['夢幻の扉','Door of Dreams','梦幻之门','몽환의 문'],['見る者を別世界へ誘う','Invites the viewer to another world','引领观者进入另一个世界','보는 이를 다른 세계로 이끈다']],[['不思議な引力','Strange Gravity','奇妙引力','신비한 인력'],['なぜか目が離せない','Somehow impossible to look away','不知为何移不开视线','왠지 눈을 뗄 수 없다']]]],
+ light:[['光','Light','光','빛'],'#f3f7ff',[[['聖なる輝き','Sacred Radiance','神圣光辉','성스러운 빛'],['画面の明るさを一段上げる','Brightens the screen a notch','让屏幕亮度提升一级','화면 밝기를 한 단계 올린다']],[['純白の守り','Pure White Guard','纯白守护','순백의 수호'],['汚れを一切寄せつけない','Repels every speck of dust','不沾染任何污垢','어떤 얼룩도 허락하지 않는다']]]],
+ dark:[['闇','Shadow','暗','어둠'],'#8a9bb5',[[['影縫い','Shadow Stitch','影缝','그림자 꿰매기'],['静かに存在感を放つ','Radiates a quiet presence','静静散发存在感','조용히 존재감을 내뿜는다']],[['深淵の視線','Gaze of the Abyss','深渊之视','심연의 시선'],['夜になると力が増す','Grows stronger at night','入夜后力量倍增','밤이 되면 힘이 커진다']]]],
+ steel:[['鋼','Steel','钢','강철'],'#b8c7d1',[[['不動の構え','Unshakable Stance','不动之姿','부동의 자세'],['どんな批評にも動じない','Unmoved by any critic','面对任何批评都不动摇','어떤 비평에도 흔들리지 않는다']],[['精密装甲','Precision Armor','精密装甲','정밀 장갑'],['細部に宿る防御力','Defense that lives in the details','细节中蕴藏的防御力','디테일에 깃든 방어력']]]]
+};
+/* ===== TRAIT（属性の言葉 × 一番高い能力の言葉 ＋ ジャンル別の説明文） ===== */
+const TA={
+ fire:[['紅蓮','Crimson','红莲','홍련'],['灼熱','Scorching','灼热','작열'],['業火','Inferno','业火','업화'],['烈火','Blaze','烈火','열화'],['炎帝','Flame King','炎帝','염제'],['陽炎','Heat Haze','阳炎','아지랑이'],['緋色','Scarlet','绯色','진홍']],
+ thunder:[['閃光','Flash','闪光','섬광'],['迅雷','Swift Thunder','迅雷','신뢰'],['雷鳴','Thunderclap','雷鸣','뇌명'],['黄金','Golden','黄金','황금'],['紫電','Violet Spark','紫电','자전'],['天雷','Heavenly Thunder','天雷','천뢰'],['電光','Lightning','电光','전광']],
+ forest:[['深緑','Verdant','深绿','심록'],['若葉','Young Leaf','嫩叶','새잎'],['大樹','Great Tree','大树','거목'],['翠玉','Emerald','翠玉','비취'],['木漏れ日','Dappled Light','林间光','나뭇잎 햇살'],['芽吹き','Sprouting','萌芽','새싹'],['森羅','Wild Grove','森罗','삼라']],
+ water:[['静寂','Silent','静寂','정적'],['蒼海','Azure Sea','苍海','창해'],['水鏡','Mirror Water','水镜','수경'],['清流','Clear Stream','清流','청류'],['氷雨','Icy Rain','冰雨','얼음비'],['潮騒','Tidal','潮声','파도'],['深海','Deep Sea','深海','심해']],
+ mystic:[['夢幻','Dreamlike','梦幻','몽환'],['幻影','Phantom','幻影','환영'],['星詠み','Stargazer','星咏','별읽기'],['月影','Moonlit','月影','월영'],['虚空','Void','虚空','허공'],['万華鏡','Kaleidoscope','万花筒','만화경'],['秘宝','Hidden Treasure','秘宝','비보']],
+ light:[['聖光','Holy Light','圣光','성광'],['純白','Pure White','纯白','순백'],['曙光','Dawn','曙光','서광'],['天光','Celestial','天光','천광'],['白銀','Silver','白银','백은'],['輝石','Radiant','辉石','휘석'],['光輪','Halo','光轮','광륜']],
+ dark:[['深淵','Abyssal','深渊','심연'],['影','Shadow','暗影','그림자'],['宵闇','Twilight','夜幕','어스름'],['漆黒','Jet Black','漆黑','칠흑'],['月蝕','Eclipse','月蚀','월식'],['黒曜','Obsidian','黑曜','흑요'],['夜想','Nocturne','夜想','야상']],
+ steel:[['不動','Unshakable','不动','부동'],['鋼鉄','Steel','钢铁','강철'],['精密','Precision','精密','정밀'],['銀盾','Silver Shield','银盾','은방패'],['重装','Heavy Armor','重装','중장'],['機巧','Clockwork','机巧','기교'],['白金','Platinum','白金','백금']]
+};
+const TN={
+ atk:[['一撃','Strike','一击','일격'],['連撃','Barrage','连击','연격'],['剛拳','Iron Fist','刚拳','강권'],['斬光','Slash','斩光','참광'],['砲撃','Cannon','炮击','포격'],['牙','Fang','獠牙','송곳니'],['衝撃波','Shockwave','冲击波','충격파'],['突撃','Charge','突击','돌격']],
+ def:[['結界','Barrier','结界','결계'],['守護','Guard','守护','수호'],['鉄壁','Bulwark','铁壁','철벽'],['加護','Blessing','庇护','가호'],['盾','Shield','之盾','방패'],['鎧','Armor','铠甲','갑옷'],['城壁','Rampart','城墙','성벽'],['聖域','Sanctuary','圣域','성역']],
+ spd:[['疾走','Dash','疾走','질주'],['ステップ','Step','步法','스텝'],['残像','Afterimage','残像','잔상'],['旋風','Whirlwind','旋风','선풍'],['瞬動','Blink','瞬动','순동'],['追跡','Pursuit','追踪','추적'],['跳躍','Leap','跳跃','도약'],['流星','Meteor','流星','유성']],
+ mag:[['オーラ','Aura','气场','오라'],['魔眼','Mystic Eye','魔眼','마안'],['波動','Wave','波动','파동'],['共鳴','Resonance','共鸣','공명'],['召喚','Summon','召唤','소환'],['幻術','Illusion','幻术','환술'],['祝福','Benediction','祝福','축복'],['魔法陣','Magic Circle','魔法阵','마법진']]
+};
+const TD={
+ person:[['その場の空気を一瞬で明るくする','Brightens the whole room in an instant','瞬间点亮现场气氛','순식간에 분위기를 밝게 한다'],['見た人の口角を自然に上げる','Makes anyone who sees it smile','让看到的人不自觉嘴角上扬','보는 사람의 입꼬리를 자연스럽게 올린다'],['集合写真で必ず目立つ','Always stands out in group photos','在合照中总是最显眼','단체 사진에서 꼭 눈에 띈다'],['初対面の相手の緊張をほどく','Melts the nerves of a first meeting','化解初次见面的紧张','첫 만남의 긴장을 풀어준다'],['思い出話を3倍盛り上げる','Makes reminiscing three times more fun','让回忆话题热闹三倍','추억 이야기를 3배 즐겁게 한다'],
+  ['カメラを向けられると力が増す','Grows stronger when a camera points its way','被镜头对准时力量倍增','카메라를 향하면 힘이 커진다'],['その笑顔に周囲が引き寄せられる','Draws everyone toward its smile','周围的人被笑容吸引','그 미소에 주위가 끌려온다'],['年を重ねるほど価値が上がる','Gains value with every passing year','越久越珍贵','해가 갈수록 가치가 오른다'],['落ち込んだ友を一言で立ち直らせる',"Lifts a friend's spirits in one word",'一句话让沮丧的朋友振作','한마디로 친구를 다시 일으킨다'],['見返すたびに当時の声がよみがえる','Brings back voices every time you look','每次回看都能想起当时的声音','볼 때마다 그때의 목소리가 되살아난다']],
+ animal:[['なでたい衝動を呼び起こす','Triggers an irresistible urge to pet','唤起想要抚摸的冲动','쓰다듬고 싶은 충동을 일으킨다'],['見た者の疲れを一瞬で吸い取る',"Absorbs the viewer's fatigue instantly",'瞬间吸走观者的疲惫','보는 이의 피로를 순식간에 빨아들인다'],['おやつの気配を100m先から察知する','Senses snacks from 100 meters away','能在百米外察觉零食','100m 밖의 간식도 감지한다'],['その瞳で人間を意のままに操る','Controls humans with a single gaze','用眼神随意操控人类','그 눈빛으로 인간을 마음대로 조종한다'],['周囲の昼寝の質を上げる','Improves the nap quality of everyone nearby','提升周围所有人的午睡质量','주변 모두의 낮잠 질을 높인다'],
+  ['撮影者のスマホ容量を奪い続ける','Keeps eating up your phone storage','不断占用拍摄者的手机容量','촬영자의 휴대폰 용량을 계속 빼앗는다'],['見るだけで心拍数が落ち着く','Calms your heartbeat just by looking','光是看着就让心跳平稳','보기만 해도 심박이 안정된다'],['野生の本能で決定的瞬間を逃さない','Never misses the decisive moment, by instinct','凭野性本能不放过决定性瞬间','야생의 본능으로 결정적 순간을 놓치지 않는다'],['気まぐれで周囲を振り回す','Leads everyone around on a whim','任性地把周围的人耍得团团转','변덕으로 주위를 휘두른다'],['存在するだけで場がなごむ','Softens the mood just by being there','只要存在就让气氛变得温馨','존재만으로 분위기가 부드러워진다']],
+ food:[['見た者の食欲を3倍にする',"Triples the viewer's appetite",'让观者食欲翻三倍','보는 이의 식욕을 3배로 만든다'],['深夜に見ると威力が倍増する','Twice as powerful late at night','深夜看到威力倍增','한밤중에 보면 위력이 두 배가 된다'],['香りまで画面越しに届ける','Delivers its aroma through the screen','连香气都能穿透屏幕','화면 너머로 향기까지 전한다'],['ダイエットの決意を一撃で砕く','Shatters any diet plan in one hit','一击粉碎减肥决心','다이어트 결심을 일격에 부순다'],['次の休日の予定を勝手に決める','Decides your next day-off plans for you','擅自决定下个假日的安排','다음 휴일 일정을 멋대로 정한다'],
+  ['見た者のお腹を鳴らす','Makes stomachs growl on sight','让看到的人肚子咕咕叫','보는 이의 배에서 꼬르륵 소리가 나게 한다'],['一口目の感動を永久保存する','Preserves the first-bite thrill forever','永久保存第一口的感动','첫 입의 감동을 영원히 보존한다'],['作り手の愛情が数値化できないほど高い','Holds more love from its maker than numbers can show','制作者的爱意高到无法量化','만든 이의 애정이 수치로 잴 수 없을 만큼 높다'],['食卓の会話を自然と増やす','Naturally sparks dinner-table talk','让餐桌上的对话自然变多','식탁의 대화를 자연스럽게 늘린다'],['写真を撮るまで誰も手を付けられない','No one may eat until the photo is taken','拍完照前谁也不许动筷','사진을 찍기 전까지 아무도 손댈 수 없다']],
+ scene:[['見る者を旅に出たくさせる','Makes viewers want to travel','让观者想要出发旅行','보는 이를 여행 떠나고 싶게 만든다'],['心のざわめきを静める','Quiets a restless mind','平息内心的躁动','마음의 술렁임을 가라앉힌다'],['深呼吸したくなる空気をまとう','Carries air you want to breathe deeply','带着让人想深呼吸的空气','심호흡하고 싶은 공기를 두른다'],['同じ景色は二度とないと教えてくれる','Reminds you no view ever repeats','告诉你同样的风景不会再有','같은 풍경은 두 번 다시 없음을 알려준다'],['スマホの壁紙の座を奪う','Claims the spot as your wallpaper','夺取手机壁纸的宝座','휴대폰 배경화면 자리를 차지한다'],
+  ['時間の流れをゆるやかにする','Slows down the flow of time','让时间流逝变得缓慢','시간의 흐름을 느긋하게 만든다'],['季節の匂いを思い出させる','Brings back the scent of the season','让人想起季节的气味','계절의 냄새를 떠올리게 한다'],['遠くの誰かに見せたくなる','Makes you want to show someone far away','让人想给远方的某人看','멀리 있는 누군가에게 보여주고 싶어진다'],['見るたびに新しい発見がある','Reveals something new each time','每次看都有新发现','볼 때마다 새로운 발견이 있다'],['疲れた目を一瞬で回復させる','Instantly refreshes tired eyes','瞬间恢复疲劳的双眼','피곤한 눈을 순식간에 회복시킨다']],
+ thing:[['持ち主のこだわりを静かに語る',"Quietly speaks of its owner's taste",'静静诉说主人的讲究','주인의 고집을 조용히 이야기한다'],['使うほど手になじむ','Fits the hand better with every use','越用越顺手','쓸수록 손에 익는다'],['何気ない机の上を舞台に変える','Turns an ordinary desk into a stage','把平凡的桌面变成舞台','평범한 책상 위를 무대로 바꾼다'],['物欲を強く刺激する','Strongly stirs the urge to buy','强烈刺激购买欲','물욕을 강하게 자극한다'],['細部に職人の魂が宿る',"Holds a craftsman's soul in every detail",'细节中寄宿着匠人之魂','디테일에 장인의 혼이 깃들어 있다'],
+  ['なくしたら1日中探してしまう',"You'd spend all day searching if it vanished",'弄丢了会找一整天','잃어버리면 하루 종일 찾게 된다'],['部屋の雰囲気を一段上げる',"Raises the room's vibe a level",'让房间氛围提升一级','방의 분위기를 한 단계 올린다'],['思い出を形として残す','Keeps memories in solid form','把回忆化为有形','추억을 형태로 남긴다'],['気づけば毎日手に取っている','Somehow in your hand every day','不知不觉每天都会拿起','어느새 매일 손에 들고 있다'],['誰かに自慢したくなる','Makes you want to show it off','让人想向别人炫耀','누군가에게 자랑하고 싶어진다']],
+ other:[['正体不明の魅力を放つ','Gives off a mysterious charm','散发出神秘魅力','정체불명의 매력을 내뿜는다'],['見る人によって評価が変わる','Changes with every viewer','评价因人而异','보는 사람에 따라 평가가 달라진다'],['説明できない引力がある','Has a pull no one can explain','拥有无法解释的引力','설명할 수 없는 인력이 있다'],['解析システムを一瞬迷わせた','Briefly confused the analysis system','让解析系统一瞬间迷茫','해석 시스템을 한순간 헷갈리게 했다'],['予想外の展開を呼び込む','Invites unexpected twists','招来意想不到的发展','예상 밖의 전개를 불러온다'],
+  ['見るたびに印象が変わる','Looks different every time','每次看印象都不同','볼 때마다 인상이 달라진다'],['話のネタとして最強','The ultimate conversation starter','作为话题无敌','이야깃거리로 최강이다'],['撮った本人も理由を覚えていない','Even the photographer forgot why','连拍摄者本人都忘了理由','찍은 본인도 이유를 기억하지 못한다'],['じわじわと評価を上げていく','Slowly but surely wins people over','评价慢慢地上升','서서히 평가를 높여간다'],['常識の外側に立っている','Stands outside common sense','站在常识之外','상식의 바깥에 서 있다']],
+ building:[["見上げるだけで首が痛くなる", "Gives you a stiff neck just looking up", "光是仰望就让脖子发酸", "올려다보기만 해도 목이 아프다"], ["何十年もこの街を見守ってきた", "Has watched over this town for decades", "数十年来守望着这座城市", "수십 년간 이 거리를 지켜봐 왔다"], ["設計者のこだわりが細部ににじむ", "The architect's obsession shows in every detail", "设计师的讲究渗透在细节里", "설계자의 고집이 디테일에 배어 있다"], ["夜になると別の顔を見せる", "Shows a different face at night", "入夜后展现另一副面孔", "밤이 되면 다른 얼굴을 보여준다"], ["待ち合わせ場所として最強", "The ultimate meeting spot", "作为碰头地点无敌", "약속 장소로 최강이다"], ["地図アプリより先に目に入る", "Spots you before your map app does", "比地图应用更早映入眼帘", "지도 앱보다 먼저 눈에 들어온다"], ["雨の日でもびくともしない", "Unshaken even on rainy days", "雨天也纹丝不动", "비 오는 날에도 끄떡없다"], ["中に入ってみたくなる", "Makes you want to step inside", "让人想进去看看", "안에 들어가 보고 싶어진다"], ["写真に撮ると傾いて見える", "Always looks tilted in photos", "拍出来总像是歪的", "사진으로 찍으면 기울어져 보인다"], ["街の景色の主役を譲らない", "Never gives up the spotlight of the skyline", "从不让出街景的主角之位", "거리 풍경의 주인공 자리를 내주지 않는다"]]
+};
+/* 日本語の説明文：最初の10個は各言語共通、11個目以降は日本語のみ（他言語は共通10個から表示） */
+const JDX={"person":["その場の空気を一瞬で静まり返らせる","見た人の眉間に「？」を浮かべさせる","集合写真で毎回なぜか見切れる","初対面なのに3年来の気まずさを出す","思い出話をなぜか全部オチなしで終わらせる","カメラを向けられると急に棒立ちになる","その真顔に周囲が一歩下がる","10年後に見返すと恥ずかしさが上がる","励ましたつもりが友をさらに考え込ませる","見返すたびに何を話していたか思い出せない","シャッター音だけで背筋が伸びる","3秒前まで変顔だった","「もう1枚！」を5回言わせる","前髪の角度に命をかけている","盛れた写真だけを本物と認定する","集合写真の端でも主役の空気を出す","ピースの指がなぜか3本","撮った直後に「見せて」と駆け寄る","自撮りの角度を研究し尽くしている","半目の確率を極限まで下げた","背景の通行人まで笑顔にする","家族グループのアイコンになる運命","「今の消して」を封印した","笑いすぎて顔の形が変わっている","10年後の結婚式スライドで流れる","写真映えのために3分前から待機していた","撮られ慣れていないのが逆に味","会話の着地点を毎回コンビニの話にする","目が合うだけで「何か忘れている気」がする","拍手のタイミングだけ異様に正確","集合写真の撮影係に任命されがち","沈黙を気まずさではなく休憩時間に変える","一言多いが、その一言がだいたい正しい","話を盛る才能だけ国宝級","なぜか会議の議事録に名前が残る","褒められると性能が一時的に停止する","初対面なのに親戚のような距離感で話す","本人不在のところで伝説だけ増えていく","目覚ましより先に二度寝を決断する","「あと5分」を三回使いこなす","真剣な顔で言うことだけ妙にしょうもない","何もしていないのに達成感だけは満点","説明が長いのに結論が「場合による」"],"animal":["なでようとした手を華麗にかわす","飼い主の疲れを一瞬で倍増させる","目の前のおやつに3分気づかない","人間に操られているフリをして全部わかっている","早朝5時に全員を起こす","シャッターを押す瞬間だけ必ず動く","見るたびに心拍数がかわいさで乱れる","野生の本能をどこかに置いてきた","気まぐれに見せかけて全部計算している","存在するだけで掃除機の出番を増やす","人間の言葉を完全に理解したうえで無視する","名前を呼ぶと3回に1回だけ振り向く","カメラを向けた瞬間に毛づくろいを始める","飼い主のベッドを当然の権利として占領する","段ボールを見つけると全てを忘れる","おやつの袋の音に光速で反応する","寝相が毎日アート作品","見つめるだけで人間に財布を開かせる","「お風呂」という単語にだけ耳が遠くなる","かわいさで全ての失敗を帳消しにする","動画を撮り始めると芸をやめる","散歩コースの決定権を握っている","人間の膝を最高級ソファだと思っている","窓の外の鳥と毎日真剣勝負している","寝顔が「平和」の二文字を体現している","撮影者よりファンが多い可能性がある","あくびの瞬間が奇跡的に撮れた","寝顔だけで飼い主の予定を変更させる","散歩の帰り道だけ方向音痴を発動する","自分のしっぽを別個体として警戒する","カメラを向けた瞬間にあくびをする","ごはんの前だけ時刻表を理解する","段ボールに入ると王の風格をまとう","呼ばれた時だけ聞こえないふりが上手い","飼い主の椅子を予約席として扱う","寝床を毎日アップグレードする","小さな物音に大事件の顔で反応する","おもちゃを持ってくるが渡すとは言っていない","一番暖かい場所を地図なしで発見する","自分のかわいさを完全に把握している","遊びの終了時刻を一切認めない","食後だけ哲学者のような顔になる","なぜか一番忙しい時に甘えに来る"],"food":["見た者のお腹を写真だけで満たした気にさせる","朝に見ると罪悪感が倍増する","画面越しでは味がまったく想像できない","ダイエットの決意を一瞬だけ固めさせる","次の休日の予定を全部「食べて寝る」にする","見た者の腹の虫を黙らせる謎の迫力","最後の一口を誰が食べるかで揉めさせる","作り手の自信だけが数値化できないほど高い","うますぎて食卓を無言にさせる","写真を撮る前に半分なくなっている","カロリーは写真に写らない理論を提唱する","「ひと口ちょうだい」を誘発する","食べる前に3回角度を変えられた","湯気まで計算された盛り付け","冷める前に撮るという使命を背負っている","「どこの店？」と必ず聞かれる","ごはんが何杯でもいける顔をしている","お皿まで主役級","断面に全てをかけている","食レポの語彙力ごと奪っていく","チーズの伸びに物語がある","写真を見返すだけでまた食べたくなる","店員さんに「これと同じの」と言わせる","隠し味が写真から漏れ出している","今日のがんばりのごほうびとして降臨した","胃袋の空き容量を勝手に計算する","作った人のドヤ顔まで写っている","見た目だけで白米の予定を確定させる","一口目で会話を止める破壊力がある","最後の一個をめぐって家庭内協議を発生させる","冷めても人気投票で上位を守る","盛り付けだけで高級店の顔をする","カロリー表示を見なかったことにさせる","食べる前から追加注文を考えさせる","湯気だけで人を着席させる","一口サイズと言い張るには少し大きい","名前を聞いても味の想像が追いつかない","おかわりの理由を正当化する能力が高い","食後に「別腹」の存在を証明する","冷蔵庫を開ける回数を増やす","写真なのに咀嚼音が聞こえそう","ひと皿で今日の主役の座を奪う","食べ終わった後に本番が来る満足感"],"scene":["見る者を家から一歩も出たくなくさせる","心のざわめきを「行きたい」で埋め尽くす","思わず息を止めて見入ってしまう","毎日見ているのに初めて良さに気づかせる","壁紙にしたら時計が見えなくなる","気づけば撮影に1時間溶かしている","季節がいつなのか一切わからない","誰にも教えたくない秘密の場所にする","何度見ても電柱が気になる","まぶしさで目を一瞬で閉じさせる","加工なしと言っても信じてもらえない","空の青さがフィルターを不要にした","電線すら絵になる奇跡の構図","撮った人の足の疲れが報われた","「ここどこ？」で会話が10分続く","天気が撮影者の味方をした","雲が空気を読んで並んでいる","夕日が出演料なしで本気を出した","地元民でも知らない角度","旅の思い出がこの1枚に圧縮されている","現地の寒さまで写り込んでいる","肉眼で見た時より3割増しで美しい","通行人まで風景の一部になった","この景色のために早起きした価値がある","帰りたくない気持ちが写っている","地図アプリを開かせる力がある","ポストカードとして売られていそうな顔をしている","雲の形だけで今日の運勢を決めたくなる","画面越しなのに風の音を想像させる","道に迷ったことまで思い出に変える","夕焼けが帰宅時間を交渉してくる","写真の端に写った電柱まで味方につける","何もない場所なのに長居したくなる","空の広さで悩みのサイズを一時縮小する","旅行の予定を立ててから場所を調べさせる","同じ場所にもう一度来る理由を作る","天気予報より空を信じたくなる","遠近感が仕事を忘れている","道の先に何かありそうな気配だけは一流","ベンチに座るだけで休日感が完成する","風景なのに主役がどこか分からない","見ているだけで歩数が増えた気になる","写真の中だけ時間が有給休暇を取っている","現地より写真の方が落ち着く可能性がある"],"thing":["持ち主のこだわりを3時間語らせる","使うたびに取扱説明書を探させる","机の上を一瞬で散らかって見せる","「これ何に使うの？」と必ず聞かれる","細部にホコリの魂が宿る","探していない時にだけ出てくる","部屋の生活感を一段上げる","なぜ買ったのか思い出せない","買ったその日から棚の主になっている","誰にも見られたくないのに撮ってしまった","開封の儀に30分かけた","買った理由を3つ以上言える","部屋の主役の座を静かに狙っている","説明書を読まずに使いこなした気でいる","同じものを色違いで欲しくなる","使うたびに「いい買い物した」と思わせる","充電がいつも20%","大事すぎてまだ一度も使っていない","限定品というだけで3割強く見える","箱まで捨てられない","机の上の定位置を勝ち取った","誰かからのプレゼントという最強バフ付き","手に取るとテンションが上がるスイッチ付き","気づいたら2個目を買っていた","壊れても修理して使いたくなる","実家に帰ると必ず出てくる","買った日の満足度がピークで今も現役","置き場所を決めた瞬間に行方不明になる","使い道より名前の由来が気になる","新品なのに昔から家にいた顔をしている","ボタンが一つ多いだけで頼もしさが増す","捨てる理由を探すほど愛着が湧く","引き出しの奥で第二の人生を送っている","見た目は地味だが仕事は休まない","持っているだけで詳しい人に見られる","一度使うと元の生活に戻れない","なぜか同じ物が家に三つある","使うたびに小さな達成音が脳内で鳴る","高性能なのに使う機能は一つだけ","なくても困らないが、あると手放せない","片付けのたびに「これは必要」と主張する"],"other":["正体がわかった瞬間に魅力が消える","誰が見ても「で、これ何？」となる","説明しようとすると全員帰る","解析システムが考えるのをやめた","予想どおりすぎて逆に驚かせる","何度見ても印象が残らない","話のネタにしたら場が凍った","撮った本人だけがずっと笑っている","じわじわとスマホの容量を食っていく","常識の内側でじっとしている","ジャンル分けを拒否した","何を撮ったか本人にもわからない奇跡","ピンボケが逆に芸術","指が写り込んだことで唯一無二になった","スマホが勝手に撮った説がある","解析システムが二度見した","説明すると長くなるので見てほしい","スクロールする指を3秒止める","偶然と必然の境目に立っている","この1枚から会話が始まる","写っていないものの方が気になる","見た人が全員首をかしげる","後から見てじわじわ笑えてくる","撮った理由を考えるのがもう楽しい","現代アートとして額に入れたい","誰にも真似できない偶然の産物","AIの判定結果に本人が一番驚いている","説明欄の文字数だけで存在感を主張する","偶然が三回続いて運命の顔をし始める","何の役にも立たないが妙に記憶に残る","話題に出すと全員が少しだけ詳しい","期待値を下げてから軽々と超えてくる","何かの伏線に見えるが回収予定はない","数字にすると急に説得力が出る","説明できないのに人には勧めたくなる","見た瞬間より後からじわじわ効いてくる","分類しようとすると新ジャンルが生まれる","偶然撮れたのに計画性だけは感じさせる","世界のどこかで同じものが会議中","記録には残るが記憶には残らない絶妙さ","一周回って正解に見える不思議な存在","真面目に分析するほど面白くなってくる","説明するほど謎が深まるのに、なぜか納得してしまう"],"building":["見上げる前に通り過ぎてしまう","先週できたばかりなのに貫禄がある","設計図がどこかに行ってしまった","昼も夜もまったく同じ顔をしている","待ち合わせ場所にすると必ず迷子が出る","地図アプリでも見つからない","風が吹くたびに少し不安になる","入口がどこか分からない","実物の方がもっと傾いて見える","隣の建物に主役を奪われがち","自動ドアが反応してくれない","エレベーターが来るまで永遠に感じる","階段を上った人だけが景色を知っている","外観だけで家賃を想像させる","屋上に出られたら最強","改装中の看板が10年かかっている","窓の数を数えたくなる","年季の入った郵便受けに歴史が宿る","駅から徒歩5分と言い張る","地元の人だけが本当の入口を知っている","夜景の一部としてボーナスが入る","雨宿りの名所として知られている","夏は暑く冬は寒い構造をしている","オートロックの前で鍵を探させる","屋根の上に猫がいる気配がする","非常口のマークだけ妙に新しい","映画のロケ地っぽい顔をしている","増築を重ねて迷宮になった","建てた人の名前を誰も知らない","看板の文字が1つ消えている","屋上の給水タンクが主張してくる","昭和からずっとここにいる","足場が組まれている時の方が見慣れている","正面より裏口のほうが味がある","住所を説明するときの目印にされがち","夕日が当たる時間だけ本気を出す","中の人の生活を勝手に想像させる","取り壊されないでほしいと願われている","階段の段数が毎回合わない","見上げた人の首を鍛える","改札より出口が多い","天気予報より空の様子を教えてくれる","ここで待ち合わせると必ず誰かが遅れる"]};
+const JD=Object.fromEntries(Object.keys(TD).map(k=>[k,TD[k].map(x=>x[0]).concat(JDX[k]||[])]));
+const tDesc=(cat,di,li)=>li===0?JD[cat][di]:TD[cat][di%TD[cat].length][li];
+/* フレーバーテキストの発言者（日本語表示のみ） */
+const WHO=["バルバロス田中", "ピストン・グランデ将軍", "チョメリア皇太后", "チョメルダ妃", "アトゴフン伯爵", "ニドネール公爵", "キドクスルー王子", "ドタキャン侯爵", "ワスレモノ皇太子", "タンスノカド将軍", "ネグセール皇太后", "ツメキリ・ドコダ侯爵", "オカワリーナ妃", "マンプク総統", "カロリーゼロ三世", "ハンガクシール将軍", "ワリカン大公", "ネコジタ侯爵", "サボリーノ伯爵", "ヨフカシーニ大公", "ノリツッコミ三世", "ミッカボウズ共和国", "ウッカリ鈴木", "ギリギリ田中", "ゴロネール男爵", "ヒルネスキー教授", "ソファの守護者ダラーケン", "冷蔵庫の番人ヨナカ", "元・雑魚界のボス ガルド", "辺境の解析官 ミラ"];
+const whoOf=r=>WHO[(r.who!=null?r.who:r.id)%WHO.length];
+const quote=x=>'「'+x+(/[。！？!?…]$/.test(x)?'':'。')+'」';
+const TJ=[(a,n)=>a+'の'+n,(a,n)=>a+' '+n,(a,n)=>a+n,(a,n)=>a+'의 '+n];
+/* 日本語の必殺技名（[前半7種]×[後半8種]、属性×一番高い能力ごと） */
+const JPRE=["親泣かせの","母方の祖母ゆずりの","父方の血が騒ぐ","反抗期をこじらせた","実家の太鼓判付きの","親戚一同がざわつく","祖父の代から伝わる","家族会議で承認された","兄弟間で封印された","末っ子だけが知る","おばあちゃん直伝の","親には内緒の","家系図に載らない","先祖も困惑する","三世代に受け継がれた","親の顔がちらつく","実家の押し入れに眠る","近所の親戚が恐れる","家族グループを震撼させる","戸籍には記載されない","恋人繋ぎで","元恋人公認の","片思い歴10年の","既読無視から始まる","告白する勇気だけが足りない","恋愛偏差値を置き去りにした","デートの帰り際に発動する","手をつなぐだけで限界を迎える","友達以上恋人未満の","失恋を3回経験した","初デートで封印された","恋愛相談の末に生まれた","好きと言えずに育った","元カノの記憶を呼び覚ます","目が合っただけで動揺する","付き合う前から熟年夫婦の","恋の駆け引きを知らない","脈あり判定を誤った","クリスマスに一人で磨いた","愛情表現が不器用すぎる","定時退社を狙う","有給消化率100％を目指す","上司の目を盗んだ","会議を終わらせるためだけの","残業代に魂を売った","月曜日だけ封印される","休日出勤を拒絶する","給料日前に覚醒する","社会の荒波にもまれた","報告・連絡・相談を忘れた","退勤ボタンに全てを懸けた","業務時間外に本気を出す","会社の規定をギリギリ守る","上司には見せられない","休憩時間だけ異常に強い","始業5分前に覚醒する","明日の自分に丸投げする","給与明細を見て覚醒した","週休二日を守り抜く","退職届を胸に秘めた","3年寝かせた","100年に一度の","昨夜思いついた","たった今完成した","先週から温めていた","令和になってから初めての","賞味期限ギリギリの","10年越しに目覚めた","5分だけ本気を出した","深夜3時に完成した","寝坊した朝に生まれた","いつか使う予定だった","使いどころを失った","時代を先取りしすぎた","忘れた頃にやってくる","まだ誰も気づいていない","昭和の香りが残る","平成に置いてきた","来世に持ち越す予定の","永遠に未完成の","空腹時限定の","冷蔵庫の奥で眠っていた","賞味期限を乗り越えた","カレーを3日煮込んだ","唐揚げへの愛が重すぎる","白米が止まらない","最後の一口を守るための","半額シールに導かれた","追いマヨネーズによって覚醒した","寝る前に食べたくなる","深夜のコンビニで生まれた","冷凍庫に忘れられた","砂糖と塩を間違えた","おかわり自由に魅せられた","食後のデザートを懸けた","料理初心者が生み出した","レシピを無視して完成した","賞味期限との戦いを終えた","最後のポテトを奪い合う","胃袋の限界を超えた","熱量だけで成立する","やる気だけは一流の","根拠のない自信に満ちた","何も考えていない","妙に自信満々な","プライドだけで生きている","謎の使命感に駆られた","無駄に前向きな","反省だけは一人前の","気合いで全てを解決する","何かを勘違いしている","自分だけは大丈夫だと思っている","説明を最後まで聞かなかった","都合の悪いことを忘れた","期待値だけが異常に高い","冷静さを完全に失った","根性論を信じすぎた","誰にも頼れなくなった","無意味に堂々とした","逆境を楽しんでいるフリをする","二度寝から覚醒した","靴下の左右が違う","財布を忘れたまま出発する","スマホの充電が残り1％の","トイレを我慢し続けた","エレベーターに乗り遅れた","信号が全部赤だった","電車のドアが閉まる直前の","目覚ましを5回止めた","風呂に入る決心がつかない","掃除を始めたら昔の写真が出てきた","休日を寝て過ごした","リモコンが見つからない","Wi-Fiが途切れた瞬間の","レジ袋を断った直後に後悔した","玄関を出てから鍵を確認する","充電器を貸したまま返ってこない","何度も冷蔵庫を開けてしまう","目薬をさすのが下手すぎる","布団から出る覚悟を決めた","古の","禁断の","伝説にすら残らない","神々も匙を投げた","世界がまだ若かった頃の","宇宙の片隅で生まれた","選ばれし者だけが扱える","天地創造以前から存在する","歴史の教科書が隠した","国宝級の","国家機密に指定された","神話に記載されなかった","異世界から持ち込まれた","時空の狭間で熟成された","伝説の中の伝説と呼ばれた","全人類が忘れた","神すら予測できなかった","世界の理から外れた","宇宙規模でどうでもいい","財布の中身が心もとない","貯金残高を見て覚醒した","ポイント還元に命を懸けた","宝くじが当たった前提の","1円でも安く買いたい","セールの文字に弱すぎる","課金の誘惑に負けた","金欠を力に変えた","小銭をかき集めて完成した","未来の自分に借金した","お釣りを確認し忘れた","臨時収入を夢見た","節約の限界を超えた","買う理由を後付けした","生活費を削ってまで手に入れた","残高不足を乗り越えた","ポイント失効に怯える","無料という言葉に弱い","いつか大金持ちになる予定の","右足から始まった","誰にも頼まれていない","だいたい勢いで決まった","何となくそうなった","説明すると長くなる","たぶん歴史的な","なぜか許されている","本人も理由を知らない","途中から方向性を見失った","誰かがやると思っていた","予定にはなかった","何かが一つ足りない","すべての歯車が狂った","結果だけが残った","何の伏線もなかった","どこかで道を間違えた","そもそも必要なかった","誰も止めなかった","最後まで意味が分からない"];
+const JPN={"fire":{"atk":{"s":["バーニングフレイム","灼熱拳","紅蓮爆炎陣","業火の息吹","火炎放射","漆黒の火球","大炎帝"]},"def":{"s":["フレイムウォール","イグニッション・ガード","爆炎の盾","スモーク・スクリーン","ファイア・ボルテックス","サンクチュアリ・フレア","ミラージュ・ステップ"]},"spd":{"s":["火走り","瞬間移動","ダンス","逃げ足","緊急離脱","残像回避","緊急回避"]},"mag":{"s":["ファイアボール","フレイムボルト","インフェルノ","炎陣","スーパーノヴァ","アポカリプス・フレイム","サラマンダー"]}},"thunder":{"atk":{"s":["雷撃","ギガボルト","稲妻パンチ","スタンショック","電磁砲","電光石火","一閃"]},"def":{"s":["磁力シールド","サンダーウォール","帯電アーマー","プラズマカウンター","電磁バリア","避雷針","稲妻"]},"spd":{"s":["閃光ダッシュ","瞬間移動","ダンス","逃げ足","緊急離脱","残像回避","緊急回避"]},"mag":{"s":["黒雷砲","雷陣","エレクトロバースト","ライトニングスピア","サンダーストライク","サンダーブレード","テンペストサンダー"]}},"forest":{"atk":{"s":["リーフカッター","陽光キャノン","蔦の鞭","眠り花粉","しびれ花粉","生命吸収","種子爆弾"]},"def":{"s":["棘の守り","綿毛クッション","光合成","寄生の種","毒針","吸収","大樹の守り"]},"spd":{"s":["蔦渡り","瞬間移動","ダンス","逃げ足","緊急離脱","残像回避","緊急回避"]},"mag":{"s":["蔦の拘束","フォレストウォール","グリーンバースト","丸太ハンマー","ソーンランス","ネイチャーヒール","バークスキン"]}},"water":{"atk":{"s":["アクアブレード","渦潮スマッシュ","激流パンチ","メイルストローム","水圧カッター","大瀑布","氷柱落とし"]},"def":{"s":["アクアヴェール","水鏡の盾","氷壁","泡沫バリア","潮騒の結界","深海装甲","流水受け"]},"spd":{"s":["水面走り","瞬間移動","ダンス","逃げ足","緊急離脱","残像回避","緊急回避"]},"mag":{"s":["アクアスフィア","雨乞いの儀","氷結魔法","潮騒詠唱","リヴァイアサン","ブリザードノヴァ","大海嘯"]}},"mystic":{"atk":{"s":["幻影斬り","錯覚パンチ","蜃気楼キック","虚像連打","認識破壊","夢落ちインパクト","ファントムスラッシュ"]},"def":{"s":["幻影分身","霧隠れ","虚像の盾","記憶の迷彩","ミストヴェール","当たり判定消失","夢幻結界"]},"spd":{"s":["神出鬼没","瞬間移動","ダンス","逃げ足","緊急離脱","残像回避","緊急回避"]},"mag":{"s":["幻術","夢渡りの儀","異界召喚","真偽反転","ファントムゲート","白昼夢","万華鏡の迷宮"]}},"light":{"atk":{"s":["閃光パンチ","シャイニングエッジ","光芒斬り","フラッシュバースト","聖光キック","プリズムレイ","白光の一撃"]},"def":{"s":["光の障壁","プリズムウォール","逆光シールド","光輪の守り","陽光バリア","浄化の鎧","ハレーション"]},"spd":{"s":["光速移動","瞬間移動","ダンス","逃げ足","緊急離脱","残像回避","緊急回避"]},"mag":{"s":["セイクリッドレイ","天啓","光明陣","ルミナスフレア","星詠み","聖歌詠唱","オーロラカーテン"]}},"dark":{"atk":{"s":["影打ち","闇討ち","黒影連打","ダークスラッシュ","夜襲パンチ","深淵の牙","不意打ち"]},"def":{"s":["影隠れ","暗黒シールド","沈黙の結界","気配遮断","ナイトヴェール","闇の帳","漆黒の鎧"]},"spd":{"s":["影渡り","瞬間移動","ダンス","逃げ足","緊急離脱","残像回避","緊急回避"]},"mag":{"s":["黒魔術","深淵召喚","月蝕の儀","呪縛","ブラックホール","忘却の秘術","ナイトメア"]}},"steel":{"atk":{"s":["鉄拳","鋼刃斬り","プレス攻撃","ボルト連打","鉄球クラッシュ","メタルストライク","回転ドリル"]},"def":{"s":["鋼鉄装甲","不壊の盾","絶対硬度","溶接結界","アイアンウォール","耐圧バリア","要塞化"]},"spd":{"s":["歯車ダッシュ","瞬間移動","ダンス","逃げ足","緊急離脱","残像回避","緊急回避"]},"mag":{"s":["金属錬成","磁界操作","炉心召喚","鍛造の奇跡","ギアフォース","機巧詠唱","フルスロットル"]}}};
+const KJ=/[\u4e00-\u9fff]/,KK=/^[\u30a0-\u30ff]+$/;
+const jOv=(p,s)=>{for(let L=2;L<=s.length;L++)for(let i=0;i+L<=s.length;i++){const u=s.slice(i,i+L);if((KJ.test(u)||(u.length>=3&&KK.test(u)))&&p.includes(u))return true}return false};
+const jName=(attr,st,ai,ni)=>{const d=JPN[attr][st],P=JPRE,S=d.s,p=P[ai%P.length];for(let k=0;k<S.length;k++){const s=S[(ni+k)%S.length];if(!jOv(p,s))return p+s}return p+S[ni%S.length]};
+const tName=(tt,attr,li)=>li===0&&JPN[attr]&&JPN[attr][tt[1]]?jName(attr,tt[1],tt[0],tt[2]):TJ[li](TA[attr][tt[0]%TA[attr].length][li],TN[tt[1]][tt[2]%TN[tt[1]].length][li]);
+const RANKS=[[1500000,'OMEGA','#f7e27a'],[800000,'SSS','#ff5fa2'],[400000,'SS','#ffb13d'],[150000,'S','#ffd24a'],[50000,'A','#5fd3c4'],[15000,'B','#5fb8ff'],[5000,'C','#9fb3c2'],[0,'D','#7b8d99']];
+const RNICK={D:['雑魚','Small Fry','杂鱼','잡몹'],C:['雑魚界のボス','Boss of the Small Fry','杂鱼之王','잡몹계의 보스'],B:['一般人','Ordinary','普通人','일반인'],A:['町内最強','Strongest in Town','街区最强','동네 최강'],
+  S:['市内最強','Strongest in the City','全市最强','시내 최강'],SS:['国内最強','Strongest in the Nation','全国最强','국내 최강'],SSS:['世界最強','Strongest in the World','世界最强','세계 최강'],OMEGA:['測定不能','Off the Charts','无法测量','측정 불가']};
+const nick=rk=>RNICK[rk]?L4(RNICK[rk]):'';
+const RAR={COMMON:['#9fb3c2',1,['C（コモン）','Common','普通','일반'],'50%'],UNCOMMON:['#6fdc8c',2,['U（アンコモン）','Uncommon','优良','고급'],'25%'],RARE:['#5fb8ff',3,['R（レア）','Rare','稀有','희귀'],'15%'],
+  EPIC:['#c49bff',4,['極','Elite','极','극'],'7%'],LEGEND:['#ffd24a',5,['伝説','Legend','传说','전설'],'2.5%'],MYTHIC:['#ff9ee8',6,['神話','Mythic','神话','신화'],'0.5%']};
+const RORD=['COMMON','UNCOMMON','RARE','EPIC','LEGEND','MYTHIC'];
+const stars=r=>'★'.repeat(RAR[r][1]);
+const rName=r=>L4(RAR[r][2]);
+const rShort=r=>rName(r).replace(/^[CUR]（(.+)）$/,'$1');
+/* [キー, 名前(日/英/中/韓), レアリティ, 出る条件(なければ誰でも)] */
+const TITLES=[
+ ['c_daily',['日常の記録者','Everyday Chronicler','日常记录者','일상의 기록자'],'COMMON'],['c_light',['光を拾う者','Light Gatherer','拾光者','빛을 줍는 자'],'COMMON'],
+ ['c_street',['街角の観測者','Street-Corner Observer','街角观测者','길모퉁이 관측자'],'COMMON'],['c_after',['午後の散策者','Afternoon Wanderer','午后漫步者','오후의 산책자'],'COMMON'],
+ ['c_quiet',['静かな切り取り手','Quiet Framer','安静的取景者','조용한 프레이머'],'COMMON'],['c_color',['色の収集家','Color Collector','色彩收藏家','색의 수집가'],'COMMON'],
+ ['u_dawn',['朝焼けの旅人','Dawn Traveler','朝霞旅人','아침놀 여행자'],'UNCOMMON'],['u_find',['小さな発見者','Small Discoverer','小小发现者','작은 발견자'],'UNCOMMON'],
+ ['u_mem',['記憶の番人','Keeper of Memories','记忆守护者','기억의 파수꾼'],'UNCOMMON'],['u_wind',['風を写す者','Wind Catcher','捕风者','바람을 담는 자'],'UNCOMMON'],
+ ['u_food',['食の探究者','Food Explorer','美食探究者','미식 탐구자'],'UNCOMMON',c=>c.cat==='food'],['u_beast',['獣と心通わす者','Friend of Beasts','与兽心意相通者','동물과 통하는 자'],'UNCOMMON',c=>c.cat==='animal'],
+ ['u_build',['街並みの目撃者','Skyline Witness','街景目击者','거리 풍경의 목격자'],'UNCOMMON',c=>c.cat==='building'],
+ ['u_people',['人の輪の中心','Heart of the Crowd','人群的中心','사람들의 중심'],'UNCOMMON',c=>c.cat==='person'],
+ ['u_scene',['絶景ハンター','Scenery Hunter','绝景猎人','절경 헌터'],'UNCOMMON',c=>c.cat==='scene'],
+ ['u_thing',['道具の語り部','Keeper of Tales','器物讲述者','도구의 이야기꾼'],'UNCOMMON',c=>c.cat==='thing'],
+ ['u_other',['正体不明の観測者','Observer of the Unknown','未知观测者','정체불명의 관측자'],'UNCOMMON',c=>c.cat==='other'],
+ ['r_atk',['剛腕の撮影者','Iron-Armed Shooter','刚腕摄影者','강철팔 촬영자'],'RARE',c=>c.top==='atk'],['r_def',['鉄壁の守り手','Ironwall Guardian','铁壁守护者','철벽의 수호자'],'RARE',c=>c.top==='def'],
+ ['r_spd',['疾風の追跡者','Gale Chaser','疾风追踪者','질풍의 추적자'],'RARE',c=>c.top==='spd'],['r_mag',['彩光の術師','Prism Sorcerer','彩光术士','채광의 술사'],'RARE',c=>c.top==='mag'],
+ ['r_fire',['焔を宿す者','Flamebearer','寄宿火焰者','불꽃을 품은 자'],'RARE',c=>c.attr==='fire'],['r_water',['蒼の探求者','Azure Seeker','苍之探求者','푸른 탐구자'],'RARE',c=>c.attr==='water'],
+ ['r_forest',['森の語り部','Forest Storyteller','森林讲述者','숲의 이야기꾼'],'RARE',c=>c.attr==='forest'],['r_dark',['夜を視る者','Night Watcher','夜视者','밤을 보는 자'],'RARE',c=>c.attr==='dark'],
+ ['r_thunder',['雷を纏う者','Thunder-Clad','披雷者','번개를 두른 자'],'RARE',c=>c.attr==='thunder'],['r_mystic',['幻を操る者','Master of Illusions','操幻者','환상을 다루는 자'],'RARE',c=>c.attr==='mystic'],
+ ['r_light',['光に選ばれし者','Chosen by Light','光之选民','빛에 선택받은 자'],'RARE',c=>c.attr==='light'],['r_steel',['鋼の意志を持つ者','Will of Steel','钢铁意志者','강철 의지를 지닌 자'],'RARE',c=>c.attr==='steel'],
+ ['r_tune',['光の調律師','Light Tuner','光之调律师','빛의 조율사'],'RARE'],['r_moment',['一瞬の支配者','Master of the Moment','瞬间支配者','순간의 지배자'],'RARE'],
+ ['e_bal',['均衡の到達者','Master of Balance','均衡到达者','균형의 도달자'],'EPIC',c=>Math.min(...c.sv)>=60],['e_one',['一点突破','Single-Point Breaker','一点突破','일점 돌파'],'EPIC',c=>Math.max(...c.sv)>=99],
+ ['e_100k',['十万の壁を越えし者','Breaker of the 100K Wall','跨越十万之壁者','십만의 벽을 넘은 자'],'EPIC',c=>c.power>=100000],['e_od',['OVERDRIVER','OVERDRIVER','OVERDRIVER','OVERDRIVER'],'EPIC',c=>c.od],
+ ['e_bt',['限界の先へ','Beyond the Limit','超越极限','한계 너머로'],'EPIC',c=>c.bt],['e_far',['千里眼','Far Sight','千里眼','천리안'],'EPIC'],['e_sov',['色彩の覇者','Sovereign of Color','色彩霸者','색채의 패자'],'EPIC'],
+ ['l_omega',['終極の到達者','Omega Reacher','终极到达者','오메가 도달자'],'LEGEND',c=>c.rank==='OMEGA'],['l_1m',['百万の光','Million Lights','百万之光','백만의 빛'],'LEGEND',c=>c.power>=1000000],
+ ['l_time',['時を止める者','Time Stopper','停时者','시간을 멈추는 자'],'LEGEND'],['l_dusk',['黄昏の英雄','Hero of Twilight','黄昏英雄','황혼의 영웅'],'LEGEND'],
+ ['m_miracle',['奇跡の一枚','The Miracle Shot','奇迹的一张','기적의 한 장'],'MYTHIC'],['m_world',['世界を写す者','World Capturer','摄下世界者','세계를 담는 자'],'MYTHIC'],
+ ['m_gold',['黄金の解析者','Golden Analyst','黄金解析者','황금의 해석자'],'MYTHIC',c=>c.pm],['m_star',['星を撮る者','Star Catcher','摄星者','별을 찍는 자'],'MYTHIC',c=>c.pm]
+];
+const TI=Object.fromEntries(TITLES.map(x=>[x[0],x]));
+const OLDK=['c_daily','c_light','c_street','c_after','c_quiet','c_color','r_atk','r_def','r_spd','r_mag','r_fire','r_water','r_forest','r_dark','e_bal','e_one','e_100k','e_od','e_bt','l_omega','l_1m','m_miracle','m_gold','m_star'];
+const OLDN={'覚醒者':'e_od','黄金の鑑定者':'m_gold','神話の目撃者':'l_omega'};
+const KEY='pp_dex_v1',SL=['atk','def','spd','mag'];
+let cur={img:null,full:null,cat:null},result=null,rkTab='today';
+let dev=ls.get('pp_dev');if(!dev){dev=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));ls.set('pp_dev',dev)}
+let S={left:null,credits:0,buy:'',pack:10,price:'',offline:false};
+
+/* 旧データを新形式（言語に依存しないID）へ変換 */
+function norm(r){
+  if(!r.tk){if(r.tid!=null)r.tk=OLDK[r.tid];else if(r.title){const f=TITLES.find(x=>x[1][0]===r.title);r.tk=f?f[0]:OLDN[r.title]}}
+  if(r.rank==='MYTHIC')r.rank='OMEGA';
+  if(r.abi==null&&r.ab&&ATTR[r.attr]){const i=ATTR[r.attr][2].findIndex(x=>x[0][0]===r.ab[0]);r.abi=i>=0?i:0}
+  if(r.tk&&TI[r.tk])r.tr=TI[r.tk][2];else r.tk=null;
+  return r;
+}
+/* ===== 保存：カードは端末内の大きな保存領域（IndexedDB）、TITLEコレクションは別枠でも保存 ===== */
+let CARDS=[],TSET=new Set(),IDB=null;
+const load=()=>CARDS.slice();
+const TKEY='pp_titles_v1';
+const saveTitles=()=>ls.set(TKEY,JSON.stringify([...TSET]));
+function idbOpen(){return new Promise(ok=>{try{const q=indexedDB.open('photopower',1);q.onupgradeneeded=()=>q.result.createObjectStore('cards',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}})}
+const idbTx=(m,f)=>new Promise((ok,ng)=>{try{const tx=IDB.transaction('cards',m),st=tx.objectStore('cards');const r=f(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>ng(tx.error)}catch(e){ng(e)}});
+const idbAll=()=>idbTx('readonly',st=>st.getAll());
+const idbPut=r=>idbTx('readwrite',st=>st.put(r));
+function lsSaveAll(){const a=CARDS.slice();while(!ls.set(KEY,JSON.stringify(a))&&a.length>1)a.pop()}
+async function initStore(){
+  let legacy=[];try{legacy=JSON.parse(ls.get(KEY))||[]}catch(e){}
+  IDB=await idbOpen();let cards=legacy;
+  if(IDB){try{cards=await idbAll()||[];const have=new Set(cards.map(r=>r.id));for(const r of legacy)if(!have.has(r.id)){await idbPut(r);cards.push(r)}if(legacy.length)try{localStorage.removeItem(KEY)}catch(e){}}catch(e){IDB=null;cards=legacy}}
+  CARDS=cards.map(norm).sort((p,q)=>q.id-p.id);
+  try{(JSON.parse(ls.get(TKEY))||[]).forEach(k=>TI[k]&&TSET.add(k))}catch(e){}
+  CARDS.forEach(r=>r.tk&&TSET.add(r.tk));saveTitles();
+}
+async function addCards(list){
+  const have=new Set(CARDS.map(r=>r.id));let n=0;
+  for(const r of list){if(have.has(r.id))continue;CARDS.push(r);n++;if(r.tk)TSET.add(r.tk);if(IDB)try{await idbPut(r)}catch(e){IDB=null}}
+  CARDS.sort((p,q)=>q.id-p.id);saveTitles();if(!IDB)lsSaveAll();return n;
+}
+/* 写真がないカード（引き継いだ記録）用の画像 */
+const thumbOf=r=>r.thumb||('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${r.ac||'#5fd3c4'}" stop-opacity=".55"/><stop offset="1" stop-color="#0a1420"/></linearGradient></defs><rect width="480" height="360" fill="#0a1420"/><rect width="480" height="360" fill="url(#g)"/><g fill="none" stroke="#9ff0e6" stroke-width="7" stroke-linecap="round" opacity=".8"><path d="M196 146v-16a8 8 0 0 1 8-8h16M260 122h16a8 8 0 0 1 8 8v16M284 214v16a8 8 0 0 1-8 8h-16M220 238h-16a8 8 0 0 1-8-8v-16M214 180h52"/></g></svg>`));
+/* ===== 自動バックアップと引き継ぎ ===== */
+const meta=r=>[r.id,r.name,r.cat,r.power,r.rank,r.attr,r.tk||'',r.tt||null,r.od?1:0,r.bt?1:0,r.pm?1:0,r.day||'',SL.map(k=>r.stats[k])];
+const fromMeta=m=>{const[id,name,cat,power,rank,attr,tk,tt,od,bt,pm,day,sv]=m;if(!ATTR[attr])return null;
+  return norm({id,name:String(name).slice(0,16),cat:CATS.some(c=>c[0]===cat)?cat:'other',power:+power||0,rank,rc:(RANKS.find(x=>x[1]===rank)||RANKS[RANKS.length-1])[2],attr,ac:ATTR[attr][1],tk:TI[tk]?tk:null,tt:Array.isArray(tt)?tt:null,abi:0,od:!!od,bt:!!bt,pm:!!pm,day,stats:{atk:+sv[0]||0,def:+sv[1]||0,spd:+sv[2]||0,mag:+sv[3]||0},thumb:''})};
+let bkTimer=null;
+const scheduleBackup=()=>{clearTimeout(bkTimer);bkTimer=setTimeout(backup,1500)};
+async function backup(){
+  if(S.offline)return;
+  try{const j=await api('/api/backup',{d:dev,titles:[...TSET],cards:CARDS.slice(0,1500).map(meta)});if(j.status===200)ls.set('pp_bk',String(Date.now()))}catch(e){}
+}
+
+const toast=s=>{const e=$('#toast');e.textContent=s;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+const nf=n=>n.toLocaleString(LANGS.find(l=>l[0]===lang)[2]);
+const fdate=r=>{try{return new Date(r.id).toLocaleDateString(LANGS.find(l=>l[0]===lang)[2])}catch(e){return r.date||''}};
+const attrName=k=>t('attrFmt',{a:L4(ATTR[k][0])});
+const titleName=r=>r.tk?L4(TI[r.tk][1]):'';
+const trait=r=>r.tt?[tName(r.tt,r.attr,LI[lang]),tDesc(r.tt[3],r.tt[4],LI[lang])]:(x=>[L4(x[0]),L4(x[1])])(ATTR[r.attr][2][r.abi||0]);
+
+/* ===== 画面の言語を適用 ===== */
+function applyLang(){
+  const L=LANGS.find(l=>l[0]===lang);document.documentElement.lang=L[2];
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  $('#nm').placeholder=t('ph');
+  $('#cats').innerHTML=CATS.map(([k,n])=>`<button class="chip" aria-pressed="${cur.cat===k}" data-c="${k}">${L4(n)}</button>`).join('');
+  $('#foot').hidden=S.offline;
+  paint();home();
+  if($('#v-res').classList.contains('on')&&result)renderCard(result,false);
+  if($('#v-dex').classList.contains('on'))renderDex();if($('#v-rank').classList.contains('on'))renderRank();
+}
+$('#langSel').innerHTML=LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');
+$('#langSel').value=lang;
+$('#langSel').addEventListener('change',e=>{lang=e.target.value;ls.set('pp_lang',lang);applyLang()});
+
+/* ===== サーバーとの通信（つながらない時はプレビューモード） ===== */
+const LKEY='pp_daily_v1';
+const lUsed=()=>{try{const d=JSON.parse(ls.get(LKEY));return d&&d.day===today()?d.n:0}catch(e){return 0}};
+const lSet=n=>ls.set(LKEY,JSON.stringify({day:today(),n}));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});let j={};try{j=await r.json()}catch(e){throw new Error('nojson')}return{status:r.status,...j}}
+async function status(){
+  try{const j=await api('/api/status?d='+dev);if(j.status===200){S={...S,...j,offline:false}}else throw 0}
+  catch(e){S.offline=true;S.left=Math.max(0,3-lUsed())}
+  $('#foot').hidden=S.offline;paint();
+}
+function paint(){
+  $('#leftTxt').innerHTML=esc(t('left',{n:'§'})).replace('§',`<b>${S.left==null?'-':S.left}</b>`)+(S.credits>0?'<br>'+esc(t('premLeft',{n:S.credits})):'');
+  $('#prevTag').hidden=!S.offline;$('#reset').hidden=!S.offline;
+  $('#pmBox').hidden=!(S.credits>0);$('#pmTxt').textContent=t('pmSub',{n:S.credits});
+  if(S.credits>0&&S.left===0)$('#pm').checked=true;
+  const b=$('#buy');if(S.buy){b.href=S.buy;b.textContent=t('buy')}else{b.removeAttribute('href');b.textContent=t('soon')}
+  $('#priceTag').textContent=S.price||'¥300';
+  $('#packTxt').textContent=S.buy?t('pack',{p:S.price,n:S.pack}):'';
+}
+$('#buy').addEventListener('click',e=>{if(!S.buy){e.preventDefault();toast(t('paySoon'))}});
+$('#reset').addEventListener('click',()=>{lSet(0);S.left=3;paint();toast(t('resetDone'))});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)status()});
+
+function home(){
+  const a=load();$('#arcN').textContent=t('photos',{n:a.length});
+  const b=a.filter(r=>r.day===today()).sort((p,q)=>q.power-p.power)[0];
+  $('#todayTop').textContent=b?nf(b.power):t('noRec');
+}
+function go(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  if(v==='home'){home();status().then(tipPaint)}if(v==='dex')renderDex();if(v==='rank')renderRank();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.classList.remove('on')}));
+document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',openHelp));
+$('.drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
+
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur.cat=b.dataset.c;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));chk();saveDraft()});
+const chk=()=>{$('#goScan').disabled=!(cur.img&&$('#nm').value.trim()&&cur.cat)};
+$('#nm').addEventListener('input',chk);
+/* 写真の読み込み：大きな写真は縮小してから使い、入力中の内容は一時保存（ページが再読み込みされても復元） */
+const DR='pp_draft_v1';
+const saveDraft=()=>{try{if(cur.full)sessionStorage.setItem(DR,JSON.stringify({img:cur.full,name:$('#nm').value,cat:cur.cat}))}catch(e){}};
+const clearDraft=()=>{try{sessionStorage.removeItem(DR)}catch(e){}};
+function setPhoto(data,nav){const im=new Image();im.onload=()=>{cur.img=im;cur.full=data;$('#regImg').src=data;$('#goReg').disabled=false;saveDraft();
+  if(nav&&$('#v-home').classList.contains('on'))go('reg');chk()};im.src=data}
+$('#file').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);setPhoto(c.toDataURL('image/jpeg',.85),true)};
+  im.onerror=()=>{URL.revokeObjectURL(url);toast(t('imgLoad'))};
+  im.src=url;
+});
+$('#nm').addEventListener('input',saveDraft);
+function restoreDraft(){try{const d=JSON.parse(sessionStorage.getItem(DR));if(!d||!d.img)return;
+  $('#nm').value=d.name||'';cur.cat=d.cat||null;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c===cur.cat));
+  setPhoto(d.img,false);go('reg')}catch(e){}}
+$('#goReg').addEventListener('click',()=>go('reg'));
+
+/* ===== 端末内の画像解析 ===== */
+function draw(im,w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+  x.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);return c;
+}
+/* 点数→POWER値の変換表（[点数, log10(POWER値)]）：実際の写真での分布が山型になるよう調整 */
+const PKN=[[0.0, 2.5], [0.3, 3.0], [0.4337, 3.699], [0.5131, 4.1761], [0.6069, 4.699], [0.7163, 5.1761], [0.82, 5.6021], [0.93, 5.95], [1.0, 6.15]];
+const PK=x=>{const k=PKN;if(x<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(x<=k[i][0]){const a=k[i-1],b=k[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return k[k.length-1][1]};
+function analyze(im,cat,best,pm){
+  const N=96,c=draw(im,N,N),d=c.getContext('2d').getImageData(0,0,N,N).data;
+  const Lm=new Float32Array(N*N);let sum=0,sq=0,sat=0,rg=[],yb=[],hb=new Array(12).fill(0),h=2166136261;
+  for(let i=0;i<N*N;i++){
+    const r=d[i*4],g=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    const l=.299*r+.587*g+.114*b;Lm[i]=l;sum+=l;sq+=l*l;
+    const s=mx?(mx-mn)/mx:0;sat+=s;rg.push(r-g);yb.push((r+g)/2-b);
+    if(s>.22&&mx>40){const dl=mx-mn;let hu=mx===r?((g-b)/dl)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;hu=(hu*60+360)%360;hb[Math.floor(hu/30)%12]+=s}
+    h^=(r>>3)<<10|(g>>3)<<5|(b>>3);h=Math.imul(h,16777619)>>>0;
+  }
+  const n=N*N,m=sum/n,sd=Math.sqrt(Math.max(0,sq/n-m*m));sat/=n;
+  const ms=a=>{const mu=a.reduce((p,q)=>p+q,0)/a.length;return[mu,Math.sqrt(a.reduce((p,q)=>p+(q-mu)**2,0)/a.length)]};
+  const[mr,sr]=ms(rg),[my,sy]=ms(yb),colorful=Math.sqrt(sr*sr+sy*sy)+.3*Math.sqrt(mr*mr+my*my);
+  let ed=0;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;ed+=Math.abs(Lm[i+1]-Lm[i-1])+Math.abs(Lm[i+N]-Lm[i-N])}
+  ed/=(N-2)*(N-2);
+  let rnd=h||1;const R=()=>{rnd^=rnd<<13;rnd^=rnd>>>17;rnd^=rnd<<5;return((rnd>>>0)%1000)/1000};
+  const cl=v=>Math.max(5,Math.min(99,Math.round(v)));
+  const bo=BONUS[cat]||{};
+  const nb=Math.max(0,Math.min(1,(95-m)/60)); /* 暗い写真（夜景など）の補正 */
+  const st={atk:cl(sd/75*65+ed/40*25+R()*14-4+(bo.atk||0)+nb*10),def:cl(35+(1-Math.abs(m-128)/128)*45+R()*16-4+(bo.def||0)+nb*22),
+    spd:cl(ed/38*85+R()*16-4+(bo.spd||0)+nb*10),mag:cl(colorful/85*80+sat*25+R()*12-4+(bo.mag||0)+nb*16)};
+  const hmax=Math.max(...hb);let attr;
+  if(hmax<n*.02)attr=m>165?'light':m<70?'dark':'steel';
+  else attr=['fire','fire','thunder','thunder','forest','forest','water','water','water','mystic','mystic','fire'][hb.indexOf(hmax)];
+  const sv=SL.map(k=>st[k]),avg=sv.reduce((p,q)=>p+q,0)/400,peak=Math.max(...sv)/100;
+  const score=avg*.75+peak*.25; /* 0〜約1 */
+  let power=Math.round(Math.pow(10,PK(score))*(.92+R()*.16));
+  const od=R()<.08;if(od)power=Math.round(power*(2+R()));
+  const bt=best>0&&power>best;
+  const rk=RANKS.find(r=>power>=r[0]);
+  const top=SL[sv.indexOf(Math.max(...sv))],dc=TD[cat]?cat:'other';
+  const tt=[Math.floor(R()*JPRE.length),top,Math.floor(R()*56),dc,Math.floor(R()*JD[dc].length)];
+  const ctx={pm,cat,top,attr,sv,power,rank:rk[1],od,bt};
+  const u=R(),th=pm?[.015,.09,.25,1,1]:[.005,.03,.10,.25,.50];
+  const roll=u<th[0]?5:u<th[1]?4:u<th[2]?3:u<th[3]?2:u<th[4]?1:0;
+  const floor=Math.max(bt?2:0,od?3:0,(power>=1000000||rk[1]==='OMEGA')?4:0);
+  const ti=Math.max(roll,floor),tr=RORD[ti];
+  const pool=TITLES.filter(x=>x[2]===tr&&(!x[3]||x[3](ctx))),spec=pool.filter(x=>x[3]);
+  const from=spec.length&&(floor>roll||R()<.6)?spec:pool,tk=from[Math.floor(R()*from.length)][0];
+  const who=Math.floor(R()*WHO.length);
+  return{_s:score,power,rank:rk[1],rc:rk[2],attr,ac:ATTR[attr][1],stats:st,tt,od,bt,pm,tk,tr,who};
+}
+
+/* ===== SCAN ===== */
+$('#goScan').addEventListener('click',()=>{
+  const pm=S.credits>0&&$('#pm').checked;
+  if(!pm&&S.left===0){openLimit();return}
+  const name=$('#nm').value.trim(),cat=cur.cat,a=load();
+  const best=a.reduce((p,q)=>Math.max(p,q.power),0);
+  const res=analyze(cur.img,cat,best,pm);
+  $('#goScan').disabled=true;
+  /* 演出はすぐ開始し、AIコメントは裏で待つ */
+  let j=null;
+  if(S.offline){lSet(lUsed()+1);S.left=Math.max(0,3-lUsed());j={status:200,comment:''}}
+  else{
+    const ctl=typeof AbortController!=='undefined'?new AbortController():null;const to=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},20000);
+    fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({d:dev,lang,premium:pm,name,cat:CATS.find(c=>c[0]===cat)[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,trait:tName(res.tt,res.attr,LI[lang])+' — '+tDesc(res.tt[3],res.tt[4],LI[lang]),od:res.od})})
+      .then(async r=>{let x={};try{x=await r.json()}catch(e){}j={status:r.status,...x}}).catch(()=>{j={status:0}}).finally(()=>clearTimeout(to));
+  }
+  $('#scImg').src=cur.full;$('#scBox').classList.remove('od');$('#phase').className='phase';go('scan');
+  const ph=pm?['pp0','ph1','pp2','ph3']:['ph0','ph1','ph2','ph3'];
+  const need=res.od?3600:2900;
+  let tm=0;const iv=setInterval(()=>{$('#ctr').textContent=String(Math.floor(Math.random()*999999)).padStart(6,'0');
+    if(j&&j.status!==200){clearInterval(iv);chk();go('reg');
+      if(j.status===429||j.status===402){S.left=j.left??0;S.credits=j.credits??S.credits;paint();openLimit()}else toast(t('net'));return}
+    if(res.od&&tm>=2100){$('#scBox').classList.add('od');$('#phase').className='phase od';$('#phase').textContent='OVERDRIVE';}
+    else $('#phase').textContent=t(tm>=need?'ph4':ph[Math.min(3,Math.floor(tm/700))]);
+    tm+=60;
+    if(tm>need&&j){clearInterval(iv);chk();
+      if(!S.offline){S.left=j.left;S.credits=j.credits}paint();
+      res.comment=j.comment||'';finish(name,cat,res,a);
+      if(!S.offline&&!j.comment)setTimeout(()=>toast(t('aiSkip')),1600)}},60);
+});
+function openLimit(){$('#limT').textContent=S.left===0?t('limEnd'):t('premPlan');$('#limit').classList.add('on')}
+function finish(name,cat,res,a){
+  const th=draw(cur.img,480,360).toDataURL('image/jpeg',.78);
+  result={id:Date.now(),name,cat,thumb:th,day:today(),...res};
+  addCards([result]);clearDraft();scheduleBackup();
+  renderCard(result,true);go('res');
+}
+function renderCard(r,anim){
+  try{$('#xPost').href=xHref(r)}catch(e){}
+  const fl=(r.od?'<span class="flag od">OVERDRIVE</span>':'')+(r.bt?`<span class="flag bt">${esc(t('bt'))}</span>`:'');
+  const tr=r.tr||'COMMON',tc=RAR[tr][0],tw=trait(r);
+  $('#cardWrap').innerHTML=(fl?`<div class="flags">${fl}</div>`:'')+`<div class="card${r.pm?' pm':r.od?' od':''}"><div class="cph"><img src="${thumbOf(r)}" alt=""></div>
+  <div class="nrow"><div class="cname">${esc(r.name)}</div><div class="bdg"><span class="attr2" style="--ac:${r.ac}">${esc(attrName(r.attr))}</span><span class="rank2${r.rank.length>3?' long':''}" style="--rc:${r.rc}">${r.rank}</span></div></div>
+  ${r.tk?`<div class="tbox ${tr}" style="--tc:${tc}"><div class="tl"><span class="st4${tr==='MYTHIC'?' rb':''}">${stars(tr)}</span><em>${esc(rShort(tr))}</em></div><div><small>TITLE</small><b>${esc(titleName(r))}</b></div></div>`:''}
+  <div class="ccat">${esc(L4(CATS.find(c=>c[0]===r.cat)[1]))}・${fdate(r)}</div>
+  <div class="pw"><small>${t('power')}</small><span class="num" id="pwN">${anim?0:nf(r.power)}</span></div>
+  <div class="rnk" style="--rc:${r.rc}"><span>RANK ${r.rank}</span>${esc(nick(r.rank))}</div>
+  <div class="stats">${SL.map(k=>`<div class="st"><span>${t(k)}</span><div class="bar"><i data-w="${r.stats[k]}"></i></div><b>${r.stats[k]}</b></div>`).join('')}</div>
+  <div class="abl"><small>${t('sp')}</small><p>${esc(tw[0])}</p>${lang==='ja'?`<div class="fl">${esc(quote(tw[1]))}</div><div class="who">——${esc(whoOf(r))}</div>`:`<span>${esc(tw[1])}</span>`}</div>
+  ${r.comment?`<div class="cmt"><small>${r.pm?'PREMIUM SCAN COMMENT':'SCAN COMMENT'}</small>${esc(r.comment)}</div>`:''}</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
+  if(anim){const el=$('#pwN'),t0=performance.now(),Dd=1200;
+    const f=x=>{const p=Math.min(1,(x-t0)/Dd),e=1-Math.pow(1-p,3);el.textContent=nf(Math.round(r.power*e));if(p<1)requestAnimationFrame(f)};
+    requestAnimationFrame(f)}
+  if(anim&&r.bt)setTimeout(()=>toast(t('btToast')),1300);
+}
+$('#again').addEventListener('click',()=>{clearDraft();cur={img:null,full:null,cat:null};$('#nm').value='';$('#goReg').disabled=true;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));chk();go('home')});
+const shareBody=r=>t('shareTxt',{name:r.name,p:nf(r.power),r:r.rank+(LI[lang]===1?' ('+nick(r.rank)+')':'（'+nick(r.rank)+'）'),a:attrName(r.attr),t:r.tk?' / TITLE《'+titleName(r)+'》'+stars(r.tr):'',od:r.od?' / OVERDRIVE':''});
+const shareText=r=>shareBody(r)+(S.offline?'':' '+location.origin+'/');
+const xHref=r=>'https://twitter.com/intent/tweet?text='+encodeURIComponent(shareBody(r))+(S.offline?'':'&url='+encodeURIComponent(location.origin+'/'));
+$('#copy').addEventListener('click',async()=>{if(!result)return;
+  try{await navigator.clipboard.writeText(shareText(result));toast(t('copied'))}catch(e){toast(t('copyFail'))}});
+
+/* ===== ヘルプ（ランクとレアリティ） ===== */
+function openHelp(){
+  $('#helpBox').innerHTML=`<h2>${esc(t('helpT'))}</h2>
+  <h3>${esc(t('rankH'))}</h3><div class="rtab">${RANKS.slice().reverse().map(r=>`<div style="--rc:${r[2]}"><b>${r[1]}</b><span>${r[0]?nf(r[0])+'+':'0+'}</span><i>${esc(nick(r[1]))}</i></div>`).join('')}</div>
+  <h3>${esc(t('rarH'))}</h3>${RORD.map((k,i)=>`<div class="rr" style="--tc:${RAR[k][0]}"><b><i class="${k==='MYTHIC'?'rb':''}">${stars(k)}</i>${esc(rName(k))}<em>${esc(t('approx',{p:RAR[k][3]}))}</em></b><span>${esc(t('r'+(i+1)))}</span></div>`).join('')}<div class="hx" style="color:var(--bt)">${esc(t('pmOdds'))}</div>
+  <h3>${esc(t('spH'))}</h3><div class="hx"><b style="color:var(--od)">OVERDRIVE</b>　${esc(t('odX'))}</div><div class="hx"><b style="color:var(--bt)">${esc(t('bt'))}</b>　${esc(t('btX'))}</div>
+  <button class="btn ghost" data-close>${esc(t('close'))}</button>`;
+  $('#helpM').classList.add('on');
+}
+
+/* ===== 共有画像 ===== */
+let shareFile=null;
+$('#snsBtn').addEventListener('click',()=>{if(!shareFile||!result)return;
+  navigator.share({files:[shareFile],text:shareText(result)}).catch(e=>{if(!e||e.name!=='AbortError')toast(t('shareFail'))})});
+function wrapText(x,s,X,Y,maxW,lh){let line='',y=Y;for(const ch of s){if(x.measureText(line+ch).width>maxW){x.fillText(line,X,y);line=ch;y+=lh}else line+=ch}x.fillText(line,X,y);return y}
+async function shareImg(r){
+  const F=getComputedStyle(document.documentElement).getPropertyValue('--f');
+  try{await Promise.all([document.fonts.load('900 56px '+F,r.name+titleName(r)),document.fonts.load('700 120px "Chakra Petch"','0123456789,')]);await document.fonts.ready}catch(e){}
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const main=r.pm?'#ffd24a':r.od?'#ff5fa2':'#5fd3c4',glow=r.pm?'#fff0b8':r.od?'#ffc2dc':'#9ff0e6';
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,r.pm?'#3a3016':'#173247');g.addColorStop(.6,'#0b1724');g.addColorStop(1,'#08121c');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(30,30,W-60,H-60,40);x.stroke();
+  const im=new Image();await new Promise(ok=>{im.onload=ok;im.src=thumbOf(r)});
+  const hasF=r.od||r.bt,phH=hasF?540:600;
+  x.save();x.beginPath();x.roundRect(70,70,940,phH,28);x.clip();x.drawImage(im,70,63-(600-phH)/2,940,705);x.restore();
+  let fx=70;[[r.od,'OVERDRIVE','#ff5fa2'],[r.bt,t('bt'),'#ffd24a']].forEach(([on,s,col])=>{if(!on)return;
+    x.font='700 28px "Chakra Petch",'+F;const w=x.measureText(s).width+36;x.fillStyle='rgba(6,18,28,.85)';x.beginPath();x.roundRect(fx,622,w,50,10);x.fill();
+    x.strokeStyle=col;x.lineWidth=3;x.stroke();x.fillStyle=col;x.fillText(s,fx+18,657);fx+=w+14});
+  /* 名前の横に属性とランク */
+  x.font='700 '+(r.rank.length>3?34:52)+'px "Chakra Petch"';const rw=Math.max(96,x.measureText(r.rank).width+40);
+  const rx=1000-rw;x.fillStyle='rgba(6,18,28,.85)';x.beginPath();x.roundRect(rx,694,rw,84,18);x.fill();x.strokeStyle=r.rc;x.lineWidth=4;x.stroke();
+  x.fillStyle=r.rc;x.textAlign='center';x.textBaseline='middle';x.fillText(r.rank,rx+rw/2,737);
+  const an=attrName(r.attr);x.font='700 32px '+F;const aw=x.measureText(an).width+44,ax=rx-14-aw;
+  x.fillStyle='rgba(6,18,28,.85)';x.beginPath();x.roundRect(ax,708,aw,56,28);x.fill();x.strokeStyle=r.ac;x.lineWidth=3;x.stroke();x.fillStyle=r.ac;x.textAlign='left';x.fillText(an,ax+22,737);
+  x.textBaseline='alphabetic';
+  x.fillStyle='#eaf7fb';x.font='900 56px '+F;let ny=wrapText(x,r.name,80,756,ax-100,66);
+  if(r.tk){const tc=RAR[r.tr][0];x.fillStyle=tc;x.font='700 30px '+F;x.fillText(stars(r.tr),80,ny+56);
+    const sw=x.measureText(stars(r.tr)).width;x.font='700 34px '+F;x.fillText(titleName(r),100+sw,ny+56);
+    const tw=x.measureText(titleName(r)).width;x.font='700 22px '+F;const rn=rShort(r.tr),bw=x.measureText(rn).width+20;
+    x.beginPath();x.roundRect(118+sw+tw,ny+30,bw,32,6);x.fill();x.fillStyle='#06121c';x.fillText(rn,128+sw+tw,ny+54);ny+=58}
+  x.fillStyle='#8fb0bf';x.font='700 30px "Chakra Petch"';x.fillText('POWER',80,ny+72);
+  x.fillStyle=r.rc;x.font='900 32px '+F;x.fillText(nick(r.rank),80,ny+112);
+  x.fillStyle=glow;x.shadowColor=main;x.shadowBlur=30;x.font='700 120px "Chakra Petch"';x.textAlign='right';x.fillText(r.power.toLocaleString('en-US'),1000,ny+105);x.shadowBlur=0;x.textAlign='left';
+  let y=ny+140;SL.forEach((k,i)=>{const cx=80+(i%2)*470,cy=y+Math.floor(i/2)*52;
+    x.fillStyle='#eaf7fb';x.font='400 26px '+F;x.fillText(t(k),cx,cy+10);
+    x.fillStyle='#0a1824';x.beginPath();x.roundRect(cx+130,cy-8,230,16,8);x.fill();
+    x.fillStyle=main;x.beginPath();x.roundRect(cx+130,cy-8,230*r.stats[k]/100,16,8);x.fill();
+    x.fillStyle='#eaf7fb';x.font='700 28px "Chakra Petch"';x.fillText(r.stats[k],cx+378,cy+10)});
+  const tw2=trait(r);y+=112;x.fillStyle=main;x.font='700 26px '+F;x.fillText(t('sp'),80,y);
+  x.fillStyle='#eaf7fb';x.font='700 38px '+F;x.fillText(tw2[0],80,y+50);
+  x.fillStyle='#8fb0bf';x.font='400 28px '+F;const ja=lang==='ja';x.fillText(ja?quote(tw2[1]):tw2[1],ja?66:80,y+90);
+  const whoY=Math.min(y+130,H-62);if(ja){x.font='400 26px '+F;x.textAlign='right';x.fillText('——'+whoOf(r),1000,whoY);x.textAlign='left'}
+  x.fillStyle=main;x.font='700 34px "Chakra Petch"';x.textAlign=(lang==='ja'&&whoY>H-100)?'left':'right';x.fillText('PHOTO POWER',x.textAlign==='left'?80:1000,H-62);x.textAlign='left';
+  return c;
+}
+$('#share').addEventListener('click',async()=>{if(!result)return;$('#share').disabled=true;
+  try{const c=await shareImg(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;
+    c.toBlob(b=>{try{if(b){const f=new File([b],'photo-power.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false}}}catch(e){}},'image/png');
+    $('#modal').classList.add('on')}catch(e){toast(t('imgFail'))}
+  $('#share').disabled=false});
+
+/* ===== POWER ARCHIVE / ランキング ===== */
+function renderDex(){
+  const a=load();$('#dexN').textContent=t('photos',{n:a.length});
+  const got=TSET;
+  $('#tN').textContent=`${got.size} / ${TITLES.length}`;
+  $('#tSet').innerHTML=RORD.slice().reverse().map(rr=>{const ts=TITLES.filter(x=>x[2]===rr);
+    return `<div class="rgrp" style="--tc:${RAR[rr][0]}"><h4><span class="${rr==='MYTHIC'?'rb':''}" style="margin:0;color:inherit">${stars(rr)}</span> ${esc(rName(rr))}<span>${ts.filter(x=>got.has(x[0])).length} / ${ts.length}</span></h4><div class="tset">${ts.map(x=>got.has(x[0])?`<span class="tg">${esc(L4(x[1]))}</span>`:'<span class="tg lock">？？？</span>').join('')}</div></div>`}).join('');
+  $('#dexList').innerHTML=a.length?a.map(r=>`<button class="dx${r.pm?' pm':r.od?' od':''}" data-id="${r.id}"><img src="${thumbOf(r)}" alt=""><div><em style="--rc:${r.rc}">${r.rank}</em><b>${esc(r.name)}</b><span class="num">${nf(r.power)}</span><small>${fdate(r)}</small></div></button>`).join('')
+    :`<p class="empty" style="grid-column:1/-1">${esc(t('emptyA'))}</p>`;
+}
+function renderRank(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===rkTab));
+  let a=load();if(rkTab==='today')a=a.filter(r=>r.day===today());
+  a=a.sort((p,q)=>q.power-p.power).slice(0,20);
+  $('#rkList').innerHTML=a.length?a.map((r,i)=>`<button class="rk" data-id="${r.id}"><b>${i+1}</b><img src="${thumbOf(r)}" alt=""><span>${esc(r.name)}</span><span class="num">${nf(r.power)}</span></button>`).join('')
+    :`<p class="empty">${esc(t(rkTab==='today'?'emptyT':'emptyR'))}</p>`;
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{rkTab=b.dataset.t;renderRank()}));
+const openSaved=e=>{const b=e.target.closest('[data-id]');if(!b)return;const r=load().find(q=>String(q.id)===b.dataset.id);if(!r)return;result=r;renderCard(r,false);go('res')};
+$('#dexList').addEventListener('click',openSaved);$('#rkList').addEventListener('click',openSaved);
+
+function bkPaint(){const t0=+ls.get('pp_bk');$('#bkTxt').textContent=S.offline?t('xOff'):t0?t('bkLast',{d:new Date(t0).toLocaleString(LANGS.find(l=>l[0]===lang)[2])}):t('bkNone')}
+$('#xOpen').addEventListener('click',()=>{$('#xCode').innerHTML='';bkPaint();$('#xM').classList.add('on')});
+$('#xIssue').addEventListener('click',async()=>{
+  if(S.offline){toast(t('xOff'));return}
+  $('#xIssue').disabled=true;await backup();
+  try{const j=await api('/api/xfer/issue',{d:dev});
+    if(j.status===200){const d=new Date(j.exp).toLocaleString(LANGS.find(l=>l[0]===lang)[2]);
+      $('#xCode').innerHTML=`<div class="code">${esc(j.code)}</div><p style="text-align:center">${esc(t('xValid',{d}))}</p><button class="btn ghost" id="xCp">${esc(t('xCopy'))}</button>`;
+      $('#xCp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(j.code);toast(t('copied'))}catch(e){toast(t('copyFail'))}});bkPaint()}
+    else toast(t(j.status===429?'xMany':'net'))}catch(e){toast(t('net'))}
+  $('#xIssue').disabled=false});
+$('#xUse').addEventListener('click',async()=>{
+  if(S.offline){toast(t('xOff'));return}
+  const code=$('#xIn').value.trim().toUpperCase();if(code.length<10){toast(t('xBad'));return}
+  $('#xUse').disabled=true;
+  try{const j=await api('/api/xfer/redeem',{code,d:dev});
+    if(j.status===200&&j.dev){dev=j.dev;ls.set('pp_dev',dev);
+      (j.data&&j.data.titles||[]).forEach(k=>TI[k]&&TSET.add(k));
+      const n=await addCards((j.data&&j.data.cards||[]).map(m=>{try{return fromMeta(m)}catch(e){return null}}).filter(Boolean));
+      saveTitles();await status();scheduleBackup();$('#xIn').value='';$('#xM').classList.remove('on');home();toast(t('xDone',{n}))}
+    else toast(t(j.status===429?'xMany':'xBad'))}catch(e){toast(t('net'))}
+  $('#xUse').disabled=false});
+/* ホーム画面に追加の案内 */
+let instEv=null;
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function tipPaint(){
+  const show=!S.offline&&!isStandalone()&&!ls.get('pp_tip')&&CARDS.length>0&&(isIOS||instEv);
+  $('#tip').hidden=!show;if(!show)return;
+  $('#tipTxt').innerHTML=isIOS?t('tipIOS'):esc(t('tipAnd'));$('#tipBtn').hidden=isIOS||!instEv;
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;tipPaint()});
+$('#tipBtn').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;tipPaint()});
+$('#tipX').addEventListener('click',()=>{ls.set('pp_tip','1');tipPaint()});
+(async()=>{await initStore();applyLang();await status();restoreDraft();tipPaint();if(!S.offline&&CARDS.length&&!ls.get('pp_bk'))backup()})();
+}
+</script>
+</body>
+</html>
