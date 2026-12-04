@@ -39,6 +39,60 @@ const b64bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const page = (title, body) => new Response(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}｜PHOTO POWER</title><style>body{margin:0;background:#0a1420;color:#eaf7fb;font:16px/1.8 system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:24px 16px 60px}h1{font-size:22px}a{color:#5fd3c4}dl{display:grid;gap:4px}dt{color:#8fb0bf;font-size:14px;margin-top:12px}dd{margin:0}</style></head><body><main>${body}<p><a href="/">← PHOTO POWERに戻る</a></p></main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ===== 結果つきのシェア画像（/og/ja-SS-523000.png） =====
+// 部品（背景・ランク帯・下の一文・数字）は前もって作った256色の画像。組み合わせてPNGにする
+const OGA = __OG_ASSETS__;
+const RANK_LIST = ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'OMEGA'];
+const RANK_NICK = { D: ['雑魚', 'Small Fry', '杂鱼', '잡몹'], C: ['雑魚界のボス', 'Boss of the Small Fry', '杂鱼之王', '잡몹계의 보스'], B: ['一般人', 'Ordinary', '普通人', '일반인'], A: ['町内最強', 'Strongest in Town', '街区最强', '동네 최강'], S: ['市内最強', 'Strongest in the City', '全市最强', '시내 최강'], SS: ['国内最強', 'Strongest in the Nation', '全国最强', '국내 최강'], SSS: ['世界最強', 'Strongest in the World', '世界最强', '세계 최강'], OMEGA: ['測定不能', 'Off the Charts', '无法测量', '측정 불가'] };
+const OG_LANGS = ['ja', 'en', 'zh', 'ko'];
+const parseChal = s => { const m = /^(D|C|B|A|S|SS|SSS|OMEGA)-(\d{1,8})(?:-(ja|en|zh|ko))?$/.exec(s || ''); return m ? { rank: m[1], power: +m[2], lang: m[3] || 'ja' } : null; };
+const ogPieces = {};
+async function ogPiece(k) {
+  if (ogPieces[k]) return ogPieces[k];
+  const [w, h, b] = OGA.p[k];
+  const buf = await new Response(new Blob([b64bytes(b)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+  return (ogPieces[k] = { w, h, d: new Uint8Array(buf) });
+}
+let CRC_T;
+function crc32(parts) {
+  if (!CRC_T) { CRC_T = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c >>> 0; } }
+  let c = 0xffffffff; for (const a of parts) for (let i = 0; i < a.length; i++) c = CRC_T[(c ^ a[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function pngChunk(type, data) {
+  const t = new TextEncoder().encode(type), out = new Uint8Array(12 + data.length), dv = new DataView(out.buffer);
+  dv.setUint32(0, data.length); out.set(t, 4); out.set(data, 8); dv.setUint32(8 + data.length, crc32([t, data])); return out;
+}
+async function ogImage(c) {
+  const W = OGA.w, H = OGA.h, img = new Uint8Array((await ogPiece('base')).d);
+  const put = (pc, x, y) => { for (let r = 0; r < pc.h; r++) img.set(pc.d.subarray(r * pc.w, (r + 1) * pc.w), (y + r) * W + x); };
+  const s = c.power.toLocaleString('en-US'), ds = [];
+  for (const ch of s) ds.push(await ogPiece('d_' + ch));
+  let x = Math.max(0, Math.round((W - ds.reduce((a, d) => a + d.w, 0)) / 2));
+  for (const d of ds) { if (x + d.w > W) break; put(d, x, OGA.numY); x += d.w; }
+  put(await ogPiece(`r_${c.lang}_${c.rank}`), 0, OGA.rankY);
+  put(await ogPiece('f_' + c.lang), 0, OGA.footY);
+  const raw = new Uint8Array(H * (W + 1));
+  for (let r = 0; r < H; r++) raw.set(img.subarray(r * W, (r + 1) * W), r * (W + 1) + 1);
+  const idat = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+  const ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer); dv.setUint32(0, W); dv.setUint32(4, H); ihdr.set([8, 3, 0, 0, 0], 8);
+  const parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', ihdr), pngChunk('PLTE', b64bytes(OGA.pal)), pngChunk('IDAT', idat), pngChunk('IEND', new Uint8Array(0))];
+  return new Blob(parts, { type: 'image/png' });
+}
+// 挑戦状リンク（/?c=SS-523000-ja）で開かれたときは、プレビューをその結果にする
+function appHtml(origin, c) {
+  let h = APP_HTML;
+  if (c) {
+    const li = OG_LANGS.indexOf(c.lang), nk = RANK_NICK[c.rank][li], pw = c.power.toLocaleString('en-US');
+    const title = [`POWER ${pw}｜ランク${c.rank}（${nk}）`, `POWER ${pw} | Rank ${c.rank} (${nk})`, `POWER ${pw}｜等级${c.rank}（${nk}）`, `POWER ${pw}｜랭크 ${c.rank} (${nk})`][li];
+    const desc = ['この写真を、超えられるか？ PHOTO POWERであなたの写真もSCANしよう。', 'Can your photo beat this? SCAN yours on PHOTO POWER.', '你的照片能超越它吗？来PHOTO POWER扫描你的照片吧。', '당신의 사진은 이길 수 있을까? PHOTO POWER에서 SCAN해 보세요.'][li];
+    h = h.replace('<meta property="og:title" content="PHOTO POWER">', `<meta property="og:title" content="${esc(title)}">`)
+      .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`)
+      .replace('content="__ORIGIN__/og.png"', `content="__ORIGIN__/og/${c.lang}-${c.rank}-${c.power}.png"`);
+  }
+  return h.split('__ORIGIN__').join(origin);
+}
 const jstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const okDev = d => typeof d === 'string' && /^[0-9a-f-]{36}$/i.test(d);
 
@@ -242,7 +296,12 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname;
     try {
-      if (p === '/' || p === '/index.html') { if (env.DB && ctx) ctx.waitUntil(init(env.DB).then(() => stat(env.DB, 'pv')).catch(() => {})); return new Response(APP_HTML.split('__ORIGIN__').join(url.origin), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
+      if (p === '/' || p === '/index.html') { if (env.DB && ctx) ctx.waitUntil(init(env.DB).then(() => stat(env.DB, 'pv')).catch(() => {})); return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
+      if (p.startsWith('/og/')) {
+        const m = /^\/og\/(ja|en|zh|ko)-(D|C|B|A|S|SS|SSS|OMEGA)-(\d{1,8})\.png$/.exec(p);
+        if (!m) return new Response('Not found', { status: 404 });
+        return new Response(await ogImage({ lang: m[1], rank: m[2], power: +m[3] }), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } });
+      }
       if (p === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=86400' } });
       if (p === '/favicon.ico') return new Response(b64bytes(ICONS['favicon-32.png']), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
       if (ICONS[p.slice(1)]) return new Response(b64bytes(ICONS[p.slice(1)]), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
