@@ -105,7 +105,9 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS paid (id TEXT PRIMARY KEY, dev TEXT, at TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS stats (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k))'),
     db.prepare('CREATE TABLE IF NOT EXISTS backup (dev TEXT PRIMARY KEY, data TEXT NOT NULL, at TEXT)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS xfer (code TEXT PRIMARY KEY, dev TEXT NOT NULL, exp INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0)')
+    db.prepare('CREATE TABLE IF NOT EXISTS xfer (code TEXT PRIMARY KEY, dev TEXT NOT NULL, exp INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS top (day TEXT NOT NULL, dev TEXT NOT NULL, power INTEGER NOT NULL, rk TEXT, ck TEXT, ak TEXT, tk TEXT, ts INTEGER, PRIMARY KEY (day, dev))'),
+    db.prepare('CREATE INDEX IF NOT EXISTS top_day_power ON top (day, power DESC)')
   ]);
   ready = true;
 }
@@ -175,6 +177,32 @@ async function comment(env, b, premium) {
   } catch (e) { console.log('gemini error', e.message); return ''; }
 }
 
+// ===== みんなの今日の最強（写真・名前は保存しない。ジャンル・属性・TITLE・POWERだけ） =====
+const TOP_CATS = ['person', 'animal', 'food', 'scene', 'building', 'thing', 'other'];
+const TOP_ATTRS = ['fire', 'thunder', 'forest', 'water', 'mystic', 'light', 'dark', 'steel'];
+const RANK_TH = [[1500000, 'OMEGA'], [800000, 'SSS'], [400000, 'SS'], [150000, 'S'], [50000, 'A'], [15000, 'B'], [5000, 'C'], [0, 'D']];
+async function saveTop(db, dev, b) {
+  const pw = Math.round(Number(b.power));
+  if (!Number.isFinite(pw) || pw < 0 || pw > 20000000) return;
+  if (!TOP_CATS.includes(b.ck) || !TOP_ATTRS.includes(b.ak) || !/^[a-z0-9_]{1,24}$/.test(b.tk || '')) return;
+  const rk = RANK_TH.find(r => pw >= r[0])[1], day = jstDay();
+  await db.prepare('INSERT INTO top (day, dev, power, rk, ck, ak, tk, ts) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT(day, dev) DO UPDATE SET power = excluded.power, rk = excluded.rk, ck = excluded.ck, ak = excluded.ak, tk = excluded.tk, ts = excluded.ts WHERE excluded.power > top.power')
+    .bind(day, dev, pw, rk, b.ck, b.ak, b.tk, Date.now()).run();
+  if (Math.random() < 0.05) await db.prepare('DELETE FROM top WHERE day < ?1').bind(new Date(Date.now() + 9 * 3600e3 - 14 * 86400e3).toISOString().slice(0, 10)).run();
+}
+async function topList(env, dev) {
+  const db = env.DB, day = jstDay();
+  const list = (await db.prepare('SELECT dev, power, rk, ck, ak, tk FROM top WHERE day = ?1 ORDER BY power DESC, ts ASC LIMIT 10').bind(day).all()).results
+    .map(r => ({ power: r.power, rk: r.rk, ck: r.ck, ak: r.ak, tk: r.tk, me: r.dev === dev ? 1 : 0 }));
+  const total = await db.prepare('SELECT COUNT(*) AS n FROM top WHERE day = ?1').bind(day).first('n');
+  let me = null;
+  if (okDev(dev)) {
+    const mine = await db.prepare('SELECT power FROM top WHERE day = ?1 AND dev = ?2').bind(day, dev).first('power');
+    if (mine != null) me = { power: mine, place: 1 + await db.prepare('SELECT COUNT(*) AS n FROM top WHERE day = ?1 AND power > ?2').bind(day, mine).first('n') };
+  }
+  return { day, list, total: total || 0, me };
+}
+
 async function scan(req, env) {
   let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
   if (!okDev(b.d)) return json({ error: 'bad device' }, 400);
@@ -199,7 +227,7 @@ async function scan(req, env) {
   }
   const c = await comment(env, b, premium);
   if (!c) await refund();
-  else await stat(db, premium ? 'scan_pm' : 'scan_free');
+  else { await stat(db, premium ? 'scan_pm' : 'scan_free'); await saveTop(db, dev, b).catch(() => {}); }
   return json({ comment: c, ...(await status(env, dev, tst)) });
 }
 
@@ -316,6 +344,7 @@ export default {
       if (p === '/privacy') return page('プライバシー', `<h1>プライバシーについて</h1><p>PHOTO POWERは、写真をお使いの端末の中だけで解析します。写真がサーバーや外部に送信されることはありません。</p><p>AIコメントを作るときは、写真の名前・ジャンル・解析結果の数値だけを、Googleが提供するGemini APIに送信します。これらの情報はGoogleのサービス改善に利用される場合があります。写真の名前に個人情報を入れないでください。</p><p>1日のSCAN回数の管理のため、端末ごとのランダムなIDと、接続元IPアドレスから作った復元できない値をサーバーに保存します。購入時の決済情報はStripeが管理し、PHOTO POWERはカード情報を保存しません。</p><p>SCAN履歴とPOWER ARCHIVEは、お使いのブラウザの中に保存されます。あわせて、機種変更時の引き継ぎのため、SCAN結果（写真の名前・ジャンル・POWER値・TITLE・必殺技などの数値と文字）をサーバーにバックアップします。写真そのものはバックアップしません。</p><h2 style="font-size:18px;margin-top:32px">Privacy (English)</h2><p>Photos are analyzed only on your device and are never uploaded. To write AI comments, only the photo name, category and scores are sent to Google's Gemini API, which may use them to improve its services. Please do not put personal information in photo names.</p><p>To manage daily SCAN limits, we store a random device ID and an irreversible value derived from your IP address. Payments are handled by Stripe; we never store card details. Your SCAN history is stored in this browser. To let you move to a new phone, SCAN results (photo names, categories, scores, TITLEs and special moves — never the photos themselves) are also backed up to our server.</p>`);
       if (!env.DB) return json({ error: 'DB binding missing' }, 500);
       await init(env.DB);
+      if (p === '/api/top' && req.method === 'GET') return json(await topList(env, url.searchParams.get('d')));
       if (p === '/api/status' && req.method === 'GET') {
         const d = url.searchParams.get('d'); if (!okDev(d)) return json({ error: 'bad device' }, 400);
         ctx && ctx.waitUntil(bump(env.DB, 'v:' + d, jstDay(), 1).catch(() => {}));
