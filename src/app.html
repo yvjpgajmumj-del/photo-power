@@ -714,6 +714,8 @@ function analyze(im,cat,best,pm){
   const nb=Math.max(0,Math.min(1,(95-m)/60)); /* 暗い写真（夜景など）の補正 */
   const st={atk:cl(sd/75*65+ed/40*25+R()*14-4+(bo.atk||0)+nb*10),def:cl(35+(1-Math.abs(m-128)/128)*45+R()*16-4+(bo.def||0)+nb*22),
     spd:cl(ed/38*85+R()*16-4+(bo.spd||0)+nb*10),mag:cl(colorful/85*80+sat*25+R()*12-4+(bo.mag||0)+nb*16)};
+  /* 素早さが1番になったら、残り3つの最大と入れ替える（数値の組み合わせは同じなのでPOWER値は変わらない）。約1割はそのまま */
+  {const o=['atk','def','mag'].reduce((p,q)=>st[q]>st[p]?q:p);if(st.spd>st[o]&&(st.atk+st.def+st.mag)%10!==0){const v=st.spd;st.spd=st[o];st[o]=v}}
   const hmax=Math.max(...hb);let attr;
   if(hmax<n*.02)attr=m>165?'light':m<70?'dark':'steel';
   else attr=['fire','fire','thunder','thunder','forest','forest','water','water','water','mystic','mystic','fire'][hb.indexOf(hmax)];
