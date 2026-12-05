@@ -326,7 +326,11 @@ const D={
  premLeft:['プレミアム残り {n}回','Premium: {n} left','高级剩余 {n} 次','프리미엄 {n}회 남음'],
  preview:['プレビュー版：AIコメントは公開版で動きます','Preview: AI comments work in the live version','预览版：AI评语在正式版中可用','미리보기: AI 코멘트는 정식판에서 작동합니다'],
  pick:['写真を選択・撮影','Choose or take a photo','选择或拍摄照片','사진 선택・촬영'],
- pickSub:['人物・動物・食べ物・風景・建物など','People, animals, food, scenery, buildings and more','人物・动物・美食・风景・建筑等','인물・동물・음식・풍경・건물 등'],
+ pickSub:['約10秒・登録不要・写真は送信されません','About 10 seconds. No sign-up. Your photo never leaves your phone.','选好即可，约10秒・无需注册・照片不会上传','고르기만 하면 약 10초・가입 불필요・사진은 전송되지 않아요'],
+ nmPh:['空欄なら自動で名前がつきます','Leave blank for an automatic name','留空将自动命名','비워 두면 자동으로 이름이 붙어요'],
+ autoName:['名もなき{c}','Unnamed {c}','无名的{c}','이름 없는 {c}'],
+ autoOther:['名もなき一枚','Unnamed Shot','无名的一张','이름 없는 한 장'],
+ chalGo:['挑戦を受ける（写真を選ぶ）','Accept the challenge (choose a photo)','接受挑战（选择照片）','도전 받기 (사진 선택)'],
  start:['SCANを開始する','Start SCAN','开始SCAN','SCAN 시작'],
  photos:['{n}枚','Photos: {n}','{n} 张','{n}장'],
  todayBest:['今日の最強',"Today's strongest",'今日最强','오늘의 최강'],
@@ -605,7 +609,7 @@ const trait=r=>r.tt?[tName(r.tt,r.attr,LI[lang]),tDesc(r.tt[3],r.tt[4],LI[lang])
 function applyLang(){
   const L=LANGS.find(l=>l[0]===lang);document.documentElement.lang=L[2];
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
-  $('#nm').placeholder=t('ph');
+  $('#nm').placeholder=t('nmPh');
   $('#cats').innerHTML=CATS.map(([k,n])=>`<button class="chip" aria-pressed="${cur.cat===k}" data-c="${k}">${L4(n)}</button>`).join('');
   $('#foot').hidden=S.offline;
   paint();home();chalPaint();themePaint();
@@ -657,7 +661,7 @@ $('.drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.pre
 
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur.cat=b.dataset.c;
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));chk();saveDraft()});
-const chk=()=>{$('#goScan').disabled=!(cur.img&&$('#nm').value.trim()&&cur.cat)};
+const chk=()=>{$('#goScan').disabled=!(cur.img&&cur.cat)};
 $('#nm').addEventListener('input',chk);
 /* 写真の読み込み：大きな写真は縮小してから使い、入力中の内容は一時保存（ページが再読み込みされても復元） */
 const DR='pp_draft_v1';
@@ -736,7 +740,8 @@ function analyze(im,cat,best,pm){
 $('#goScan').addEventListener('click',()=>{
   const pm=S.credits>0&&$('#pm').checked;
   if(!pm&&S.left===0){openLimit();return}
-  const name=$('#nm').value.trim(),cat=cur.cat,a=load();
+  const cat=cur.cat,a=load(),cl=CATS.find(c=>c[0]===cat);
+  const name=($('#nm').value.trim()||(cat==='other'||!cl?t('autoOther'):t('autoName',{c:L4(cl[1])}))).slice(0,16);
   const best=a.reduce((p,q)=>Math.max(p,q.power),0);
   const res=analyze(cur.img,cat,best,pm);
   $('#goScan').disabled=true;
@@ -831,7 +836,7 @@ try{const m=/^(D|C|B|A|S|SS|SSS|OMEGA)-(\d{1,8})(?:-(ja|en|zh|ko))?$/.exec(new U
   else{const v=JSON.parse(sessionStorage.getItem('pp_chal')||'null');if(v&&RNICK[v.rank]&&v.power>=0)CH=v}
   if(/[?&](c|src)=/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 function chalPaint(){const el=$('#chalIn');if(!el)return;el.hidden=!CH;
-  if(CH)el.innerHTML=`<b>${esc(t('chalIn'))}</b>${esc(t('chalIn2',{p:nf(CH.power),r:CH.rank,n:nick(CH.rank)}))}`}
+  if(CH)el.innerHTML=`<b>${esc(t('chalIn'))}</b>${esc(t('chalIn2',{p:nf(CH.power),r:CH.rank,n:nick(CH.rank)}))}<label class="btn chalbtn" for="file" style="display:block;margin-top:10px;text-align:center">${esc(t('chalGo'))}</label>`}
 const chalLink=r=>location.origin+'/?c='+r.rank+'-'+Math.min(99999999,Math.max(0,Math.round(r.power)))+'-'+lang;
 const rk2=r=>r.rank+(LI[lang]===1?' ('+nick(r.rank)+')':'（'+nick(r.rank)+'）');
 $('#chal').addEventListener('click',()=>{if(!result)return;
