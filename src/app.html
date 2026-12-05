@@ -836,7 +836,7 @@ try{const m=/^(D|C|B|A|S|SS|SSS|OMEGA)-(\d{1,8})(?:-(ja|en|zh|ko))?$/.exec(new U
   else{const v=JSON.parse(sessionStorage.getItem('pp_chal')||'null');if(v&&RNICK[v.rank]&&v.power>=0)CH=v}
   if(/[?&](c|src)=/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 function chalPaint(){const el=$('#chalIn');if(!el)return;el.hidden=!CH;
-  if(CH)el.innerHTML=`<b>${esc(t('chalIn'))}</b>${esc(t('chalIn2',{p:nf(CH.power),r:CH.rank,n:nick(CH.rank)}))}<label class="btn chalbtn" for="file" style="display:block;margin-top:10px;text-align:center">${esc(t('chalGo'))}</label>`}
+  if(CH)el.innerHTML=`<b>${esc(t('chalIn'))}</b>${esc(t('chalIn2',{p:nf(CH.power),r:CH.rank,n:nick(CH.rank)}))}<label class="btn chalbtn" for="file" style="display:flex;align-items:center;justify-content:center;margin-top:10px;min-height:52px;padding:8px 12px">${esc(t('chalGo'))}</label>`}
 const chalLink=r=>location.origin+'/?c='+r.rank+'-'+Math.min(99999999,Math.max(0,Math.round(r.power)))+'-'+lang;
 const rk2=r=>r.rank+(LI[lang]===1?' ('+nick(r.rank)+')':'（'+nick(r.rank)+'）');
 $('#chal').addEventListener('click',()=>{if(!result)return;
