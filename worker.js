@@ -317,7 +317,7 @@ async function stripeHook(req, env) {
 }
 
 // ===== 集計ページ（運営者用） =====
-const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
+const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
 async function admin(env, url) {
   if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
   const db = env.DB, days = [];
