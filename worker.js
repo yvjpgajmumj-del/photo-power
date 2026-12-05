@@ -152,19 +152,26 @@ async function comment(env, b, premium) {
   if (!env.GEMINI_API_KEY) return '';
   const clip = (v, n) => String(v ?? '').replace(/[\r\n]/g, ' ').slice(0, n);
   const st = b.stats || {};
+  const LE = { en: 'English', zh: 'Simplified Chinese (简体中文)', ko: 'Korean (한국어)' };
   const LN = { ja: '日本語', en: 'English', zh: '简体中文', ko: '한국어' }, lang = LN[b.lang] ? b.lang : 'ja';
   const info = `写真の名前:「${clip(b.name, 16)}」/ジャンル:${clip(b.cat, 12)}/属性:${clip(b.attr, 12)}/ランク:${clip(b.rank, 30)}/POWER値:${Number(b.power) || 0}/攻撃${+st.atk || 0}・防御${+st.def || 0}・素早さ${+st.spd || 0}・魔力${+st.mag || 0}/TITLE:${clip(b.title, 30)}（${clip(b.titleRarity, 8)}）/必殺技:${clip(b.trait, 90)}${b.od ? '/OVERDRIVE発動' : ''}`;
-  const rule = premium
-    ? '4〜5文（日本語なら180字前後、英語なら90語前後）。最初に総評、次に一番高い能力の強み、低い能力を「伸びしろ」として前向きに、最後に「おすすめの撮り方」を1つ提案する。'
-    : '2文（日本語なら60字以内、英語なら35語以内）。一番の強みを一言で褒め、最後は次のSCANを楽しみにさせる一言で締める。';
-  const LE = { en: 'English', zh: 'Simplified Chinese (简体中文)', ko: 'Korean (한국어)' };
   const infoE = `Photo name: "${clip(b.name, 16)}" / Category: ${clip(b.cat, 12)} / Attribute: ${clip(b.attr, 12)} / Rank: ${clip(b.rank, 30)} / POWER: ${Number(b.power) || 0} / ATK ${+st.atk || 0}, DEF ${+st.def || 0}, SPD ${+st.spd || 0}, MAG ${+st.mag || 0} / TITLE: ${clip(b.title, 30)} (${clip(b.titleRarity, 8)}) / Special move: ${clip(b.trait, 90)}${b.od ? ' / OVERDRIVE triggered' : ''}`;
+  // 毎回ちがう語り口にして、同じ調子のコメントが続かないようにする
+  const PJ = ['熱血実況アナウンサー（「おーっと！」と大げさに実況する）', '真顔でボケる研究所の主任（論文のような口調で、どうでもいい発見を重大発表する）', '古風な執事（丁寧すぎる言葉で、ちょっとズレたことを褒める）', 'うさんくさい占い師（写真から妙に具体的でどうでもいい未来を予言する）', '作戦本部の司令官（作戦報告のように緊迫した口調で報告する）', '深夜ラジオのDJ（リスナーのお便りを紹介するようにゆるく語る）', '速報を伝えるニュースキャスター（「速報です」で始め、大事件のように伝える）', '感情が芽生えはじめた解析AI（冷静なふりをしつつ、うっかり本音がもれる）'];
+  const PE = ['an over-excited sports commentator', 'a deadpan lab chief who announces trivial findings like a major discovery', 'an overly polite old-fashioned butler who praises slightly odd details', 'a dubious fortune teller who predicts oddly specific, trivial futures', 'a tense military commander giving a mission report', 'a laid-back late-night radio DJ', 'a breaking-news anchor reporting it like a huge incident', 'an analysis AI that is starting to have feelings and keeps slipping out its true thoughts'];
+  const pi = Math.floor(Math.random() * PJ.length);
+  const rk = String(b.rank || '');
+  const moodJ = /OMEGA/.test(rk) ? '測定不能クラス。解析機が悲鳴を上げるほどの事態として扱う。' : /SSS|SS/.test(rk) ? '超高ランク。周囲がざわつく大事件として扱う。' : /^(S|A)/.test(rk) ? '高ランク。素直に驚きつつ盛り上げる。' : '控えめなランク。数値や解析機をいじる愛のあるツッコミにする（写真の中身は絶対にけなさない）。';
+  const moodE = /OMEGA/.test(rk) ? 'Off the charts: treat it as if the analyzer is screaming.' : /SSS|SS/.test(rk) ? 'Very high rank: treat it as a huge, buzzing event.' : /^(S|A)/.test(rk) ? 'High rank: be genuinely impressed and hype it up.' : 'Modest rank: lovingly tease the numbers or the analyzer itself (never the subject of the photo).';
+  const rule = premium
+    ? '4〜5文、全体で200字前後。総評、いちばん高い能力のすごさ、いちばん低い能力を「伸びしろ」として笑いに変える一言、最後に「もっと強い写真を撮るコツ」を1つ、オチをつけて提案する。'
+    : '2〜3文、全体で80字以内。短くキレよく、最後の一文でオチをつける。';
   const ruleE = premium
-    ? '4-5 sentences (about 90 English words, or about 180 characters in Chinese/Korean). Start with an overall verdict, then praise the strongest stat, describe the weakest stat positively as "room to grow", and end with one tip on how to shoot a stronger photo.'
-    : '2 short sentences (under 35 English words, or under 60 characters in Chinese/Korean). Praise the single biggest strength, then end with a line that makes the user want to SCAN again.';
+    ? '4-5 sentences (about 100 English words, or about 200 characters in Chinese/Korean): an overall verdict, how amazing the strongest stat is, a funny line turning the weakest stat into "room to grow", and finally one tip for shooting a stronger photo, ending with a punchline.'
+    : '2-3 short sentences (under 40 English words, or under 80 characters in Chinese/Korean). Short and snappy, ending with a punchline.';
   const prompt = lang === 'ja'
-    ? `あなたは写真の力を測る近未来の解析システム「PHOTO POWER」の解析官です。次のSCAN結果についてコメントを書いてください。必ず「日本語」で書くこと。\n${info}\n条件: ${rule} 実在の作品・キャラクター・用語は使わない。写っている人や物を悪く言わない。数字の羅列はしない。前置きや見出しは書かず本文だけを出力する。`
-    : `You are the analyst of "PHOTO POWER", a near-future system that measures the power of photos. Write a comment on the following SCAN result.\n${infoE}\nRules: ${ruleE} Do not use any real existing works, characters or their terms. Never speak badly of the people or things in the photo. Do not just list numbers. No preface or headings, output only the comment body. If the photo name or other fields are in another language, translate or describe them naturally instead of copying them.\nIMPORTANT: Write ONLY in ${LE[lang]}. Do not use Japanese.`;
+    ? `あなたは写真の力を測る近未来の解析システム「PHOTO POWER」の解析官で、今回は「${PJ[pi]}」のキャラクターでしゃべります。次のSCAN結果に、読んだ人が思わずクスッとして、友だちに見せたくなるコメントを書いてください。必ず「日本語」で書くこと。\n${info}\n面白くするコツ:\n- 写真の名前・TITLE・必殺技のどれか1つを拾って、まじめにツッコむか、大げさに意味づけする（必殺技名は長いので、そのまま全部くり返さなくてよい）。\n- 「月曜の朝」「冷蔵庫」「定時ダッシュ」のような、誰でも分かる日常のたとえを1つ入れる。\n- ${moodJ}${b.od ? 'OVERDRIVE発動なので、解析機が暴走ぎみであることにふれる。' : ''}\n- ありがちな褒め言葉（「素晴らしい」「さすが」など）だけで終わらせない。\n条件: ${rule} 実在の作品・キャラクター・人物・用語は使わない。下品な話、差別、見た目をけなす話はしない。写っている人や物を悪く言わない。数字の羅列はしない。絵文字や記号の飾りは使わない。前置き・見出し・かぎかっこでの囲みはせず、コメント本文だけを出力する。`
+    : `You are the analyst of "PHOTO POWER", a near-future system that measures the power of photos. This time, speak as ${PE[pi]}. Write a comment on the following SCAN result that makes readers smile and want to show it to a friend.\n${infoE}\nHow to make it funny:\n- Pick up ONE of the photo name, TITLE or special move and either react to it with a straight-faced retort or give it an absurdly grand meaning (no need to repeat the full move name).\n- Include one everyday comparison anyone gets (like Monday mornings, the fridge, rushing home at 5 pm).\n- ${moodE}${b.od ? ' OVERDRIVE was triggered, so mention the analyzer going a little haywire.' : ''}\n- Don't settle for generic praise like "amazing" or "great".\nRules: ${ruleE} Do not use any real existing works, characters, real people or their terms. No crude jokes, no discrimination, no mocking appearances. Never speak badly of the people or things in the photo. Do not just list numbers. No emojis. No preface, headings or surrounding quotes; output only the comment body. If the photo name or other fields are in another language, translate or describe them naturally instead of copying them.\nIMPORTANT: Write ONLY in ${LE[lang]}. Do not use Japanese.`;
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.MODEL || DEFAULT_MODEL}:generateContent`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
@@ -173,7 +180,7 @@ async function comment(env, b, premium) {
     if (!r.ok) { console.log('gemini', r.status, (await r.text()).slice(0, 300)); return ''; }
     const j = await r.json();
     const t = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
-    return t.slice(0, (premium ? 400 : 140) * (lang === 'en' ? 2 : 1));
+    return t.replace(/^[「"“]+|[」"”]+$/g, '').slice(0, (premium ? 420 : 160) * (lang === 'en' ? 2 : 1));
   } catch (e) { console.log('gemini error', e.message); return ''; }
 }
 
