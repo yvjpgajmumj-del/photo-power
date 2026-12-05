@@ -170,19 +170,19 @@ async function comment(env, b, premium) {
   const rk = String(b.rank || '');
   const moodJ = /OMEGA/.test(rk) ? '測定不能クラス。解析機が悲鳴を上げるほどの事態として扱う。' : /SSS|SS/.test(rk) ? '超高ランク。周囲がざわつく大事件として扱う。' : /^(S|A)/.test(rk) ? '高ランク。素直に驚きつつ盛り上げる。' : '控えめなランク。数値や解析機をいじる愛のあるツッコミにする（写真の中身は絶対にけなさない）。';
   const moodE = /OMEGA/.test(rk) ? 'Off the charts: treat it as if the analyzer is screaming.' : /SSS|SS/.test(rk) ? 'Very high rank: treat it as a huge, buzzing event.' : /^(S|A)/.test(rk) ? 'High rank: be genuinely impressed and hype it up.' : 'Modest rank: lovingly tease the numbers or the analyzer itself (never the subject of the photo).';
-  const duoJ = `解析官（ボケ）と助手（ツッコミ）の掛け合いにする。各行を「${DUO_LABEL[0]}：」か「${DUO_LABEL[1]}：」で始め、改行で区切る。解析官は上のキャラクターでしゃべる。${premium ? '6〜8行、全体で220字前後。最後に助手が「もっと強い写真を撮るコツ」を1つ言ってオチをつける。' : '3〜4行、全体で100字以内。最後の行でオチをつける。'}`;
-  const duoE = `Write it as a short comedy dialogue: the Analyst (the funny one, speaking in the character above) and the Assistant (the straight man). Start each line with "${DUO_LABEL[0]}: " or "${DUO_LABEL[1]}: " and put each on its own line. ${premium ? '6-8 lines, about 120 English words (or 220 characters in Chinese/Korean); at the end the Assistant gives one tip for shooting a stronger photo with a punchline.' : '3-4 lines, under 50 English words (or 100 characters in Chinese/Korean), ending with a punchline.'}`;
+  const duoJ = `解析官（ボケ）と助手（ツッコミ）の掛け合いにする。各行を「${DUO_LABEL[0]}：」か「${DUO_LABEL[1]}：」で始め、改行で区切る。解析官は上のキャラクターでしゃべる。${premium ? '4〜5行、全体で140字以内。最後に助手が「もっと強い写真を撮るコツ」を短く1つ言ってオチをつける。' : '2〜3行、全体で60字以内。1行は短く。最後の行でオチをつける。'}`;
+  const duoE = `Write it as a short comedy dialogue: the Analyst (the funny one, speaking in the character above) and the Assistant (the straight man). Start each line with "${DUO_LABEL[0]}: " or "${DUO_LABEL[1]}: " and put each on its own line. ${premium ? '4-5 short lines, under 70 English words (or 140 characters in Chinese/Korean); at the end the Assistant gives one short tip for shooting a stronger photo with a punchline.' : '2-3 short lines, under 30 English words (or 60 characters in Chinese/Korean), ending with a punchline.'}`;
   const rule0 = premium
-    ? '4〜5文、全体で200字前後。総評、いちばん高い能力のすごさ、いちばん低い能力を「伸びしろ」として笑いに変える一言、最後に「もっと強い写真を撮るコツ」を1つ、オチをつけて提案する。'
-    : '2〜3文、全体で80字以内。短くキレよく、最後の一文でオチをつける。';
+    ? '3〜4文、全体で130字以内。総評、いちばん高い能力か低い能力へのひとボケ、最後に「もっと強い写真を撮るコツ」を短く1つ、オチをつけて言う。'
+    : '2文、全体で55字以内。一文は短く。最後の一文でオチをつける。長い説明はしない。';
   const rule = duo ? duoJ : rule0;
   const ruleE0 = premium
-    ? '4-5 sentences (about 100 English words, or about 200 characters in Chinese/Korean): an overall verdict, how amazing the strongest stat is, a funny line turning the weakest stat into "room to grow", and finally one tip for shooting a stronger photo, ending with a punchline.'
-    : '2-3 short sentences (under 40 English words, or under 80 characters in Chinese/Korean). Short and snappy, ending with a punchline.';
+    ? '3-4 short sentences (under 60 English words, or 130 characters in Chinese/Korean): a verdict, one joke about the strongest or weakest stat, and one short tip for shooting a stronger photo, ending with a punchline.'
+    : '2 short sentences (under 28 English words, or 55 characters in Chinese/Korean). Snappy, ending with a punchline. No long explanations.';
   const ruleE = duo ? duoE : ruleE0;
   const prompt = lang === 'ja'
-    ? `あなたは写真の力を測る近未来の解析システム「PHOTO POWER」の解析官で、今回は「${PJ[pi]}」のキャラクターでしゃべります。次のSCAN結果に、読んだ人が思わずクスッとして、友だちに見せたくなるコメントを書いてください。必ず「日本語」で書くこと。\n${info}\n面白くするコツ:\n- 写真の名前・TITLE・必殺技のどれか1つを拾って、まじめにツッコむか、大げさに意味づけする（必殺技名は長いので、そのまま全部くり返さなくてよい）。\n- 「月曜の朝」「冷蔵庫」「定時ダッシュ」のような、誰でも分かる日常のたとえを1つ入れる。\n- ${moodJ}${b.od ? 'OVERDRIVE発動なので、解析機が暴走ぎみであることにふれる。' : ''}\n- ${BJ[bi]}\n- ありがちな褒め言葉（「素晴らしい」「さすが」など）だけで終わらせない。遠慮せず、思いきりふざけてよい。\n条件: ${rule} 実在の作品・キャラクター・人物・用語は使わない。下品な話、差別、見た目をけなす話はしない。写っている人や物を悪く言わない。数字の羅列はしない。絵文字や記号の飾りは使わない。前置き・見出し・かぎかっこでの囲みはせず、コメント本文だけを出力する。`
-    : `You are the analyst of "PHOTO POWER", a near-future system that measures the power of photos. This time, speak as ${PE[pi]}. Write a comment on the following SCAN result that makes readers smile and want to show it to a friend.\n${infoE}\nHow to make it funny:\n- Pick up ONE of the photo name, TITLE or special move and either react to it with a straight-faced retort or give it an absurdly grand meaning (no need to repeat the full move name).\n- Include one everyday comparison anyone gets (like Monday mornings, the fridge, rushing home at 5 pm).\n- ${moodE}${b.od ? ' OVERDRIVE was triggered, so mention the analyzer going a little haywire.' : ''}\n- ${BE[bi]}\n- Don't settle for generic praise like "amazing" or "great". Feel free to be really silly.\nRules: ${ruleE} Do not use any real existing works, characters, real people or their terms. No crude jokes, no discrimination, no mocking appearances. Never speak badly of the people or things in the photo. Do not just list numbers. No emojis. No preface, headings or surrounding quotes; output only the comment body. If the photo name or other fields are in another language, translate or describe them naturally instead of copying them.\nIMPORTANT: Write ONLY in ${LE[lang]}. Do not use Japanese.`;
+    ? `あなたは写真の力を測る近未来の解析システム「PHOTO POWER」の解析官で、今回は「${PJ[pi]}」のキャラクターでしゃべります。次のSCAN結果に、読んだ人が思わずクスッとして、友だちに見せたくなるコメントを書いてください。必ず「日本語」で書くこと。\n${info}\n面白くするコツ:\n- 写真の名前・TITLE・必殺技のどれか1つだけを拾って、まじめにツッコむか、大げさに意味づけする（必殺技名は長いので、くり返さず一部だけ使う）。\n- 入れられるなら、「月曜の朝」「冷蔵庫」のような日常のたとえを使う（なくてもよい）。\n- ${moodJ}${b.od ? 'OVERDRIVE発動なので、解析機が暴走ぎみであることにふれる。' : ''}\n- ${BJ[bi]}\n- ありがちな褒め言葉（「素晴らしい」「さすが」など）だけで終わらせない。遠慮せず、思いきりふざけてよい。\n条件: ${rule} 実在の作品・キャラクター・人物・用語は使わない。下品な話、差別、見た目をけなす話はしない。写っている人や物を悪く言わない。数字の羅列はしない。絵文字や記号の飾りは使わない。前置き・見出し・かぎかっこでの囲みはせず、コメント本文だけを出力する。`
+    : `You are the analyst of "PHOTO POWER", a near-future system that measures the power of photos. This time, speak as ${PE[pi]}. Write a comment on the following SCAN result that makes readers smile and want to show it to a friend.\n${infoE}\nHow to make it funny:\n- Pick up ONE of the photo name, TITLE or special move and either react to it with a straight-faced retort or give it an absurdly grand meaning (no need to repeat the full move name).\n- If it fits, use an everyday comparison (like Monday mornings or the fridge); optional.\n- ${moodE}${b.od ? ' OVERDRIVE was triggered, so mention the analyzer going a little haywire.' : ''}\n- ${BE[bi]}\n- Don't settle for generic praise like "amazing" or "great". Feel free to be really silly.\nRules: ${ruleE} Do not use any real existing works, characters, real people or their terms. No crude jokes, no discrimination, no mocking appearances. Never speak badly of the people or things in the photo. Do not just list numbers. No emojis. No preface, headings or surrounding quotes; output only the comment body. If the photo name or other fields are in another language, translate or describe them naturally instead of copying them.\nIMPORTANT: Write ONLY in ${LE[lang]}. Do not use Japanese.`;
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.MODEL || DEFAULT_MODEL}:generateContent`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
@@ -191,7 +191,11 @@ async function comment(env, b, premium) {
     if (!r.ok) { console.log('gemini', r.status, (await r.text()).slice(0, 300)); return ''; }
     const j = await r.json();
     const t = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
-    return t.replace(/^[「"“]+|[」"”]+$/g, '').replace(/\n{2,}/g, '\n').slice(0, (premium ? 460 : 170) * (lang === 'en' ? 2 : 1));
+    const max = (premium ? 200 : 90) * (lang === 'en' ? 2 : 1);
+    let c = t.replace(/^[「"“]+|[」"”]+$/g, '').replace(/\n{2,}/g, '\n').trim();
+    // 長すぎたら、上限の中で最後に文が終わる所で切る
+    if (c.length > max) { const cut = c.slice(0, max), k = Math.max(...['。', '！', '？', '!', '?', '. ', '\n'].map(e => cut.lastIndexOf(e))); c = k > max * 0.4 ? cut.slice(0, k + 1).trim() : cut.trim() + '…'; }
+    return c;
   } catch (e) { console.log('gemini error', e.message); return ''; }
 }
 
