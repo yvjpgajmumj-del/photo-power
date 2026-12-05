@@ -459,6 +459,7 @@ const D={
  whyH:['判定の根拠','WHY THIS POWER','判定依据','판정 근거'],
  whyUp:['{l} → {s}アップ','{l} → {s} up','{l} → {s}提升','{l} → {s} 상승'],
  whyQr:['SCANで挑戦','SCAN TO PLAY','扫码挑战','SCAN으로 도전'],
+ qrSub:['この結果に挑戦できます','Try to beat this result','来挑战这个结果吧','이 결과에 도전해 보세요'],
  power:['POWER値','POWER','POWER值','POWER 수치'],attrFmt:['{a}属性','{a}','{a}属性','{a} 속성'],
  atk:['攻撃','Attack','攻击','공격'],def:['防御','Defense','防御','방어'],spd:['素早さ','Speed','速度','스피드'],mag:['魔力','Magic','魔力','마력'],
  shareTxt:['【PHOTO POWER】「{name}」のPOWER値は {p}！ ランク{r}／{a}{t}{od} #PHOTOPOWER','[PHOTO POWER] "{name}" hit {p} POWER! Rank {r} / {a}{t}{od} #PHOTOPOWER','【PHOTO POWER】「{name}」的POWER值为 {p}！等级{r}／{a}{t}{od} #PHOTOPOWER','【PHOTO POWER】「{name}」의 POWER 수치는 {p}! 랭크 {r} / {a}{t}{od} #PHOTOPOWER'],
@@ -942,13 +943,12 @@ async function shareImg(r){
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,r.pm?'#3a3016':'#173247');g.addColorStop(.6,'#0b1724');g.addColorStop(1,'#08121c');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(30,30,W-60,H-60,40);x.stroke();
   const im=new Image();await new Promise(ok=>{im.onload=ok;im.src=thumbOf(r)});
-  const hasF=r.od||r.bt,phH=hasF?540:600;
+  const BAND=!S.offline&&typeof qrcode==='function',BT=H-178;
+  for(let cut=BAND?60:0;cut<=240;cut+=20){
+  x.setTransform(1,0,0,1,0,0);x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(30,30,W-60,H-60,40);x.stroke();
+  const hasF=r.od||r.bt,phH=(hasF?540:600)-cut;
   x.save();x.beginPath();x.roundRect(70,70,940,phH,28);x.clip();x.drawImage(im,70,63-(600-phH)/2,940,705);x.restore();
-  /* 写真の右下に、この結果への挑戦状リンクのQRコード */
-  if(!S.offline&&typeof qrcode==='function'){try{const q=qrcode(0,'M');q.addData(chalLink(r));q.make();const n=q.getModuleCount(),ps=Math.max(3,Math.floor(132/n)),qs=n*ps,bw=qs+28,bh=bw+30,bx=1010-16-bw,by=70+phH-16-bh;
-    x.fillStyle='#fff';x.beginPath();x.roundRect(bx,by,bw,bh,16);x.fill();x.fillStyle='#0a1420';
-    for(let i=0;i<n;i++)for(let k=0;k<n;k++)if(q.isDark(i,k))x.fillRect(bx+14+k*ps,by+14+i*ps,ps,ps);
-    x.font='700 18px "Chakra Petch",'+F;x.textAlign='center';x.fillText(t('whyQr'),bx+bw/2,by+bh-12);x.textAlign='left'}catch(e){}}
+  x.translate(0,-cut);
   let fx=70;[[r.od,'OVERDRIVE','#ff5fa2'],[r.bt,t('bt'),'#ffd24a']].forEach(([on,s,col])=>{if(!on)return;
     x.font='700 28px "Chakra Petch",'+F;const w=x.measureText(s).width+36;x.fillStyle='rgba(6,18,28,.85)';x.beginPath();x.roundRect(fx,622,w,50,10);x.fill();
     x.strokeStyle=col;x.lineWidth=3;x.stroke();x.fillStyle=col;x.fillText(s,fx+18,657);fx+=w+14});
@@ -975,8 +975,20 @@ async function shareImg(r){
   const tw2=trait(r);y+=112;x.fillStyle=main;x.font='700 26px '+F;x.fillText(t('sp'),80,y);
   x.fillStyle='#eaf7fb';fitFont(x,tw2[0],700,38,920,24,F);x.fillText(tw2[0],80,y+50);
   x.fillStyle='#8fb0bf';const ja=!!r.tt,qt=ja?quote(tw2[1]):tw2[1];fitFont(x,qt,400,28,940,18,F);x.fillText(qt,ja&&LI[lang]%2===0?66:80,y+90);
-  const whoY=Math.min(y+130,H-62);if(ja){x.font='400 26px '+F;x.textAlign='right';x.fillText(dash()+whoOf(r),1000,whoY);x.textAlign='left'}
-  x.fillStyle=main;x.font='700 34px "Chakra Petch"';x.textAlign=(lang==='ja'&&whoY>H-100)?'left':'right';x.fillText('PHOTO POWER',x.textAlign==='left'?80:1000,H-62);x.textAlign='left';
+  const whoY=BAND?y+130:Math.min(y+130,H-62);if(ja){x.font='400 26px '+F;x.textAlign='right';x.fillText(dash()+whoOf(r),1000,whoY);x.textAlign='left'}
+  const endY=(ja?whoY:y+90)+cut;x.setTransform(1,0,0,1,0,0);
+  if(BAND&&endY>BT-14&&cut<240)continue;
+  if(BAND){
+    /* いちばん下の帯：この結果への挑戦状リンクのQRコード＋ロゴ */
+    x.strokeStyle='rgba(95,211,196,.35)';x.lineWidth=2;x.beginPath();x.moveTo(70,BT);x.lineTo(1010,BT);x.stroke();
+    let bw=0;try{const q=qrcode(0,'M');q.addData(chalLink(r));q.make();const n=q.getModuleCount(),ps=Math.max(3,Math.floor(104/n));bw=n*ps+20;const by=H-50-bw;
+      x.fillStyle='#fff';x.beginPath();x.roundRect(70,by,bw,bw,12);x.fill();x.fillStyle='#0a1420';
+      for(let i=0;i<n;i++)for(let k=0;k<n;k++)if(q.isDark(i,k))x.fillRect(80+k*ps,by+10+i*ps,ps,ps)}catch(e){}
+    x.fillStyle='#eaf7fb';x.font='900 34px '+F;x.fillText(t('whyQr'),70+bw+24,H-108);
+    x.fillStyle='#8fb0bf';x.font='400 22px '+F;x.fillText(t('qrSub'),70+bw+24,H-72);
+    x.fillStyle=main;x.font='700 34px "Chakra Petch"';x.textAlign='right';x.fillText('PHOTO POWER',1000,H-90);x.textAlign='left';
+  }else{x.fillStyle=main;x.font='700 34px "Chakra Petch"';x.textAlign=(lang==='ja'&&whoY>H-100)?'left':'right';x.fillText('PHOTO POWER',x.textAlign==='left'?80:1000,H-62);x.textAlign='left'}
+  break}
   return c;
 }
 $('#share').addEventListener('click',async()=>{if(!result)return;$('#share').disabled=true;
