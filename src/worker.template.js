@@ -253,7 +253,7 @@ async function scan(req, env) {
   }
   const c = await comment(env, b, premium);
   if (!c) await refund();
-  else { await stat(db, premium ? 'scan_pm' : 'scan_free'); await saveTop(db, dev, b).catch(() => {}); }
+  else { if (!tst) await stat(db, premium ? 'scan_pm' : 'scan_free'); await saveTop(db, dev, b).catch(() => {}); }
   return json({ comment: c, ...(await status(env, dev, tst)) });
 }
 
@@ -345,6 +345,7 @@ async function admin(env, url) {
 <h1>PHOTO POWER 集計</h1>
 <div class="k"><div><span>今日の訪問（表示回数）</span><b>${g(t, 'pv')}</b></div><div><span>今日来た人</span><b>${g(t, 'vis')}</b></div><div><span>今日のSCAN</span><b>${g(t, 'scan_free') + g(t, 'scan_pm') + g(t, 'scan_noai')}</b></div><div><span>今日の購入</span><b>${g(t, 'buy')}</b></div>
 <div><span>これまでに来た人</span><b>${all || 0}</b></div><div><span>これまでの購入</span><b>${paid || 0}</b></div></div>
+<p>テストモードにした端末（/tester を開いた端末）の訪問・SCANは数えていません。</p>
 <h2>どこから来たか</h2>${srcTable}
 <p>1回の訪問を1回と数えます。LINE・Instagram・TikTokなどはアプリ内で開いたときに見分けます。Safariで開き直された場合や、元のサイトが情報を渡さない場合は「直接」になります。</p>
 <h2>日ごとの数</h2>
@@ -357,7 +358,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname;
     try {
-      if (p === '/' || p === '/index.html') { if (env.DB && ctx) ctx.waitUntil(init(env.DB).then(() => stat(env.DB, 'pv')).catch(() => {})); return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
+      if (p === '/' || p === '/index.html') { if (env.DB && ctx && !(await isTester(req, env))) ctx.waitUntil(init(env.DB).then(() => stat(env.DB, 'pv')).catch(() => {})); return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
       if (p.startsWith('/og/')) {
         const m = /^\/og\/(ja|en|zh|ko)-(D|C|B|A|S|SS|SSS|OMEGA)-(\d{1,8})\.png$/.exec(p);
         if (!m) return new Response('Not found', { status: 404 });
@@ -375,10 +376,12 @@ export default {
       if (p === '/api/top' && req.method === 'GET') return json(await topList(env, url.searchParams.get('d')));
       if (p === '/api/status' && req.method === 'GET') {
         const d = url.searchParams.get('d'); if (!okDev(d)) return json({ error: 'bad device' }, 400);
-        ctx && ctx.waitUntil(bump(env.DB, 'v:' + d, jstDay(), 1).catch(() => {}));
+        // テストモードの端末（運営者の確認用）は、訪問・入口の集計に入れない
+        const tst = await isTester(req, env);
+        if (!tst) ctx && ctx.waitUntil(bump(env.DB, 'v:' + d, jstDay(), 1).catch(() => {}));
         const sm = /^([a-z]{1,12})(\.c)?$/.exec(url.searchParams.get('src') || '');
-        if (sm && ctx) { const k = SRC_LABEL[sm[1]] ? sm[1] : 'other'; ctx.waitUntil(stat(env.DB, 'src:' + k)); if (sm[2]) ctx.waitUntil(stat(env.DB, 'src_chal')); }
-        return json(await status(env, d, await isTester(req, env)));
+        if (sm && ctx && !tst) { const k = SRC_LABEL[sm[1]] ? sm[1] : 'other'; ctx.waitUntil(stat(env.DB, 'src:' + k)); if (sm[2]) ctx.waitUntil(stat(env.DB, 'src_chal')); }
+        return json(await status(env, d, tst));
       }
       if (p === '/admin') return await admin(env, url);
       if (p === '/tester') return await tester(env, url);
