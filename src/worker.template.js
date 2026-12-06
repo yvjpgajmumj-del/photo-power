@@ -359,6 +359,8 @@ export default {
         if (!m) return new Response('Not found', { status: 404 });
         return new Response(await ogImage({ lang: m[1], rank: m[2], power: +m[3] }), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } });
       }
+      if (p === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /tester\nDisallow: /api/\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      if (p === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${url.origin}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n<url><loc>${url.origin}/legal</loc><priority>0.3</priority></url>\n<url><loc>${url.origin}/privacy</loc><priority>0.3</priority></url>\n</urlset>\n`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
       if (p === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=86400' } });
       if (p === '/favicon.ico') return new Response(b64bytes(ICONS['favicon-32.png']), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
       if (ICONS[p.slice(1)]) return new Response(b64bytes(ICONS[p.slice(1)]), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
