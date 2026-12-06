@@ -78,6 +78,10 @@ h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:
 .tile{background:var(--panel);border-radius:16px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;padding:8px;text-align:center}
 .tile svg{color:var(--cy)}.tile small{color:var(--mut);font-weight:400;font-size:12px}
 .note{color:var(--mut);font-size:13px;text-align:center;margin:14px 0 0}
+.seeTxt{margin:8px 2px 0;font-size:13px;color:var(--cy2)}
+.info{margin:26px 2px 8px;padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(159,240,230,.03);font-size:14px;line-height:1.75;color:#cfe3ea}
+.info h2{font-size:17px;margin:0 0 8px;color:var(--cy2)}.info h3{font-size:15px;margin:18px 0 6px;color:var(--cy)}.info p{margin:0}
+.info ol,.info ul{margin:0;padding-left:1.3em}.info dt{font-weight:700;margin-top:10px}.info dd{margin:2px 0 0;color:var(--mut)}
 .lnk{color:var(--mut);text-decoration:underline;font-size:12px;min-height:36px;display:block;margin:6px auto 0}
 .foot{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:6px}.foot a{color:var(--mut);font-size:12px;min-height:36px;display:flex;align-items:center}
 .prev{position:relative;border-radius:16px;overflow:hidden;background:var(--panel);aspect-ratio:1/1}
@@ -167,6 +171,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 .why small{display:block;color:var(--cy);font:700 12px "Chakra Petch",var(--f);letter-spacing:.08em;margin-bottom:4px}
 .why p{margin:6px 0 0;line-height:1.5}.why b{display:block;font-size:14px}.why span{display:block;font-size:13px;color:var(--mut)}
 .cmt{white-space:pre-line;margin:10px 4px 4px;padding:12px;border-radius:12px;background:rgba(159,240,230,.06);border:1px dashed var(--line);font-size:15px;line-height:1.7}
+.cmt .ln{display:block;margin-top:6px;font-style:normal;font-size:12px;color:var(--mut)}
 .cmt small{display:block;color:var(--cy);font:700 13px "Chakra Petch";letter-spacing:.1em;margin-bottom:2px}
 .card.pm .cmt{border-color:rgba(255,210,74,.5)}.card.pm .cmt small{color:var(--bt)}
 .row{display:flex;gap:10px}.row .btn{margin-top:12px}
@@ -255,6 +260,21 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   </div>
   <div class="tip" id="tip" hidden><p id="tipTxt"></p><div class="row"><button class="btn" id="tipBtn" hidden data-i="tipAdd"></button><button class="btn ghost" id="tipX" data-i="close"></button></div></div>
   <p class="note" data-i="privNote"></p>
+  <article class="info" id="info"><h2>写真の戦闘力診断「PHOTO POWER」とは？</h2>
+<p>PHOTO POWER（フォトパワー）は、写真を選ぶだけで、その写真の「戦闘力（POWER値）」を測る無料のお遊びゲームです。猫や犬などのペット、ラーメンなどのごはん、旅行の風景、建物、身の回りのモノまで、どんな写真でもSCANできます。登録は不要で、写真はスマホの外に送信されません。</p>
+<h3>遊び方</h3>
+<ol><li>「写真を選ぶ」から写真を1枚選ぶ</li><li>ジャンルを選んでSCAN（名前は空欄でもOK）</li><li>POWER値・ランク・属性・TITLE・必殺技・AIコメントが出る</li><li>共有画像や「挑戦状」で、友だちと勝負する</li></ol>
+<h3>POWER値が決まるしくみ</h3>
+<p>スマホの中で、写真の「明暗のメリハリ」「輪郭の細かさ」「色の鮮やかさ」「明るさのバランス」を分析し、攻撃・防御・素早さ・魔力の4つの能力に変換します。同じ写真なら、何度測っても同じ結果になります。結果カードの「判定の根拠」で、どの特徴が効いたかを確認できます。</p>
+<h3>高いPOWERを出すコツ</h3>
+<ul><li>光と影がはっきりした写真は、攻撃力が上がりやすい</li><li>色がにぎやかな写真は、魔力が上がりやすい</li><li>細かい模様や輪郭が多い写真は、素早さにも効く</li><li>夜や暗めの写真は、全能力に補正がかかることがある</li><li>まれに発動する「OVERDRIVE」でPOWERが2〜3倍に</li></ul>
+<h3>ランクと二つ名</h3>
+<p>D 雑魚 ／ C 雑魚界のボス ／ B 一般人 ／ A 町内最強 ／ S 市内最強 ／ SS 国内最強 ／ SSS 世界最強 ／ OMEGA 測定不能</p>
+<h3>よくある質問</h3>
+<dl><dt>無料ですか？</dt><dd>SCANは何回でも無料です。AIコメントは1日3回までつきます。</dd>
+<dt>写真はどこかに送信されますか？</dt><dd>送信されません。分析はスマホの中で行います。AIコメントを作るときに使うのは、数値や名前、写っている物の種類（例：猫）などの文字情報だけです。</dd>
+<dt>アプリのインストールは必要ですか？</dt><dd>不要です。ブラウザでそのまま遊べます。ホーム画面に追加すると、アプリのように使えます。</dd>
+<dt>記録は消えませんか？</dt><dd>記録はスマホの中に保存されます。機種変更のときは「引き継ぎコード」で移せます。</dd></dl></article>
   <button class="lnk" id="reset" hidden data-i="reset"></button>
   <div class="badge"><a href="https://tsukutta.app/apps/7a84b94b-9e0b-4495-bd7a-56a7607ce8b9" target="_blank" rel="noopener"><img src="https://tsukutta.app/api/badge/7a84b94b-9e0b-4495-bd7a-56a7607ce8b9?lang=ja" alt="Tsukuttaに掲載中" height="40" loading="lazy" onerror="this.closest('.badge').hidden=true"></a></div>
   <div class="foot"><button class="lnk" id="xOpen" data-i="xfer" style="margin:0;text-decoration:underline"></button></div>
@@ -268,6 +288,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <input type="text" id="nm" maxlength="16" autocomplete="off">
   <span class="lbl" data-i="genre"></span>
   <div class="chips" id="cats"></div>
+  <p class="seeTxt" id="seeTxt" hidden></p>
   <label class="pmsel" id="pmBox" hidden><input type="checkbox" id="pm"><span><span data-i="pmUse"></span><small id="pmTxt"></small></span></label>
   <button class="btn" id="goScan" disabled data-i="start"></button>
 </section>
@@ -351,7 +372,11 @@ let lang=ls.get('pp_lang')||(()=>{const n=(navigator.language||'ja').toLowerCase
 const D={
  tag:['あなたの写真に、力を。','Give your photos power.','让你的照片拥有力量。','당신의 사진에 힘을.'],
  scanH:['写真をSCANする','SCAN a photo','SCAN照片','사진 SCAN하기'],
- left:['本日の無料SCAN 残り {n} / 3','Free SCANs left today: {n} / 3','今日免费SCAN剩余 {n} / 3','오늘 남은 무료 SCAN {n} / 3'],
+ left:['本日のAIコメント 残り {n} / 3（SCANは何回でも無料）','AI comments left today: {n} / 3 (SCANs are unlimited)','今日AI评语剩余 {n} / 3（SCAN不限次数）','오늘 남은 AI 코멘트 {n} / 3 (SCAN은 무제한)'],
+ seeing:['AIが写っている物を確認中…（写真は送信されません）','AI is checking what is in the photo... (not uploaded)','AI正在识别照片内容…（照片不会上传）','AI가 사진 속 물체를 확인 중… (사진은 전송되지 않아요)'],
+ seen:['AIの見立て：{x}','AI sees: {x}','AI判断：{x}','AI 판단: {x}'],
+ seenSet:['AIの見立て：{x} → ジャンルを「{c}」にしました','AI sees: {x} → genre set to "{c}"','AI判断：{x} → 已将类别设为「{c}」','AI 판단: {x} → 장르를 「{c}」(으)로 설정했어요'],
+ localNote:['※AIコメントは1日3回まで。明日また回復します','*AI comments: 3 per day. More tomorrow.','※AI评语每天3次，明天恢复','※AI 코멘트는 하루 3회. 내일 다시 회복돼요'],
  premLeft:['プレミアム残り {n}回','Premium: {n} left','高级剩余 {n} 次','프리미엄 {n}회 남음'],
  preview:['プレビュー版：AIコメントは公開版で動きます','Preview: AI comments work in the live version','预览版：AI评语在正式版中可用','미리보기: AI 코멘트는 정식판에서 작동합니다'],
  pick:['写真を選択・撮影','Choose or take a photo','选择或拍摄照片','사진 선택・촬영'],
@@ -380,7 +405,7 @@ const D={
  themeClear:['🎯 今日のお題クリア！（連続{n}日）','🎯 Today\'s theme cleared! ({n}-day streak)','🎯 今日主题完成！（连续{n}天）','🎯 오늘의 테마 클리어! ({n}일 연속)'],
  allTime:['歴代','All time','历代','역대'],
  noRec:['まだ記録なし','No record yet','暂无记录','아직 기록 없음'],
- privNote:['写真は端末の外に送信しません。AIコメントには数値と名前だけを使います。','Your photos never leave your device. AI comments use only the name and scores.','照片不会离开你的设备。AI评语只使用名称和数值。','사진은 기기 밖으로 전송되지 않습니다. AI 코멘트에는 이름과 수치만 사용합니다.'],
+ privNote:['写真は端末の外に送信しません。AIコメントには数値・名前・写っている物の種類だけを使います。','Your photos never leave your device. AI comments use only the name, scores and detected object types.','照片不会离开你的设备。AI评语只使用名称、数值和识别出的物体种类。','사진은 기기 밖으로 전송되지 않습니다. AI 코멘트에는 이름, 수치, 인식된 물체 종류만 사용합니다.'],
  reset:['テスト用：本日のSCAN回数をリセット','Test: reset today\'s SCAN count','测试用：重置今日SCAN次数','테스트용: 오늘 SCAN 횟수 초기화'],
  legal:['特定商取引法に基づく表記','Legal notice (Japan)','特定商业交易法标识','특정상거래법 표기'],
  privacy:['プライバシー','Privacy','隐私','개인정보'],
@@ -408,10 +433,10 @@ const D={
  emptyR:['SCANするとここに順位が表示されます。','Your ranking appears here after you SCAN.','SCAN后这里会显示排名。','SCAN하면 여기에 순위가 표시됩니다.'],
  saveHint:['画像を長押しして保存し、SNSに投稿できます。','Long-press the image to save it, then post it anywhere.','长按图片保存后即可发布到社交平台。','이미지를 길게 눌러 저장한 뒤 SNS에 올릴 수 있어요.'],
  close:['閉じる','Close','关闭','닫기'],
- limEnd:['本日の無料SCANは終了',"Today's free SCANs are used up",'今日免费SCAN已用完','오늘의 무료 SCAN 종료'],
- limSub:['明日になると、また3回SCANできます。','You get 3 more tomorrow.','明天可以再SCAN 3次。','내일 다시 3회 SCAN할 수 있어요.'],
+ limEnd:['本日のAIコメントは終了',"Today's AI comments are used up",'今日AI评语已用完','오늘의 AI 코멘트 종료'],
+ limSub:['SCANは何回でも無料です。AIコメントは明日また3回つきます。','SCANs are unlimited. You get 3 more AI comments tomorrow.','SCAN不限次数。明天会再有3次AI评语。','SCAN은 무제한이에요. 내일 AI 코멘트가 다시 3회 붙어요.'],
  freePlan:['無料プラン','Free','免费版','무료 플랜'],premPlan:['プレミアムSCAN','Premium SCAN','高级SCAN','프리미엄 SCAN'],
- f1:['1日3回までSCAN','Up to 3 SCANs a day','每天最多SCAN 3次','하루 최대 3회 SCAN'],f2:['POWER値・属性・TRAIT・AIコメント','POWER, attribute, TRAIT and AI comment','POWER值・属性・TRAIT・AI评语','POWER 수치・속성・TRAIT・AI 코멘트'],f3:['カード保存（広告表示あり）','Save cards (with ads)','保存卡片（含广告）','카드 저장 (광고 포함)'],
+ f1:['SCANは何回でも無料（AIコメントは1日3回）','Unlimited SCANs (3 AI comments a day)','SCAN不限次数（AI评语每天3次）','SCAN 무제한 (AI 코멘트 하루 3회)'],f2:['POWER値・属性・TRAIT・AIコメント','POWER, attribute, TRAIT and AI comment','POWER值・属性・TRAIT・AI评语','POWER 수치・속성・TRAIT・AI 코멘트'],f3:['カード保存（広告表示あり）','Save cards (with ads)','保存卡片（含广告）','카드 저장 (광고 포함)'],
  p1:['特別なSCAN演出','Special SCAN effects','特别SCAN演出','특별한 SCAN 연출'],p2:['超レアTITLEの抽選','Ultra-rare TITLE draw','超稀有TITLE抽选','초레어 TITLE 추첨'],p3:['金色のカードデザイン','Gold card design','金色卡片设计','골드 카드 디자인'],p4:['詳しいSCANコメント','Detailed SCAN comment','详细SCAN评语','상세 SCAN 코멘트'],
  pack:['{p}で{n}回分。購入後この画面に戻ると反映されます。','{n} SCANs for {p}. Return here after paying to see them added.','{p}可用{n}次。付款后回到此页面即可生效。','{p}에 {n}회분. 결제 후 이 화면으로 돌아오면 반영됩니다.'],
  buy:['プレミアムSCANを購入','Buy Premium SCAN','购买高级SCAN','프리미엄 SCAN 구매'],soon:['プレミアムSCAN（準備中）','Premium SCAN (coming soon)','高级SCAN（准备中）','프리미엄 SCAN (준비 중)'],
@@ -598,6 +623,12 @@ const WHY={ct:[['明暗のメリハリが強い','Strong light-dark contrast','�
  lo:[['全体的にひかえめ','Modest all around','整体比较低调','전체적으로 수수함'],['伸びしろ','Room to grow','成长空间','성장 가능성'],['能ある鷹は爪を隠すとも言います','They say a wise hawk hides its talons.','人们常说真人不露相','능력 있는 매는 발톱을 숨긴다고 합니다']]};
 const whyHtml=r=>!r.why||!r.why.length?'':`<div class="why"><small>${esc(t('whyH'))}</small>${r.why.filter(k=>WHY[k]).map(k=>{const w=WHY[k],l=L4(w[0]),s=L4(w[1]);
   return `<p><b>${esc(k==='lo'?l+' → '+s:t('whyUp',{l,s}))}</b><span>${esc(L4(w[2]))}</span></p>`}).join('')}</div>`;
+/* AIコメントを使い切ったあとの、用意済みの短いコメント（ランク帯ごと） */
+const LCM={"lo":[["「{n}」、解析機がやさしく二度見しました。伸びしろだけなら測定不能です。","\"{n}\": the analyzer double-checked, gently. Room to grow: off the charts.","「{n}」，解析机温柔地看了两遍。成长空间无法测量。","「{n}」, 분석기가 다정하게 두 번 봤습니다. 성장 가능성만은 측정 불가입니다."],["「{n}」の数値、謙虚すぎて解析機が恐縮しています。","\"{n}\" is so humble the analyzer feels awkward.","「{n}」的数值太谦虚，解析机都不好意思了。","「{n}」의 수치가 너무 겸손해서 분석기가 송구해하고 있습니다."],["能ある「{n}」は爪を隠す、と解析班は信じています。","The lab believes a wise \"{n}\" hides its talons.","解析组相信，真正的「{n}」懂得藏锋。","분석팀은 능력 있는 「{n}」이 발톱을 숨긴다고 믿고 있습니다."],["「{n}」、本日は省エネモードで出場です。","\"{n}\" entered today in power-saving mode.","「{n}」今天以省电模式出场。","「{n}」, 오늘은 절전 모드로 출전입니다."],["月曜の朝くらいのテンション。でも「{n}」はちゃんと写っています。","Monday-morning energy. But \"{n}\" showed up, and that counts.","像周一早上的状态。但「{n}」好好地出现了。","월요일 아침 텐션. 그래도 「{n}」은 제대로 찍혀 있습니다."],["「{n}」、次のSCANで化ける予感だけは強めです。","\"{n}\" has a strong feeling it will transform next SCAN.","「{n}」下次SCAN会大变身的预感很强。","「{n}」, 다음 SCAN에서 각성할 예감만은 강합니다."]],"mid":[["「{n}」、町内ならそこそこ顔が利くレベルです。","\"{n}\" is fairly well-known around the neighborhood.","「{n}」在街坊里算是小有名气。","「{n}」, 동네에서는 꽤 얼굴이 통하는 수준입니다."],["解析機がうなずきました。「{n}」、なかなかやります。","The analyzer nodded. \"{n}\" is pretty good.","解析机点头了。「{n}」挺厉害的。","분석기가 고개를 끄덕였습니다. 「{n}」, 꽤 하는데요."],["「{n}」、定時ダッシュくらいの勢いを感じます。","\"{n}\" has the momentum of a 5 pm dash home.","「{n}」有种准点下班冲刺的气势。","「{n}」에게서 칼퇴 대시 같은 기세가 느껴집니다."],["ちょうどいい強さ。「{n}」は冷蔵庫の中段みたいな安定感です。","Just-right power. \"{n}\" is as reliable as the middle shelf of the fridge.","恰到好处。「{n}」稳得像冰箱中间那层。","딱 좋은 강함. 「{n}」은 냉장고 가운데 칸 같은 안정감입니다."],["「{n}」、あと一押しで市内デビューです。","One more push and \"{n}\" debuts citywide.","再加把劲，「{n}」就要全市出道了。","한 번만 더 밀면 「{n}」은 시내 데뷔입니다."],["解析班の評価は「普通にすごい」。つまり、すごいです。","The lab says \"{n}\" is casually impressive. So: impressive.","解析组评价「{n}」：普通地厉害。也就是很厉害。","분석팀 평가는 「{n}」, 평범하게 대단함. 즉, 대단합니다."]],"hi":[["「{n}」、解析機のファンが急に回り始めました。","The analyzer's fan suddenly spun up for \"{n}\".","为了「{n}」，解析机的风扇突然转起来了。","「{n}」 때문에 분석기 팬이 갑자기 돌기 시작했습니다."],["速報です。「{n}」、強すぎて解析班がざわついています。","Breaking: \"{n}\" is so strong the lab is buzzing.","快讯：「{n}」太强，解析组一阵骚动。","속보입니다. 「{n}」이 너무 강해서 분석팀이 술렁이고 있습니다."],["「{n}」、この強さはもう地元の誇りです。","\"{n}\" is now a local legend.","「{n}」的强度已经是家乡的骄傲了。","「{n}」, 이 강함은 이제 고향의 자랑입니다."],["おーっと！「{n}」、数値が画面からはみ出しそうです！","Whoa! \"{n}\" is about to burst out of the screen!","哇！「{n}」的数值快要冲出屏幕了！","오오! 「{n}」의 수치가 화면 밖으로 튀어나올 것 같습니다!"],["「{n}」、友だちに挑戦状を送るなら今です。","If you're sending a challenge, \"{n}\" is the one.","要给朋友发挑战书，就趁「{n}」这张。","친구에게 도전장을 보낸다면 「{n}」으로 지금입니다."],["解析機が「これは自慢していい」と言っています。「{n}」、堂々と。","The analyzer says you can brag about \"{n}\". Go ahead.","解析机说「{n}」可以拿去炫耀了。大方点。","분석기가 「{n}」은 자랑해도 된다고 합니다. 당당하게."]],"top":[["「{n}」、解析機が悲鳴を上げました。保証期間内で助かりました。","The analyzer screamed at \"{n}\". Good thing it's under warranty.","「{n}」让解析机惨叫了。幸好还在保修期。","「{n}」에 분석기가 비명을 질렀습니다. 보증 기간이라 다행입니다."],["緊急事態です。「{n}」の数値が、定規の長さを超えました。","Emergency: \"{n}\" is longer than the ruler.","紧急情况。「{n}」的数值超过了尺子的长度。","긴급 사태입니다. 「{n}」의 수치가 자의 길이를 넘었습니다."],["「{n}」、世界の測定記録が書き換わる音がしました。","You could hear the world record being rewritten by \"{n}\".","「{n}」让人听到了世界纪录被改写的声音。","「{n}」로 세계 측정 기록이 바뀌는 소리가 들렸습니다."],["解析班、全員起立。「{n}」に敬礼します。","Entire lab, stand up. Salute \"{n}\".","解析组全体起立，向「{n}」敬礼。","분석팀 전원 기립. 「{n}」에게 경례합니다."],["「{n}」、これ以上強いと解析機の電気代が心配です。","Any stronger and \"{n}\" will blow the analyzer's power bill.","「{n}」再强下去，解析机的电费要让人担心了。","「{n}」이 더 강해지면 분석기 전기 요금이 걱정입니다."],["測定不能の一歩手前…いや、もう向こう側かもしれません。「{n}」、恐るべし。","One step from off the charts... or already past it. \"{n}\" is terrifying.","离无法测量只差一步……不，也许已经越过了。「{n}」太可怕了。","측정 불가 바로 앞… 아니, 이미 넘었을지도. 「{n}」, 무섭습니다."]]};
+const localComment=(r,name)=>{const tier=/OMEGA|SSS/.test(r.rank)?'top':/^S/.test(r.rank)?'hi':/^[AB]$/.test(r.rank)?'mid':'lo',L=LCM[tier];
+  return L4(L[Math.floor(Math.random()*L.length)]).split('{n}').join(name)};
+const INFO={"en": "<h2>What is PHOTO POWER?</h2>\n<p>PHOTO POWER is a free, just-for-fun game that measures the \"POWER\" of any photo. Pets, food, travel scenery, buildings, everyday things: pick a photo and SCAN it. No sign-up, and your photo never leaves your phone.</p>\n<h3>How to play</h3>\n<ol><li>Choose a photo</li><li>Pick a genre and SCAN (the name is optional)</li><li>Get your POWER, rank, attribute, TITLE, special move and AI comment</li><li>Share the result image or send a challenge to friends</li></ol>\n<h3>How POWER is calculated</h3>\n<p>On your device, the app analyzes the photo's contrast, detail, color vividness and brightness balance, and turns them into four stats: Attack, Defense, Speed and Magic. The same photo always gets the same result. \"Why this power\" on the result card shows which features mattered.</p>\n<h3>Tips for a higher POWER</h3>\n<ul><li>Strong light and shadow boosts Attack</li><li>Vivid, colorful photos boost Magic</li><li>Lots of fine detail helps Speed</li><li>Night or darker photos sometimes get a bonus on all stats</li><li>A rare OVERDRIVE multiplies POWER by 2 to 3</li></ul>\n<h3>Ranks</h3>\n<p>D Small Fry / C Boss of the Small Fry / B Ordinary / A Strongest in Town / S Strongest in the City / SS Strongest in the Nation / SSS Strongest in the World / OMEGA Off the Charts</p>\n<h3>FAQ</h3>\n<dl><dt>Is it free?</dt><dd>Yes. SCANs are unlimited. AI comments are included up to 3 times a day.</dd>\n<dt>Is my photo uploaded?</dt><dd>No. Analysis happens on your phone. Only text such as numbers, the name and the kind of object detected (e.g. \"cat\") is used to write the AI comment.</dd>\n<dt>Do I need to install an app?</dt><dd>No. It runs in your browser. Add it to your home screen to use it like an app.</dd>\n<dt>Will my records disappear?</dt><dd>Records are saved on your phone. Use a transfer code when you change phones.</dd></dl>", "zh": "<h2>什么是 PHOTO POWER？</h2>\n<p>PHOTO POWER 是一款免费的娱乐游戏，只需选择照片，就能测出照片的“战斗力（POWER值）”。宠物、美食、旅行风景、建筑、身边的物品，任何照片都可以SCAN。无需注册，照片不会上传到手机以外。</p>\n<h3>玩法</h3>\n<ol><li>选择一张照片</li><li>选择类别后SCAN（名称可以留空）</li><li>得到POWER值、等级、属性、TITLE、必杀技和AI评语</li><li>用分享图片或“挑战书”和朋友比拼</li></ol>\n<h3>POWER值的计算方式</h3>\n<p>在手机内分析照片的明暗对比、轮廓细节、色彩鲜艳度和亮度平衡，转换为攻击、防御、速度、魔力四项能力。同一张照片结果总是相同。结果卡片上的“判定依据”会显示哪些特征起了作用。</p>\n<h3>提高POWER的诀窍</h3>\n<ul><li>光影分明的照片容易提高攻击力</li><li>色彩丰富的照片容易提高魔力</li><li>细节和轮廓多的照片对速度也有帮助</li><li>夜晚或偏暗的照片有时会获得全能力加成</li><li>偶尔发动的OVERDRIVE会让POWER变为2〜3倍</li></ul>\n<h3>等级</h3>\n<p>D 杂鱼 ／ C 杂鱼之王 ／ B 普通人 ／ A 街区最强 ／ S 全市最强 ／ SS 全国最强 ／ SSS 世界最强 ／ OMEGA 无法测量</p>\n<h3>常见问题</h3>\n<dl><dt>免费吗？</dt><dd>SCAN不限次数且免费。AI评语每天最多3次。</dd>\n<dt>照片会被上传吗？</dt><dd>不会。分析在手机内进行。生成AI评语时只使用数值、名称和识别出的物体种类（例如“猫”）等文字信息。</dd>\n<dt>需要安装App吗？</dt><dd>不需要，直接在浏览器中游玩。添加到主屏幕后可以像App一样使用。</dd>\n<dt>记录会消失吗？</dt><dd>记录保存在手机中。换机时可以用“迁移代码”转移。</dd></dl>", "ko": "<h2>PHOTO POWER란?</h2>\n<p>PHOTO POWER는 사진을 고르기만 하면 그 사진의 \"전투력(POWER)\"을 측정하는 무료 놀이 게임입니다. 반려동물, 음식, 여행 풍경, 건물, 주변 물건까지 어떤 사진이든 SCAN할 수 있어요. 가입이 필요 없고, 사진은 휴대폰 밖으로 전송되지 않습니다.</p>\n<h3>노는 방법</h3>\n<ol><li>사진을 한 장 고른다</li><li>장르를 고르고 SCAN (이름은 비워도 OK)</li><li>POWER・랭크・속성・TITLE・필살기・AI 코멘트가 나온다</li><li>공유 이미지나 \"도전장\"으로 친구와 승부한다</li></ol>\n<h3>POWER가 정해지는 방식</h3>\n<p>휴대폰 안에서 사진의 명암 대비, 윤곽의 섬세함, 색의 선명함, 밝기 균형을 분석해 공격・방어・스피드・마력 네 가지 능력으로 바꿉니다. 같은 사진은 항상 같은 결과가 나옵니다. 결과 카드의 \"판정 근거\"에서 어떤 특징이 작용했는지 볼 수 있어요.</p>\n<h3>높은 POWER를 내는 요령</h3>\n<ul><li>빛과 그림자가 뚜렷하면 공격력이 오르기 쉬움</li><li>색이 화려하면 마력이 오르기 쉬움</li><li>무늬나 윤곽이 많으면 스피드에도 효과</li><li>밤이나 어두운 사진은 모든 능력에 보정이 붙기도 함</li><li>가끔 발동하는 OVERDRIVE로 POWER가 2〜3배</li></ul>\n<h3>랭크</h3>\n<p>D 잡몹 ／ C 잡몹계의 보스 ／ B 일반인 ／ A 동네 최강 ／ S 시내 최강 ／ SS 국내 최강 ／ SSS 세계 최강 ／ OMEGA 측정 불가</p>\n<h3>자주 묻는 질문</h3>\n<dl><dt>무료인가요?</dt><dd>SCAN은 무제한 무료예요. AI 코멘트는 하루 3회까지 붙어요.</dd>\n<dt>사진이 어딘가로 전송되나요?</dt><dd>아니요. 분석은 휴대폰 안에서 해요. AI 코멘트에는 수치, 이름, 인식된 물체 종류(예: 고양이) 같은 글자 정보만 사용합니다.</dd>\n<dt>앱 설치가 필요한가요?</dt><dd>필요 없어요. 브라우저에서 바로 놀 수 있고, 홈 화면에 추가하면 앱처럼 쓸 수 있어요.</dd>\n<dt>기록이 사라지나요?</dt><dd>기록은 휴대폰에 저장돼요. 기기를 바꿀 때는 \"인계 코드\"로 옮길 수 있어요.</dd></dl>"};let INFO_JA=null;
+function infoPaint(){const el=$('#info');if(!el)return;if(INFO_JA==null)INFO_JA=el.innerHTML;el.innerHTML=INFO[lang]||INFO_JA}
 const KEY='pp_dex_v1',SL=['atk','def','spd','mag'];
 let cur={img:null,full:null,cat:null},result=null,rkTab='world';
 let dev=ls.get('pp_dev');if(!dev){dev=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));ls.set('pp_dev',dev)}
@@ -661,7 +692,7 @@ function applyLang(){
   $('#nm').placeholder=t('nmPh');
   $('#cats').innerHTML=CATS.map(([k,n])=>`<button class="chip" aria-pressed="${cur.cat===k}" data-c="${k}">${L4(n)}</button>`).join('');
   $('#foot').hidden=S.offline;
-  paint();home();chalPaint();themePaint();
+  paint();home();chalPaint();themePaint();infoPaint();
   if($('#v-res').classList.contains('on')&&result)renderCard(result,false);
   if($('#v-dex').classList.contains('on'))renderDex();if($('#v-rank').classList.contains('on'))renderRank();
 }
@@ -708,16 +739,61 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if
 document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',openHelp));
 $('.drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
 
-$('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur.cat=b.dataset.c;
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur.cat=b.dataset.c;cur.catManual=true;cur.catAuto=false;
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));chk();saveDraft()});
 const chk=()=>{$('#goScan').disabled=!(cur.img&&cur.cat)};
+/* ===== 端末内の画像認識（写真は外に送らない。認識した物の名前だけを使う。読み込めなければ何もしない） =====
+   使用ライブラリ：Human (c) Vladimir Mandic, MIT License（物体検出モデル CenterNet / COCO 80種） */
+const HB=window.__hb||'https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/';
+const COCO={"person":["人","人","사람"],"bicycle":["自転車","自行车","자전거"],"car":["車","汽车","자동차"],"motorcycle":["バイク","摩托车","오토바이"],"airplane":["飛行機","飞机","비행기"],"bus":["バス","公交车","버스"],"train":["電車","火车","기차"],"truck":["トラック","卡车","트럭"],"boat":["船","船","배"],"traffic light":["信号機","红绿灯","신호등"],"fire hydrant":["消火栓","消防栓","소화전"],"stop sign":["止まれの標識","停车标志","정지 표지판"],"parking meter":["パーキングメーター","停车计时器","주차 미터기"],"bench":["ベンチ","长椅","벤치"],"bird":["鳥","鸟","새"],"cat":["猫","猫","고양이"],"dog":["犬","狗","개"],"horse":["馬","马","말"],"sheep":["羊","羊","양"],"cow":["牛","牛","소"],"elephant":["ゾウ","大象","코끼리"],"bear":["クマ","熊","곰"],"zebra":["シマウマ","斑马","얼룩말"],"giraffe":["キリン","长颈鹿","기린"],"backpack":["リュック","背包","배낭"],"umbrella":["傘","伞","우산"],"handbag":["バッグ","手提包","핸드백"],"tie":["ネクタイ","领带","넥타이"],"suitcase":["スーツケース","行李箱","여행 가방"],"frisbee":["フリスビー","飞盘","프리스비"],"skis":["スキー板","滑雪板","스키"],"snowboard":["スノーボード","单板滑雪板","스노보드"],"sports ball":["ボール","球","공"],"kite":["凧","风筝","연"],"baseball bat":["バット","棒球棒","야구 배트"],"baseball glove":["グローブ","棒球手套","야구 글러브"],"skateboard":["スケボー","滑板","스케이트보드"],"surfboard":["サーフボード","冲浪板","서프보드"],"tennis racket":["テニスラケット","网球拍","테니스 라켓"],"bottle":["ボトル","瓶子","병"],"wine glass":["ワイングラス","酒杯","와인잔"],"cup":["カップ","杯子","컵"],"fork":["フォーク","叉子","포크"],"knife":["ナイフ","刀","칼"],"spoon":["スプーン","勺子","숟가락"],"bowl":["どんぶり","碗","그릇"],"banana":["バナナ","香蕉","바나나"],"apple":["りんご","苹果","사과"],"sandwich":["サンドイッチ","三明治","샌드위치"],"orange":["オレンジ","橙子","오렌지"],"broccoli":["ブロッコリー","西兰花","브로콜리"],"carrot":["にんじん","胡萝卜","당근"],"hot dog":["ホットドッグ","热狗","핫도그"],"pizza":["ピザ","披萨","피자"],"donut":["ドーナツ","甜甜圈","도넛"],"cake":["ケーキ","蛋糕","케이크"],"chair":["椅子","椅子","의자"],"couch":["ソファ","沙发","소파"],"potted plant":["観葉植物","盆栽","화분"],"bed":["ベッド","床","침대"],"dining table":["食卓","餐桌","식탁"],"toilet":["トイレ","马桶","변기"],"tv":["テレビ","电视","TV"],"laptop":["ノートPC","笔记本电脑","노트북"],"mouse":["マウス","鼠标","마우스"],"remote":["リモコン","遥控器","리모컨"],"keyboard":["キーボード","键盘","키보드"],"cell phone":["スマホ","手机","휴대폰"],"microwave":["電子レンジ","微波炉","전자레인지"],"oven":["オーブン","烤箱","오븐"],"toaster":["トースター","烤面包机","토스터"],"sink":["シンク","水槽","싱크대"],"refrigerator":["冷蔵庫","冰箱","냉장고"],"book":["本","书","책"],"clock":["時計","时钟","시계"],"vase":["花瓶","花瓶","꽃병"],"scissors":["ハサミ","剪刀","가위"],"teddy bear":["ぬいぐるみ","泰迪熊","곰 인형"],"hair drier":["ドライヤー","吹风机","드라이어"],"toothbrush":["歯ブラシ","牙刷","칫솔"]};
+const OBJ_CAT={person:'person',bird:'animal',cat:'animal',dog:'animal',horse:'animal',sheep:'animal',cow:'animal',elephant:'animal',bear:'animal',zebra:'animal',giraffe:'animal',
+  banana:'food',apple:'food',sandwich:'food',orange:'food',broccoli:'food',carrot:'food','hot dog':'food',pizza:'food',donut:'food',cake:'food',bowl:'food',
+  'dining table':'food',cup:'food','wine glass':'food',fork:'food',knife:'food',spoon:'food',
+  bicycle:'thing',car:'thing',motorcycle:'thing',airplane:'thing',bus:'thing',train:'thing',truck:'thing',boat:'thing',backpack:'thing',umbrella:'thing',handbag:'thing',suitcase:'thing',
+  'sports ball':'thing',skateboard:'thing',surfboard:'thing',bottle:'thing',chair:'thing',couch:'thing',bed:'thing',tv:'thing',laptop:'thing',mouse:'thing',remote:'thing',keyboard:'thing',
+  'cell phone':'thing',microwave:'thing',oven:'thing',toaster:'thing',refrigerator:'thing',book:'thing',clock:'thing',vase:'thing',scissors:'thing','teddy bear':'thing','hair drier':'thing',toothbrush:'thing','potted plant':'thing'};
+const WEAK={'dining table':.4,cup:.5,'wine glass':.5,fork:.4,knife:.4,spoon:.4,chair:.5,bottle:.6};
+let HP=null;
+function humanLoad(){if(!HP)HP=(async()=>{const m=await import(HB+'dist/human.esm.js');
+  const h=new m.Human({modelBasePath:HB+'models/',backend:'webgl',debug:false,warmup:'none',cacheSensitivity:0,filter:{enabled:false},
+    face:{enabled:false},body:{enabled:false},hand:{enabled:false},gesture:{enabled:false},segmentation:{enabled:false},
+    object:{enabled:true,minConfidence:.3,maxDetected:6}});
+  await h.load();return h})();HP.catch(()=>{HP=null});return HP}
+async function seeImage(im){
+  const h=await humanLoad(),k=Math.min(1,512/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),c=document.createElement('canvas');
+  c.width=Math.round((im.naturalWidth||im.width)*k);c.height=Math.round((im.naturalHeight||im.height)*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const r=await h.detect(c),os=(r.object||[]).filter(o=>o.score>=.35&&COCO[o.label]),area=o=>{const b=o.boxRaw||[0,0,0,0];return b[2]*b[3]};
+  /* 名前を出す・AIに伝えるのは自信50%以上だけ（猫と犬を両方拾ったら高い方だけ） */
+  const best={};for(const o of os)if(o.score>=.5&&(!best[o.label]||best[o.label]<o.score))best[o.label]=o.score;
+  if(best.cat&&best.dog)delete best[best.cat>=best.dog?'dog':'cat'];
+  const labels=Object.keys(best).sort((a,b)=>best[b]-best[a]).slice(0,2);
+  /* ジャンルの自動選択は、はっきりした手がかりがあるときだけ（人物は大きく写っていて自信50%以上） */
+  const cs={};for(const o of os){const g=OBJ_CAT[o.label];if(!g)continue;if(g==='person'&&(o.score<.5||area(o)<.06))continue;
+    const v=o.score*(WEAK[o.label]||1);if(!cs[g]||cs[g]<v)cs[g]=v}
+  const top=Object.keys(cs).sort((a,b)=>cs[b]-cs[a])[0],cat=top&&cs[top]>=.35?top:null;
+  return{labels,cat};
+}
+function startSeeing(){
+  const im=cur.img;if(!im)return;cur.seen=null;const el=$('#seeTxt');el.hidden=false;el.textContent=t('seeing');
+  cur.seeP=seeImage(im).then(r=>{if(cur.img!==im)return r;cur.seen=r;
+    let auto=false;
+    if(r.cat&&!cur.catManual&&CATS.some(c=>c[0]===r.cat)){cur.cat=r.cat;cur.catAuto=true;auto=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c===r.cat));chk();saveDraft()}
+    const nm=r.labels.length?seenName(r.labels[0]):'',cn=r.cat?L4(CATS.find(c=>c[0]===r.cat)[1]):'';
+    if(auto)el.textContent=t('seenSet',{x:nm||cn,c:cn});else if(nm)el.textContent=t('seen',{x:nm});else el.hidden=true;
+    return r}).catch(()=>{if(cur.img===im)el.hidden=true;return null});
+}
+const seenName=l=>{const li=LI[lang];return li===1?l:(COCO[l]||[l,l,l])[li===0?0:li-1]};
+function seenWait(ms){const p=cur.seeP;if(!p)return Promise.resolve([]);
+  return Promise.race([p.then(r=>r?r.labels:[]).catch(()=>[]),new Promise(ok=>setTimeout(()=>ok(cur.seen?cur.seen.labels:[]),ms))])}
+
 $('#nm').addEventListener('input',chk);
 /* 写真の読み込み：大きな写真は縮小してから使い、入力中の内容は一時保存（ページが再読み込みされても復元） */
 const DR='pp_draft_v1';
 const saveDraft=()=>{try{if(cur.full)sessionStorage.setItem(DR,JSON.stringify({img:cur.full,name:$('#nm').value,cat:cur.cat}))}catch(e){}};
 const clearDraft=()=>{try{sessionStorage.removeItem(DR)}catch(e){}};
 function setPhoto(data,nav){const im=new Image();im.onload=()=>{cur.img=im;cur.full=data;$('#regImg').src=data;$('#goReg').disabled=false;saveDraft();
-  if(nav&&$('#v-home').classList.contains('on'))go('reg');chk()};im.src=data}
+  if(nav&&$('#v-home').classList.contains('on'))go('reg');chk();if(nav){cur.catManual=false;if(cur.catAuto){cur.cat=null;cur.catAuto=false;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',false));chk()}try{startSeeing()}catch(e){}}};im.src=data}
+$('#file').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
 $('#file').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   const url=URL.createObjectURL(f),im=new Image();
@@ -793,7 +869,6 @@ function analyze(im,cat,best,pm){
 /* ===== SCAN ===== */
 $('#goScan').addEventListener('click',()=>{
   const pm=S.credits>0&&$('#pm').checked;
-  if(!pm&&S.left===0){openLimit();return}
   const cat=cur.cat,a=load(),cl=CATS.find(c=>c[0]===cat);
   const name=($('#nm').value.trim()||(cat==='other'||!cl?t('autoOther'):t('autoName',{c:L4(cl[1])}))).slice(0,16);
   const best=a.reduce((p,q)=>Math.max(p,q.power),0);
@@ -801,10 +876,10 @@ $('#goScan').addEventListener('click',()=>{
   $('#goScan').disabled=true;
   /* 演出はすぐ開始し、AIコメントは裏で待つ */
   let j=null;
-  if(S.offline){lSet(lUsed()+1);S.left=Math.max(0,3-lUsed());j={status:200,comment:''}}
+  if(S.offline){const noai=lUsed()>=3;lSet(lUsed()+1);S.left=Math.max(0,3-lUsed());j={status:200,comment:'',noai:noai?1:0}}
   else{
     const ctl=typeof AbortController!=='undefined'?new AbortController():null;const to=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},20000);
-    fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({d:dev,lang,premium:pm,name,cat:CATS.find(c=>c[0]===cat)[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,trait:tName(res.tt,res.attr,LI[lang])+' — '+tDesc(res.tt[3],res.tt[4],LI[lang]),od:res.od})})
+    seenWait(1800).then(seen=>fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({d:dev,lang,premium:pm,name,cat:CATS.find(c=>c[0]===cat)[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen,trait:tName(res.tt,res.attr,LI[lang])+' — '+tDesc(res.tt[3],res.tt[4],LI[lang]),od:res.od})}))
       .then(async r=>{let x={};try{x=await r.json()}catch(e){}j={status:r.status,...x}}).catch(()=>{j={status:0}}).finally(()=>clearTimeout(to));
   }
   const sb=$('#scBox');$('#scImg').src=cur.full;sb.className='scan';$('#phase').className='phase';$('#ctr').className='num';go('scan');
@@ -835,8 +910,8 @@ $('#goScan').addEventListener('click',()=>{
     tm+=60;
     if(tm>need&&j){clearInterval(iv);sb.onclick=null;chk();
       if(!S.offline){S.left=j.left;S.credits=j.credits}paint();
-      res.comment=j.comment||'';finish(name,cat,res,a);
-      if(!S.offline&&!j.comment)setTimeout(()=>toast(t('aiSkip')),1600)}},60);
+      res.comment=j.comment||'';if(!res.comment&&j.noai){res.comment=localComment(res,name);res.cl=1}finish(name,cat,res,a);
+      if(!S.offline&&!j.comment&&!j.noai)setTimeout(()=>toast(t('aiSkip')),1600)}},60);
 });
 function openLimit(){$('#limT').textContent=S.left===0?t('limEnd'):t('premPlan');$('#limit').classList.add('on')}
 function finish(name,cat,res,a){
@@ -866,14 +941,14 @@ function renderCard(r,anim){
   <div class="stats">${SL.map(k=>`<div class="st"><span>${t(k)}</span><div class="bar"><i data-w="${r.stats[k]}"></i></div><b>${r.stats[k]}</b></div>`).join('')}</div>
   ${whyHtml(r)}
   <div class="abl"><small>${t('sp')}</small><p>${esc(tw[0])}</p>${r.tt?`<div class="fl">${esc(quote(tw[1]))}</div><div class="who">${dash()}${esc(whoOf(r))}</div>`:`<span>${esc(tw[1])}</span>`}</div>
-  ${r.comment?`<div class="cmt"><small>${r.pm?'PREMIUM SCAN COMMENT':'SCAN COMMENT'}</small>${esc(r.comment)}</div>`:''}</div>`;
+  ${r.comment?`<div class="cmt"><small>${r.pm?'PREMIUM SCAN COMMENT':'SCAN COMMENT'}</small>${esc(r.comment)}${r.cl?`<i class="ln">${esc(t('localNote'))}</i>`:''}</div>`:''}</div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
   if(anim){const el=$('#pwN'),t0=performance.now(),Dd=1200;
     const f=x=>{const p=Math.min(1,(x-t0)/Dd),e=1-Math.pow(1-p,3);el.textContent=nf(Math.round(r.power*e));if(p<1)requestAnimationFrame(f)};
     requestAnimationFrame(f)}
   if(anim&&r.bt)setTimeout(()=>toast(t('btToast')),1300);
 }
-$('#again').addEventListener('click',()=>{clearDraft();cur={img:null,full:null,cat:null};$('#nm').value='';$('#goReg').disabled=true;
+$('#again').addEventListener('click',()=>{clearDraft();cur={img:null,full:null,cat:null};$('#seeTxt').hidden=true;$('#nm').value='';$('#goReg').disabled=true;
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));chk();go('home')});
 /* ===== 今日のお題（日本時間で毎日変わる） ===== */
 const jst=(o=0)=>new Date(Date.now()+9*3600e3+o*86400e3).toISOString().slice(0,10);
