@@ -48,8 +48,18 @@ button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visibl
 .lang{display:flex;align-items:center;gap:6px;background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:0 12px;min-height:40px;color:var(--mut);font-size:14px}
 .lang select{color:var(--ink);font-size:16px;min-height:38px;padding-right:4px;-webkit-appearance:none;appearance:none}
 .lang select option{background:#122332}
-.hero{text-align:center;padding:12px 0 18px}
-.logo{width:54px;height:54px;margin:0 auto 10px;display:block}
+.hero{text-align:center;padding:4px 0 12px}
+.logo{width:40px;height:40px;margin:0 auto 6px;display:block}
+/* トップのすぐ下の「すぐ遊べる」ボタン */
+.qs{display:grid;gap:10px;margin:0 0 16px}
+.qs label{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;border-radius:16px;cursor:pointer;font:800 17px var(--f);color:#0b1520;-webkit-tap-highlight-color:transparent}
+.qs label small{display:block;font:600 12px var(--f);opacity:.75;margin-top:2px}
+.qs label .em{font-size:28px;line-height:1}
+.qs .qlove{background:linear-gradient(135deg,#ff8fc2,#ff5fa2);box-shadow:0 6px 22px rgba(255,95,162,.35)}
+.qs .qbat{background:linear-gradient(135deg,#7fe6d8,#3fbfb0);box-shadow:0 6px 22px rgba(95,211,196,.28)}
+.qs label:active{transform:scale(.98)}
+#exCard #trySample{display:none}
+.qs .qsam{background:none;border:0;color:var(--cy2);font:700 14px var(--f);text-decoration:underline;padding:4px;min-height:40px}
 h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.02em;margin:0}
 .tag{color:var(--cy);font:500 14px "Chakra Petch",sans-serif;letter-spacing:.08em;margin:8px 0 2px}
 .sub{color:var(--mut);margin:0}
@@ -254,6 +264,11 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
     <p class="tag">YOUR PHOTO. YOUR POWER.</p>
     <p class="sub" data-i="tag"></p>
   </div>
+  <div class="qs" id="qs">
+    <label for="file" class="qlove" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
+    <label for="file" class="qbat" data-qm="normal"><span class="em">⚔️</span><span><span data-i="qBat"></span><small data-i="qBatS"></small></span></label>
+    <button type="button" class="qsam" id="qSample" data-i="qSam"></button>
+  </div>
   <div class="chal" id="chalIn" hidden></div>
   <div class="ex" id="exCard" hidden>
     <small data-i="exH"></small>
@@ -405,6 +420,11 @@ const D={
  exH:['こんな結果が出ます','EXAMPLE RESULT','结果示例','이런 결과가 나와요'],
  exMove:['必殺技：給料日前に覚醒するスーパーノヴァ','Special: Awakens Before Payday Supernova','必杀技：发薪日前觉醒的超新星','필살기: 월급날 직전에 각성하는 슈퍼노바'],
  trySample:['サンプルでお試しSCAN（写真不要）','Try a sample SCAN (no photo needed)','用示例照片试试SCAN','샘플로 SCAN 체험 (사진 불필요)'],
+ qLove:['ペットに恋愛相談されてみる','Get love advice from your pet','让宠物给你恋爱建议','반려동물에게 연애 상담 받기'],
+ qLoveS:['写真が上から目線でアドバイスしてきます','Your photo lectures you on love','照片会居高临下地指点你','사진이 위에서 내려다보며 조언해요'],
+ qBat:['写真の戦闘力を測る','Measure your photo\'s power','测量照片的战斗力','사진의 전투력 측정'],
+ qBatS:['POWER値・ランク・必殺技が出ます','Get a POWER score, rank and special move','得出战斗力、等级和必杀技','POWER 값·랭크·필살기가 나와요'],
+ qSam:['写真がなくてもOK → サンプルで試す','No photo? Try a sample','没有照片？用示例试试','사진이 없어도 OK → 샘플로 체험'],
  modeL:['診断モード','Scan mode','诊断模式','진단 모드'],
  modeN:['⚔️ 戦闘力','⚔️ Battle Power','⚔️ 战斗力','⚔️ 전투력'],
  modeLove:['💘 勝手に恋愛相談','💘 Unsolicited Love Advice','💘 擅自恋爱咨询','💘 멋대로 연애 상담'],
@@ -798,6 +818,11 @@ $('#trySample').addEventListener('click',()=>{const sm=SAMPLES[Math.floor(Math.r
 /* コメントのモード（ふつう／勝手に恋愛相談）。端末に覚えておく */
 let MODE='normal';try{MODE=localStorage.getItem('pp_mode')==='love'?'love':'normal'}catch(e){}
 const modePaint=()=>document.querySelectorAll('#modeSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));
+const setMode=m=>{MODE=m==='love'?'love':'normal';try{localStorage.setItem('pp_mode',MODE)}catch(x){}modePaint()};
+$('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l)setMode(l.dataset.qm)});
+$('#qSample').addEventListener('click',()=>$('#trySample').click());
+/* 宣伝リンク用：?m=love で恋愛相談モードを選んだ状態で開く */
+try{const qm=new URLSearchParams(location.search).get('m');if(qm==='love'||qm==='normal'){MODE=qm;localStorage.setItem('pp_mode',MODE)}}catch(e){}
 $('#modeSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;try{localStorage.setItem('pp_mode',MODE)}catch(x){}modePaint()});modePaint();
 const LCL=[["{n}：キミ、好きな人のSNS見すぎ。1日3回までにしときな。", "{n}: You check your crush's social media way too much. Three times a day, max.", "{n}：你看喜欢的人的社交账号也太频繁了。一天最多3次。", "{n}: 너, 좋아하는 사람 SNS 너무 많이 봐. 하루 3번까지만 해."], ["{n}：告白の言葉、練りすぎ。長い文章は重いよ。一言で決めな。", "{n}: You're overthinking the confession. Long speeches are heavy. One line. Done.", "{n}：告白的话你琢磨太久了。长篇大论太沉重，一句话搞定。", "{n}: 고백 멘트 너무 다듬었어. 긴 글은 부담이야. 한마디로 끝내."], ["{n}：既読がつかない？焦るな。待てるやつが最後に勝つんだよ。", "{n}: Still unread? Relax. The one who can wait wins in the end.", "{n}：还没已读？别急。能等的人笑到最后。", "{n}: 읽음 표시가 안 떠? 조급해하지 마. 기다릴 줄 아는 쪽이 결국 이겨."], ["{n}：まずは部屋を片付けな。恋の話はそれからだ。", "{n}: Clean your room first. Then we can talk about love.", "{n}：先把房间收拾好。恋爱的事之后再说。", "{n}: 일단 방부터 치워. 연애 얘기는 그다음이야."], ["{n}：「いい人止まり」？いい人で止まれるのも才能だよ。あと一歩、踏み込みな。", "{n}: Stuck as \"the nice one\"? That's a talent. Now take one more step.", "{n}：止步于「好人」？能当好人也是才能。再往前一步吧。", "{n}: '좋은 사람'에서 멈췄다고? 그것도 재능이야. 한 발만 더 나가."], ["{n}：恋の駆け引き？キミには10年早い。まずは素直に「ありがとう」って言いな。", "{n}: Playing hard to get? You're ten years too early. Start by saying \"thank you.\"", "{n}：恋爱的欲擒故纵？你还早十年。先坦率地说声「谢谢」。", "{n}: 밀당? 너한텐 10년 일러. 일단 솔직하게 '고마워'부터 말해."], ["{n}：相手の話、最後までちゃんと聞いてる？聞き上手はモテるよ。オレは聞かないけど。", "{n}: Do you actually listen until they finish? Good listeners are popular. I don't, but still.", "{n}：对方的话你有好好听完吗？会倾听的人受欢迎。虽然我不听。", "{n}: 상대 얘기 끝까지 제대로 들어? 잘 들어주는 사람이 인기 있어. 난 안 듣지만."], ["{n}：誘う前から断られる想像するな。オレなんて毎日誰かにSCANされてるんだぞ。", "{n}: Stop imagining rejection before you even ask. I get SCANned by strangers every day.", "{n}：还没邀请就想象被拒绝，别这样。我每天都被别人SCAN呢。", "{n}: 제안하기도 전에 거절당할 상상하지 마. 난 매일 누군가한테 SCAN당한다고."], ["{n}：プレゼントで悩むくらいなら、一緒にごはんに行きな。思い出は重くないから。", "{n}: If you're stuck on a gift, just go eat together. Memories aren't heavy.", "{n}：与其纠结礼物，不如一起去吃饭。回忆不会让人有负担。", "{n}: 선물로 고민할 바엔 같이 밥이나 먹으러 가. 추억은 부담이 없거든."], ["{n}：恋愛運？そんなの写真に聞いてる時点で、まだまだだね。", "{n}: Your love luck? If you're asking a photo, you've got a long way to go.", "{n}：恋爱运？会来问一张照片，说明你还差得远。", "{n}: 연애운? 사진한테 물어보는 시점에서 아직 멀었어."], ["{n}：返信は早すぎず遅すぎず。…って、キミにはまだ難しいか。", "{n}: Reply not too fast, not too slow. ...Okay, that might be too advanced for you.", "{n}：回复别太快也别太慢。……算了，对你来说还太难了吧。", "{n}: 답장은 너무 빠르지도 느리지도 않게. …라고 해도 너한텐 아직 어렵겠지."], ["{n}：キミはもう少し自分を褒めな。オレを撮ったセンスは悪くないよ。", "{n}: Give yourself more credit. Your taste in photographing me isn't bad.", "{n}：你应该多夸夸自己。拍我的品味还不错嘛。", "{n}: 너 자신을 좀 더 칭찬해. 날 찍은 센스는 나쁘지 않아."], ["{n}：寝る前の長文メッセージは禁止。朝に読み返して後悔するやつだから。", "{n}: No long messages before bed. You'll reread them in the morning and regret it.", "{n}：禁止睡前发长消息。早上重读会后悔的。", "{n}: 자기 전 장문 메시지 금지. 아침에 다시 읽고 후회하는 거니까."], ["{n}：会いたいなら会いたいって言いな。回りくどいのはモテないよ。", "{n}: If you want to see them, say it. Beating around the bush isn't attractive.", "{n}：想见就说想见。拐弯抹角可不受欢迎。", "{n}: 보고 싶으면 보고 싶다고 말해. 돌려 말하면 인기 없어."], ["{n}：深夜に恋愛のこと考えるの、やめな。夜はだいたい判断を間違える。", "{n}: Stop thinking about love late at night. Night-you makes bad calls.", "{n}：别在深夜想恋爱的事。夜里的判断基本都是错的。", "{n}: 한밤중에 연애 생각하지 마. 밤엔 대체로 판단을 잘못해."], ["{n}：好きな人の前で緊張する？大丈夫、相手もたぶん同じくらい緊張してる。", "{n}: Nervous around your crush? Relax, they're probably just as nervous.", "{n}：在喜欢的人面前紧张？没事，对方大概也一样紧张。", "{n}: 좋아하는 사람 앞에서 긴장돼? 괜찮아, 상대도 아마 그만큼 긴장하고 있어."], ["{n}：あの子に好きって言っちゃえばいいじゃん？", "{n}: Why don't you just tell them you like them?", "{n}：直接跟那个人说喜欢不就好了？", "{n}: 그냥 그 애한테 좋아한다고 말해 버리면 되잖아?"], ["{n}：誰かに愛されるために、自分を変える必要はない。ありのままのあなたを愛してくれる人を見つければいいだけ。", "{n}: You don't need to change to be loved. Just find someone who loves you as you are.", "{n}：不需要为了被爱而改变自己。只要找到爱真实的你的人就好。", "{n}: 사랑받기 위해 자신을 바꿀 필요는 없어. 있는 그대로의 너를 사랑해 줄 사람을 찾으면 될 뿐."], ["{n}：追いかける恋なんて暇人のすること。", "{n}: Chasing love is for people with too much free time.", "{n}：追着跑的恋爱，是闲人才干的事。", "{n}: 쫓아다니는 사랑은 한가한 사람이나 하는 거야."], ["{n}：恋愛は駆け引きじゃない。相手があなたに降参するまでの時間稼ぎ。", "{n}: Love isn't a game. It's just stalling until they surrender to you.", "{n}：恋爱不是欲擒故纵。只是拖延时间，等对方向你投降。", "{n}: 연애는 밀당이 아니야. 상대가 너한테 항복할 때까지 시간 끄는 거지."], ["{n}：愛される努力をする前に、愛させてやるという余裕を持て。", "{n}: Before trying to be loved, have the confidence to let them love you.", "{n}：在努力被爱之前，先拥有「让你爱我」的从容。", "{n}: 사랑받으려고 애쓰기 전에, 사랑하게 해 주겠다는 여유를 가져."], ["{n}：去る者を追うな。お前の魅力に耐えきれず脱落しただけ。", "{n}: Don't chase those who leave. They just couldn't handle your charm.", "{n}：别追离开的人。他们只是承受不住你的魅力而退出了。", "{n}: 떠나는 사람은 잡지 마. 네 매력을 못 견디고 탈락했을 뿐이야."], ["{n}：悩む時間があるなら自分を磨け。選ばれる側ではなく、選ぶ側に立て。", "{n}: If you have time to worry, polish yourself. Be the one who chooses, not the one chosen.", "{n}：有烦恼的时间不如提升自己。要站在挑选的一方，而不是被挑选的一方。", "{n}: 고민할 시간 있으면 자신을 갈고닦아. 선택받는 쪽이 아니라 선택하는 쪽에 서."], ["{n}：わざわざ好きになってあげたんだから、もう少し感謝したらどう？", "{n}: I went out of my way to like you, so how about a little gratitude?", "{n}：我特意喜欢上你了，你是不是该多感谢一点？", "{n}: 일부러 좋아해 줬으니까 좀 더 고마워하는 게 어때?"], ["{n}：振られたんじゃない。相手があなたのレベルに耐えきれず脱落しただけだ。", "{n}: You weren't dumped. They just couldn't keep up with your level.", "{n}：你不是被甩了。只是对方承受不了你的水平而退出了。", "{n}: 차인 게 아니야. 상대가 네 레벨을 못 견디고 탈락했을 뿐이야."], ["{n}：はいはい、どうせ私のことが好きなんでしょ？ 顔に書いてある。", "{n}: Yeah, yeah, you like me, don't you? It's written all over your face.", "{n}：好啦好啦，反正你喜欢我吧？都写在脸上了。", "{n}: 네네, 어차피 나 좋아하는 거지? 얼굴에 다 쓰여 있어."], ["{n}：お前のその単純なところ、嫌いじゃないけど扱いやすすぎて困る。", "{n}: I don't hate how simple you are, but you're way too easy to handle.", "{n}：你那单纯的地方我不讨厌，就是太好拿捏了，真让人头疼。", "{n}: 너의 그 단순한 점, 싫진 않은데 너무 다루기 쉬워서 곤란해."], ["{n}：特別に隣を歩く権利をやるよ。光栄に思え。", "{n}: As a special favor, you may walk beside me. Be honored.", "{n}：特别允许你走在我旁边。感到荣幸吧。", "{n}: 특별히 옆에서 걸을 권리를 줄게. 영광으로 알아."], ["{n}：私以外で満足できると思ってるなら、勝手にすれば？", "{n}: If you think anyone else could satisfy you, go ahead and try.", "{n}：如果你觉得除了我还有人能让你满意，那就随便你吧？", "{n}: 나 말고 다른 사람으로 만족할 수 있다고 생각하면, 마음대로 해."], ["{n}：恋愛偏差値が高すぎて、誰も私にアプローチできない現象に名前をつけたい。", "{n}: My love IQ is so high that no one dares approach me. That phenomenon needs a name.", "{n}：恋爱段位太高，导致没人敢接近我，这个现象真想给它起个名字。", "{n}: 연애 편차치가 너무 높아서 아무도 나한테 다가오지 못하는 현상에 이름을 붙이고 싶어."]];
 const localLove=(r,name)=>fillLC(L4(LCL[Math.floor(Math.random()*LCL.length)]),r,name);
