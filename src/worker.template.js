@@ -245,7 +245,7 @@ async function scan(req, env) {
     if (n > FREE_PER_DAY || m > IP_PER_DAY) {
       // AIコメントは1日3回まで。それ以降もSCAN自体は無料で続けられ、ランキングにも記録する（乱用防止にIPごと1日300回まで）
       await bump(db, 'd:' + dev, day, -1); await bump(db, ik, day, -1);
-      if (await bump(db, 'n:' + ik, day, 1) <= 300) { await stat(db, 'scan_noai'); await saveTop(db, dev, b).catch(() => {}); }
+      if (await bump(db, 'n:' + ik, day, 1) <= 300) { await stat(db, 'scan_noai'); if (!b.sample) await saveTop(db, dev, b).catch(() => {}); }
       const s = await status(env, dev);
       return json({ comment: '', noai: 1, ...s, left: m > IP_PER_DAY ? 0 : s.left });
     }
@@ -253,7 +253,7 @@ async function scan(req, env) {
   }
   const c = await comment(env, b, premium);
   if (!c) await refund();
-  else { if (!tst) await stat(db, premium ? 'scan_pm' : 'scan_free'); await saveTop(db, dev, b).catch(() => {}); }
+  else { if (!tst) await stat(db, premium ? 'scan_pm' : 'scan_free'); if (!b.sample) await saveTop(db, dev, b).catch(() => {}); }
   return json({ comment: c, ...(await status(env, dev, tst)) });
 }
 
@@ -321,6 +321,7 @@ async function stripeHook(req, env) {
 }
 
 // ===== 集計ページ（運営者用） =====
+const FUNNEL = ['pick', 'scan', 'try', 'res'];
 const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
 async function admin(env, url) {
   if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
@@ -338,6 +339,10 @@ async function admin(env, url) {
   for (const r of scn.results) (M[r.day] = M[r.day] || {}).scn = r.n;
   const row = d => `<tr><td>${d.slice(5).replace('-', '/')}</td><td>${g(d, 'pv')}</td><td>${g(d, 'vis')}</td><td>${g(d, 'scn')}</td><td>${g(d, 'scan_free') + g(d, 'scan_pm') + g(d, 'scan_noai')}<small>${g(d, 'scan_pm') ? '（P' + g(d, 'scan_pm') + '）' : ''}</small></td><td>${g(d, 'buy')}</td></tr>`;
   const t = days[0];
+  const fsum = (k, n) => days.slice(0, n).reduce((a, d) => a + (k === 'vis' ? g(d, 'vis') : g(d, k)), 0);
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+  const FR = [['vis', 'トップを見た'], ['f_pick', '写真を選んだ'], ['f_scan', 'SCANを押した'], ['f_try', '　うちサンプルで試した'], ['f_res', '結果を見た']];
+  const funnel = `<table><thead><tr><th>段階</th><th>今日</th><th>割合</th><th>7日間</th><th>割合</th></tr></thead><tbody>${FR.map(([k, l]) => `<tr><td>${l}</td><td>${g(t, k)}</td><td>${pct(g(t, k), g(t, 'vis'))}</td><td>${fsum(k, 7)}</td><td>${pct(fsum(k, 7), fsum('vis', 7))}</td></tr>`).join('')}</tbody></table>`;
   const sum = (k, n) => days.slice(0, n).reduce((a, d) => a + g(d, k), 0);
   const srcRows = Object.keys(SRC_LABEL).map(k => [k, g(t, 'src:' + k), sum('src:' + k, 7), sum('src:' + k, 14)]).filter(r => r[3] > 0).sort((a, b) => b[3] - a[3] || b[1] - a[1]);
   const srcTable = srcRows.length ? `<table><thead><tr><th>入口</th><th>今日</th><th>7日間</th><th>14日間</th></tr></thead><tbody>${srcRows.map(r => `<tr><td>${esc(SRC_LABEL[r[0]])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}<tr><td>うち挑戦状リンクから</td><td>${g(t, 'src_chal')}</td><td>${sum('src_chal', 7)}</td><td>${sum('src_chal', 14)}</td></tr></tbody></table>` : '<p>まだデータがありません（この機能を入れた後の訪問から数えます）。</p>';
@@ -346,6 +351,8 @@ async function admin(env, url) {
 <div class="k"><div><span>今日の訪問（表示回数）</span><b>${g(t, 'pv')}</b></div><div><span>今日来た人</span><b>${g(t, 'vis')}</b></div><div><span>今日のSCAN</span><b>${g(t, 'scan_free') + g(t, 'scan_pm') + g(t, 'scan_noai')}</b></div><div><span>今日の購入</span><b>${g(t, 'buy')}</b></div>
 <div><span>これまでに来た人</span><b>${all || 0}</b></div><div><span>これまでの購入</span><b>${paid || 0}</b></div></div>
 <p>テストモードにした端末（/tester を開いた端末）の訪問・SCANは数えていません。</p>
+<h2>どこで離れたか</h2>${funnel}
+<p>1日1端末を1人として数えます。この機能を入れた後の分から数えます。</p>
 <h2>どこから来たか</h2>${srcTable}
 <p>1回の訪問を1回と数えます。LINE・Instagram・TikTokなどはアプリ内で開いたときに見分けます。Safariで開き直された場合や、元のサイトが情報を渡さない場合は「直接」になります。</p>
 <h2>日ごとの数</h2>
@@ -373,6 +380,12 @@ export default {
       if (p === '/privacy') return page('プライバシー', `<h1>プライバシーについて</h1><p>PHOTO POWERは、写真をお使いの端末の中だけで解析します。写真がサーバーや外部に送信されることはありません。</p><p>写っている物の種類（例：猫・ピザ）を見分ける画像認識も、端末の中で行います。そのための認識プログラムとモデル（オープンソースのHuman、MITライセンス）は、初回にjsDelivr（CDN）から読み込みます。</p><p>AIコメントを作るときは、写真の名前・ジャンル・解析結果の数値・認識した物の名前（英単語）だけを、Googleが提供するGemini APIに送信します。これらの情報はGoogleのサービス改善に利用される場合があります。写真の名前に個人情報を入れないでください。</p><p>1日のAIコメント回数の管理とランキングのため、端末ごとのランダムなIDと、接続元IPアドレスから作った復元できない値をサーバーに保存します。購入時の決済情報はStripeが管理し、PHOTO POWERはカード情報を保存しません。</p><p>SCAN履歴とPOWER ARCHIVEは、お使いのブラウザの中に保存されます。あわせて、機種変更時の引き継ぎのため、SCAN結果（写真の名前・ジャンル・POWER値・TITLE・必殺技などの数値と文字）をサーバーにバックアップします。写真そのものはバックアップしません。</p><h2 style="font-size:18px;margin-top:32px">Privacy (English)</h2><p>Photos are analyzed only on your device and are never uploaded. Object recognition (e.g. "cat") also runs on your device; the open-source recognition program and model (Human, MIT License) are downloaded from the jsDelivr CDN. To write AI comments, only the photo name, category, scores and the names of detected objects are sent to Google's Gemini API, which may use them to improve its services. Please do not put personal information in photo names.</p><p>To manage daily SCAN limits, we store a random device ID and an irreversible value derived from your IP address. Payments are handled by Stripe; we never store card details. Your SCAN history is stored in this browser. To let you move to a new phone, SCAN results (photo names, categories, scores, TITLEs and special moves — never the photos themselves) are also backed up to our server.</p>`);
       if (!env.DB) return json({ error: 'DB binding missing' }, 500);
       await init(env.DB);
+      if (p === '/api/ev' && req.method === 'POST') {
+        // どこで離れたかを数える（1日1端末1回。テストモードの端末は数えない）
+        const b = await req.json().catch(() => ({}));
+        if (okDev(b.d) && FUNNEL.includes(b.e) && !(await isTester(req, env)) && await bump(env.DB, 'e:' + b.e + ':' + b.d, jstDay(), 1) === 1) await stat(env.DB, 'f_' + b.e);
+        return json({ ok: 1 });
+      }
       if (p === '/api/top' && req.method === 'GET') return json(await topList(env, url.searchParams.get('d')));
       if (p === '/api/status' && req.method === 'GET') {
         const d = url.searchParams.get('d'); if (!okDev(d)) return json({ error: 'bad device' }, 400);
