@@ -194,10 +194,16 @@ async function comment(env, b, premium) {
   const loveE = `You are the analyst of "PHOTO POWER", a system that measures the power of photos. This is "Unsolicited Love Advice" mode: the thing in this photo (for a photo of a person, the photo itself or something in the background, never the person) somehow comes to the analyst for love advice. The analyst gives absurd but dead-serious advice based on the SCAN result (POWER, rank, attribute, special move, TITLE).\n${infoE}\nFormat: a dialogue where each line starts with "${LV[0]} (name of the thing): " or "${LV[1]}: ", one per line. The client has a worry that suits the thing (e.g. ramen wanting to confess before the noodles get soggy). End with a punchline.\nRules: ${premium ? '4-6 short lines, under 80 English words (or 150 characters in Chinese/Korean); at the end the analyst also gives one tip for shooting a stronger photo, as a love metaphor.' : '2-3 short lines, under 35 English words (or 70 characters in Chinese/Korean).'} Keep the romance wholesome and safe for kids: crushes, confessing, missed signals. No sexual content, no talk about bodies or looks, no real people's love lives. Never speak badly of anyone or anything in the photo. No real existing works, people or their terms. No emojis. Output only the dialogue.\nIMPORTANT: Write ONLY in ${LE[lang]}.${lang === 'ja' ? '' : ' Do not use Japanese.'}`;
   const prompt = b.mode === 'love' ? (lang === 'ja' ? loveJ : loveE) : prompt0;
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.MODEL || DEFAULT_MODEL}:generateContent`, {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 1.15, maxOutputTokens: 1024 } })
-    });
+    // 混雑（429）やサーバー側の一時的なエラーなら、少し待ってもう1回だけ頼む
+    let r;
+    for (let k = 0; k < 2; k++) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.MODEL || DEFAULT_MODEL}:generateContent`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 1.15, maxOutputTokens: 1024 } })
+      });
+      if (r.ok || !(r.status === 429 || r.status >= 500) || k) break;
+      await new Promise(ok => setTimeout(ok, 1500));
+    }
     if (!r.ok) { console.log('gemini', r.status, (await r.text()).slice(0, 300)); return ''; }
     const j = await r.json();
     const t = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
