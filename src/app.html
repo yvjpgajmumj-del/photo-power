@@ -729,7 +729,7 @@ const lUsed=()=>{try{const d=JSON.parse(ls.get(LKEY));return d&&d.day===today()?
 const lSet=n=>ls.set(LKEY,JSON.stringify({day:today(),n}));
 async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});let j={};try{j=await r.json()}catch(e){throw new Error('nojson')}return{status:r.status,...j}}
 async function status(){
-  try{const j=await api('/api/status?d='+dev+(SRC?'&src='+encodeURIComponent(SRC):''));SRC='';if(j.status===200){S={...S,...j,offline:false}}else throw 0}
+  try{const j=await api('/api/status?d='+dev+(SRC?'&src='+encodeURIComponent(SRC):'')+(navigator.webdriver?'&bot=1':''));SRC='';if(j.status===200){S={...S,...j,offline:false}}else throw 0}
   catch(e){S.offline=true;S.left=Math.max(0,3-lUsed())}
   $('#foot').hidden=S.offline;paint();
 }
@@ -776,7 +776,7 @@ $('#trySample').addEventListener('click',()=>{const sm=SAMPLES[Math.floor(Math.r
       document.querySelectorAll('.chip').forEach(c2=>c2.setAttribute('aria-pressed',c2.dataset.c===sm.cat));$('#seeTxt').hidden=true;chk();$('#goScan').click()};im2.src=data};
   im.src=svgUrl(sm.svg)});
 /* どこで離れたかを数える（集計ページ用。1日1端末1回だけ数えられる） */
-const ev=e=>{if(S.offline)return;try{fetch('/api/ev',{method:'POST',body:JSON.stringify({d:dev,e}),keepalive:true}).catch(()=>{})}catch(x){}};
+const ev=e=>{if(S.offline||navigator.webdriver)return;try{fetch('/api/ev',{method:'POST',body:JSON.stringify({d:dev,e}),keepalive:true}).catch(()=>{})}catch(x){}};
 
 /* ===== 端末内の画像認識（写真は外に送らない。認識した物の名前だけを使う。読み込めなければ何もしない） =====
    使用ライブラリ：Human (c) Vladimir Mandic, MIT License（物体検出モデル CenterNet / COCO 80種） */

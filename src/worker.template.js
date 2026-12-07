@@ -128,6 +128,9 @@ async function testerToken(env) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pp-tester:' + env.ADMIN_KEY));
   return [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
 }
+// 検索エンジンやリンクプレビューなどのロボット（人ではないアクセス）を見分ける
+const BOT_RE = /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|meta-externalagent|facebookcatalog|embedly|preview|inspectiontool|googleother|google-read-aloud|mediapartners|adsbot|feedfetcher|ahrefs|semrush|mj12|petalbot|bytespider|python|curl|wget|axios|node-fetch|go-http|java\/|okhttp|phantom|puppeteer|playwright|selenium/i;
+const isBot = (req, url) => BOT_RE.test(req.headers.get('user-agent') || '') || (url && url.searchParams.get('bot') === '1');
 async function isTester(req, env) {
   if (!env.ADMIN_KEY) return false;
   const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)pp_t=([0-9a-f]+)/);
@@ -350,7 +353,7 @@ async function admin(env, url) {
 <h1>PHOTO POWER 集計</h1>
 <div class="k"><div><span>今日の訪問（表示回数）</span><b>${g(t, 'pv')}</b></div><div><span>今日来た人</span><b>${g(t, 'vis')}</b></div><div><span>今日のSCAN</span><b>${g(t, 'scan_free') + g(t, 'scan_pm') + g(t, 'scan_noai')}</b></div><div><span>今日の購入</span><b>${g(t, 'buy')}</b></div>
 <div><span>これまでに来た人</span><b>${all || 0}</b></div><div><span>これまでの購入</span><b>${paid || 0}</b></div></div>
-<p>テストモードにした端末（/tester を開いた端末）の訪問・SCANは数えていません。</p>
+<p>テストモードにした端末（/tester を開いた端末）と、検索エンジンなどのロボットの訪問・SCANは数えていません（今日ロボットとして除外：表示 ${g(t, 'bot_pv')}回・端末 ${g(t, 'bot_vis')}回）。</p>
 <h2>どこで離れたか</h2>${funnel}
 <p>1日1端末を1人として数えます。この機能を入れた後の分から数えます。</p>
 <h2>どこから来たか</h2>${srcTable}
@@ -365,7 +368,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname;
     try {
-      if (p === '/' || p === '/index.html') { if (env.DB && ctx && !(await isTester(req, env))) ctx.waitUntil(init(env.DB).then(() => stat(env.DB, 'pv')).catch(() => {})); return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
+      if (p === '/' || p === '/index.html') { if (env.DB && ctx) { const bt = isBot(req, url); if (bt || !(await isTester(req, env))) ctx.waitUntil(init(env.DB).then(() => stat(env.DB, bt ? 'bot_pv' : 'pv')).catch(() => {})); } return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
       if (p.startsWith('/og/')) {
         const m = /^\/og\/(ja|en|zh|ko)-(D|C|B|A|S|SS|SSS|OMEGA)-(\d{1,8})\.png$/.exec(p);
         if (!m) return new Response('Not found', { status: 404 });
@@ -383,17 +386,18 @@ export default {
       if (p === '/api/ev' && req.method === 'POST') {
         // どこで離れたかを数える（1日1端末1回。テストモードの端末は数えない）
         const b = await req.json().catch(() => ({}));
-        if (okDev(b.d) && FUNNEL.includes(b.e) && !(await isTester(req, env)) && await bump(env.DB, 'e:' + b.e + ':' + b.d, jstDay(), 1) === 1) await stat(env.DB, 'f_' + b.e);
+        if (okDev(b.d) && FUNNEL.includes(b.e) && !isBot(req) && !b.bot && !(await isTester(req, env)) && await bump(env.DB, 'e:' + b.e + ':' + b.d, jstDay(), 1) === 1) await stat(env.DB, 'f_' + b.e);
         return json({ ok: 1 });
       }
       if (p === '/api/top' && req.method === 'GET') return json(await topList(env, url.searchParams.get('d')));
       if (p === '/api/status' && req.method === 'GET') {
         const d = url.searchParams.get('d'); if (!okDev(d)) return json({ error: 'bad device' }, 400);
         // テストモードの端末（運営者の確認用）は、訪問・入口の集計に入れない
-        const tst = await isTester(req, env);
-        if (!tst) ctx && ctx.waitUntil(bump(env.DB, 'v:' + d, jstDay(), 1).catch(() => {}));
+        const tst = await isTester(req, env), bt = isBot(req, url);
+        if (bt) ctx && ctx.waitUntil(stat(env.DB, 'bot_vis').catch(() => {}));
+        else if (!tst) ctx && ctx.waitUntil(bump(env.DB, 'v:' + d, jstDay(), 1).catch(() => {}));
         const sm = /^([a-z]{1,12})(\.c)?$/.exec(url.searchParams.get('src') || '');
-        if (sm && ctx && !tst) { const k = SRC_LABEL[sm[1]] ? sm[1] : 'other'; ctx.waitUntil(stat(env.DB, 'src:' + k)); if (sm[2]) ctx.waitUntil(stat(env.DB, 'src_chal')); }
+        if (sm && ctx && !tst && !bt) { const k = SRC_LABEL[sm[1]] ? sm[1] : 'other'; ctx.waitUntil(stat(env.DB, 'src:' + k)); if (sm[2]) ctx.waitUntil(stat(env.DB, 'src_chal')); }
         return json(await status(env, d, tst));
       }
       if (p === '/admin') return await admin(env, url);
