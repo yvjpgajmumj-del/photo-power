@@ -75,6 +75,9 @@ h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:
 .exb b{display:block;font-size:16px}.exbd{display:flex;gap:6px;margin:4px 0}.exbd i{font-style:normal;font-size:11px;font-weight:700;border:1.5px solid #ff7a59;color:#ff9a7a;border-radius:999px;padding:1px 8px}.exbd .exrk{border-color:#ffb13d;color:#ffb13d;font-family:"Chakra Petch",var(--f)}
 .expw{display:block;font:700 12px "Chakra Petch",var(--f);color:var(--mut)}.expw em{font-style:normal;font-size:24px;color:var(--cy2);margin-left:4px}
 .exmv{display:block;font-size:12px;color:var(--mut);line-height:1.4;margin-top:2px}.ex .btn{margin-top:10px;width:100%}
+.modeSel{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin:4px 0 14px}.modeSel button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:700 14px var(--f)}
+.modeSel button[aria-pressed=true]{border-color:#ff7ab6;color:#ffb3d6;background:rgba(255,95,162,.1)}.modeSel button[data-m=normal][aria-pressed=true]{border-color:var(--cy);color:var(--cy2);background:rgba(95,211,196,.08)}
+.cmt.love small{color:#ffb3d6}
 .btn.chalbtn{background:var(--bt);color:#2a2000}
 .chal{margin:0 0 14px;border:1.5px solid var(--bt);border-radius:16px;padding:12px 14px;background:rgba(255,210,74,.08);font-size:14px;color:#f3e6b8;line-height:1.6}.chal b{display:block;color:var(--bt);font-size:15px}
 .chalRes{margin-top:12px;border:1.5px solid var(--bt);border-radius:14px;padding:10px 14px;background:rgba(255,210,74,.08);color:var(--bt);font-weight:700;font-size:14px;text-align:center}
@@ -309,6 +312,8 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <span class="lbl" data-i="genre"></span>
   <div class="chips" id="cats"></div>
   <p class="seeTxt" id="seeTxt" hidden></p>
+  <span class="lbl" data-i="modeL"></span>
+  <div class="modeSel" id="modeSel"><button type="button" data-m="normal" data-i="modeN"></button><button type="button" data-m="love" data-i="modeLove"></button></div>
   <label class="pmsel" id="pmBox" hidden><input type="checkbox" id="pm"><span><span data-i="pmUse"></span><small id="pmTxt"></small></span></label>
   <button class="btn" id="goScan" disabled data-i="start"></button>
 </section>
@@ -399,6 +404,10 @@ const D={
  exH:['こんな結果が出ます','EXAMPLE RESULT','结果示例','이런 결과가 나와요'],
  exMove:['必殺技：給料日前に覚醒するスーパーノヴァ','Special: Awakens Before Payday Supernova','必杀技：发薪日前觉醒的超新星','필살기: 월급날 직전에 각성하는 슈퍼노바'],
  trySample:['サンプルでお試しSCAN（写真不要）','Try a sample SCAN (no photo needed)','用示例照片试试SCAN','샘플로 SCAN 체험 (사진 불필요)'],
+ modeL:['コメントのモード','Comment mode','评语模式','코멘트 모드'],
+ modeN:['ふつう','Normal','普通','보통'],
+ modeLove:['💘 勝手に恋愛相談','💘 Unsolicited Love Advice','💘 擅自恋爱咨询','💘 멋대로 연애 상담'],
+ loveWho:['相談者','Client','咨询者','상담자'],
  localNote:['※AIコメントは1日3回まで。明日また回復します','*AI comments: 3 per day. More tomorrow.','※AI评语每天3次，明天恢复','※AI 코멘트는 하루 3회. 내일 다시 회복돼요'],
  premLeft:['プレミアム残り {n}回','Premium: {n} left','高级剩余 {n} 次','프리미엄 {n}회 남음'],
  preview:['プレビュー版：AIコメントは公開版で動きます','Preview: AI comments work in the live version','预览版：AI评语在正式版中可用','미리보기: AI 코멘트는 정식판에서 작동합니다'],
@@ -775,6 +784,12 @@ $('#trySample').addEventListener('click',()=>{const sm=SAMPLES[Math.floor(Math.r
     im2.onload=()=>{cur.img=im2;cur.full=data;cur.cat=sm.cat;cur.catAuto=false;cur.catManual=true;cur.sample=true;$('#regImg').src=data;$('#nm').value=L4(sm.name);
       document.querySelectorAll('.chip').forEach(c2=>c2.setAttribute('aria-pressed',c2.dataset.c===sm.cat));$('#seeTxt').hidden=true;chk();$('#goScan').click()};im2.src=data};
   im.src=svgUrl(sm.svg)});
+/* コメントのモード（ふつう／勝手に恋愛相談）。端末に覚えておく */
+let MODE='normal';try{MODE=localStorage.getItem('pp_mode')==='love'?'love':'normal'}catch(e){}
+const modePaint=()=>document.querySelectorAll('#modeSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));
+$('#modeSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;try{localStorage.setItem('pp_mode',MODE)}catch(x){}modePaint()});modePaint();
+const LCL=[["{a}（{n}）：好きな人に気づいてほしいです。\n解析官：そのPOWERなら、もう半径3kmにバレています。", "{a} ({n}): I want my crush to notice me.\nAnalyst: With that POWER, everyone within 3 km already knows.", "{a}（{n}）：希望喜欢的人能注意到我。\n解析官：凭这个POWER，方圆3公里早就知道了。", "{a} ({n}): 좋아하는 사람이 알아챘으면 해요.\n분석관: 그 POWER라면 이미 반경 3km에 다 들켰습니다."], ["{a}（{n}）：告白のタイミングが分かりません。\n解析官：必殺技と同じです。迷ったら今です。", "{a} ({n}): I don't know when to confess.\nAnalyst: Same as a special move. If in doubt, now.", "{a}（{n}）：不知道什么时候告白。\n解析官：和必杀技一样。犹豫的时候就是现在。", "{a} ({n}): 고백 타이밍을 모르겠어요.\n분석관: 필살기와 같습니다. 망설여지면 지금입니다."], ["{a}（{n}）：脈ありか知りたいです。\n解析官：解析機の針は振り切れています。たぶん機械の故障です。", "{a} ({n}): Do they like me back?\nAnalyst: The needle is off the charts. Probably a broken machine.", "{a}（{n}）：想知道对方有没有意思。\n解析官：解析机的指针爆表了。大概是机器坏了。", "{a} ({n}): 가능성이 있는지 알고 싶어요.\n분석관: 분석기 바늘이 끝까지 갔습니다. 아마 기계 고장입니다."], ["{a}（{n}）：ライバルが多すぎます。\n解析官：ランクは嘘をつきません。まずは町内から攻めましょう。", "{a} ({n}): I have too many rivals.\nAnalyst: Ranks don't lie. Start by conquering the neighborhood.", "{a}（{n}）：情敌太多了。\n解析官：等级不会说谎。先从街坊开始攻略吧。", "{a} ({n}): 라이벌이 너무 많아요.\n분석관: 랭크는 거짓말하지 않습니다. 동네부터 공략합시다."], ["{a}（{n}）：既読がつきません。\n解析官：相手の通信速度が、あなたの素早さに追いついていない可能性があります。", "{a} ({n}): My messages stay unread.\nAnalyst: Their connection may not keep up with your Speed.", "{a}（{n}）：消息一直未读。\n解析官：可能是对方的网速跟不上你的速度。", "{a} ({n}): 읽음 표시가 안 떠요.\n분석관: 상대의 통신 속도가 당신의 스피드를 못 따라오는 것일 수 있습니다."], ["{a}（{n}）：自分に自信が持てません。\n解析官：判定の根拠を見てください。あなたにはちゃんと見どころがあります。", "{a} ({n}): I have no confidence.\nAnalyst: Check \"why this power\". You clearly have your strengths.", "{a}（{n}）：对自己没有信心。\n解析官：看看判定依据吧。你确实有闪光点。", "{a} ({n}): 자신감이 없어요.\n분석관: 판정 근거를 보세요. 당신에게는 분명 매력이 있습니다."]];
+const localLove=name=>L4(LCL[Math.floor(Math.random()*LCL.length)]).split('{n}').join(name).split('{a}').join(t('loveWho'));
 /* どこで離れたかを数える（集計ページ用。1日1端末1回だけ数えられる） */
 const ev=e=>{if(S.offline||navigator.webdriver)return;try{fetch('/api/ev',{method:'POST',body:JSON.stringify({d:dev,e}),keepalive:true}).catch(()=>{})}catch(x){}};
 
@@ -915,7 +930,7 @@ $('#goScan').addEventListener('click',()=>{ev('scan');if(cur.sample)ev('try');
   if(S.offline){const noai=lUsed()>=3;lSet(lUsed()+1);S.left=Math.max(0,3-lUsed());j={status:200,comment:'',noai:noai?1:0}}
   else{
     const ctl=typeof AbortController!=='undefined'?new AbortController():null;const to=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},20000);
-    seenWait(1800).then(seen=>fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({d:dev,lang,premium:pm,name,cat:CATS.find(c=>c[0]===cat)[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen,sample:cur.sample?1:0,trait:tName(res.tt,res.attr,LI[lang])+' — '+tDesc(res.tt[3],res.tt[4],LI[lang]),od:res.od})}))
+    seenWait(1800).then(seen=>fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({d:dev,lang,premium:pm,name,cat:CATS.find(c=>c[0]===cat)[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen,sample:cur.sample?1:0,mode:MODE,trait:tName(res.tt,res.attr,LI[lang])+' — '+tDesc(res.tt[3],res.tt[4],LI[lang]),od:res.od})}))
       .then(async r=>{let x={};try{x=await r.json()}catch(e){}j={status:r.status,...x}}).catch(()=>{j={status:0}}).finally(()=>clearTimeout(to));
   }
   const sb=$('#scBox');$('#scImg').src=cur.full;sb.className='scan';$('#phase').className='phase';$('#ctr').className='num';go('scan');
@@ -946,7 +961,7 @@ $('#goScan').addEventListener('click',()=>{ev('scan');if(cur.sample)ev('try');
     tm+=60;
     if(tm>need&&j){clearInterval(iv);sb.onclick=null;chk();
       if(!S.offline){S.left=j.left;S.credits=j.credits}paint();
-      res.comment=j.comment||'';if(!res.comment&&j.noai){res.comment=localComment(res,name);res.cl=1}finish(name,cat,res,a);
+      res.comment=j.comment||'';res.md=MODE;if(!res.comment&&j.noai){res.comment=MODE==='love'?localLove(name):localComment(res,name);res.cl=1}finish(name,cat,res,a);
       if(!S.offline&&!j.comment&&!j.noai)setTimeout(()=>toast(t('aiSkip')),1600)}},60);
 });
 function openLimit(){$('#limT').textContent=S.left===0?t('limEnd'):t('premPlan');$('#limit').classList.add('on')}
@@ -977,7 +992,7 @@ function renderCard(r,anim){
   <div class="stats">${SL.map(k=>`<div class="st"><span>${t(k)}</span><div class="bar"><i data-w="${r.stats[k]}"></i></div><b>${r.stats[k]}</b></div>`).join('')}</div>
   ${whyHtml(r)}
   <div class="abl"><small>${t('sp')}</small><p>${esc(tw[0])}</p>${r.tt?`<div class="fl">${esc(quote(tw[1]))}</div><div class="who">${dash()}${esc(whoOf(r))}</div>`:`<span>${esc(tw[1])}</span>`}</div>
-  ${r.comment?`<div class="cmt"><small>${r.pm?'PREMIUM SCAN COMMENT':'SCAN COMMENT'}</small>${esc(r.comment)}${r.cl?`<i class="ln">${esc(t('localNote'))}</i>`:''}</div>`:''}</div>`;
+  ${r.comment?`<div class="cmt${r.md==='love'?' love':''}"><small>${r.md==='love'?esc(t('modeLove')):r.pm?'PREMIUM SCAN COMMENT':'SCAN COMMENT'}</small>${esc(r.comment)}${r.cl?`<i class="ln">${esc(t('localNote'))}</i>`:''}</div>`:''}</div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
   if(anim){const el=$('#pwN'),t0=performance.now(),Dd=1200;
     const f=x=>{const p=Math.min(1,(x-t0)/Dd),e=1-Math.pow(1-p,3);el.textContent=nf(Math.round(r.power*e));if(p<1)requestAnimationFrame(f)};
