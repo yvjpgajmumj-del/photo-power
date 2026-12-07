@@ -1044,8 +1044,11 @@ $('#chal').addEventListener('click',()=>{if(!result)return;
   if(navigator.share)navigator.share({text:txt,url}).catch(e=>{if(!e||e.name!=='AbortError')toast(t('shareFail'))});
   else window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(url),'_blank','noopener')});
 const shareBody=r=>t('shareTxt',{name:r.name,p:nf(r.power),r:r.rank+(LI[lang]===1?' ('+nick(r.rank)+')':'（'+nick(r.rank)+'）'),a:attrName(r.attr),t:r.tk?' / TITLE《'+titleName(r)+'》'+stars(r.tr):'',od:r.od?' / OVERDRIVE':''});
-const shareText=r=>shareBody(r)+(S.offline?'':' '+chalLink(r));
-const xHref=r=>'https://twitter.com/intent/tweet?text='+encodeURIComponent(shareBody(r))+(S.offline?'':'&url='+encodeURIComponent(chalLink(r)));
+const xw=s=>[...s].reduce((a,ch)=>a+(ch.charCodeAt(0)<0x1100?1:2),0);
+const cmQ=(c,lim)=>{c=(c||'').replace(/\s*\n\s*/g,' ').trim();if(!c)return'';const L4q=LI[lang]===1?['“','”']:['「','」'];
+  if(lim!=null){let o='';for(const ch of c){if(xw(o+ch)+4>lim)return lim<20?'':'\n'+L4q[0]+o+'…'+L4q[1];o+=ch}}return'\n'+L4q[0]+c+L4q[1]};
+const shareText=r=>shareBody(r)+cmQ(r.comment)+(S.offline?'':'\n'+chalLink(r));
+const xHref=r=>{const b=shareBody(r);return 'https://twitter.com/intent/tweet?text='+encodeURIComponent(b+cmQ(r.comment,280-xw(b)-26))+(S.offline?'':'&url='+encodeURIComponent(chalLink(r)))};
 $('#copy').addEventListener('click',async()=>{if(!result)return;
   try{await navigator.clipboard.writeText(shareText(result));toast(t('copied'))}catch(e){toast(t('copyFail'))}});
 
@@ -1068,13 +1071,18 @@ function wrapText(x,s,X,Y,maxW,lh){let line='',y=Y;for(const ch of s){if(x.measu
 async function shareImg(r){
   const F=getComputedStyle(document.documentElement).getPropertyValue('--f');
   try{await Promise.all([document.fonts.load('900 56px '+F,r.name+titleName(r)),document.fonts.load('700 120px "Chakra Petch"','0123456789,')]);await document.fonts.ready}catch(e){}
-  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  /* AIコメント：先に行数を測って、そのぶん画像を縦に伸ばす */
+  const cmLines=(()=>{if(!r.comment)return[];const m=document.createElement('canvas').getContext('2d');m.font='400 30px '+F;const out=[];
+    for(const para of r.comment.split('\n')){let line='';for(const ch of para){if(m.measureText(line+ch).width>900){out.push(line);line=ch}else line+=ch}if(line)out.push(line)}
+    if(out.length>6){out.length=6;out[5]=out[5].slice(0,-1)+'…'}return out})();
+  const CMH=cmLines.length?70+cmLines.length*44:0;
+  const W=1080,H=1350+(CMH?CMH+24:0),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const main=r.pm?'#ffd24a':r.od?'#ff5fa2':'#5fd3c4',glow=r.pm?'#fff0b8':r.od?'#ffc2dc':'#9ff0e6';
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,r.pm?'#3a3016':'#173247');g.addColorStop(.6,'#0b1724');g.addColorStop(1,'#08121c');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(30,30,W-60,H-60,40);x.stroke();
   const im=new Image();await new Promise(ok=>{im.onload=ok;im.src=thumbOf(r)});
   const BAND=!S.offline&&typeof qrcode==='function',BT=H-178;
-  for(let cut=BAND?60:0;cut<=240;cut+=20){
+  for(let cut=0;cut<=240;cut+=20){
   x.setTransform(1,0,0,1,0,0);x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(30,30,W-60,H-60,40);x.stroke();
   const hasF=r.od||r.bt,phH=(hasF?540:600)-cut;
   x.save();x.beginPath();x.roundRect(70,70,940,phH,28);x.clip();x.drawImage(im,70,63-(600-phH)/2,940,705);x.restore();
@@ -1106,7 +1114,12 @@ async function shareImg(r){
   x.fillStyle='#eaf7fb';fitFont(x,tw2[0],700,38,920,24,F);x.fillText(tw2[0],80,y+50);
   x.fillStyle='#8fb0bf';const ja=!!r.tt,qt=ja?quote(tw2[1]):tw2[1];fitFont(x,qt,400,28,940,18,F);x.fillText(qt,ja&&LI[lang]%2===0?66:80,y+90);
   const whoY=BAND?y+130:Math.min(y+130,H-62);if(ja){x.font='400 26px '+F;x.textAlign='right';x.fillText(dash()+whoOf(r),1000,whoY);x.textAlign='left'}
-  const endY=(ja?whoY:y+90)+cut;x.setTransform(1,0,0,1,0,0);
+  let endY=(ja?whoY:y+90)-cut;
+  if(CMH){const cy0=(ja?whoY:y+90)+30;x.fillStyle='rgba(159,240,230,.06)';x.strokeStyle=r.md==='love'?'rgba(255,122,182,.6)':'rgba(95,211,196,.45)';x.lineWidth=2;
+    x.beginPath();x.roundRect(70,cy0,940,CMH,20);x.fill();x.stroke();
+    x.fillStyle=r.md==='love'?'#ffb3d6':main;x.font='700 22px "Chakra Petch",'+F;x.fillText(r.md==='love'?t('modeLove'):(r.pm?'PREMIUM SCAN COMMENT':'SCAN COMMENT'),100,cy0+40);
+    x.fillStyle='#eaf7fb';x.font='400 30px '+F;cmLines.forEach((ln,i)=>x.fillText(ln,100,cy0+86+i*44));endY=cy0+CMH-cut}
+  x.setTransform(1,0,0,1,0,0);
   if(BAND&&endY>BT-14&&cut<240)continue;
   if(BAND){
     /* いちばん下の帯：この結果への挑戦状リンクのQRコード＋ロゴ */
