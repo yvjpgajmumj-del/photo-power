@@ -1074,14 +1074,14 @@ async function shareImg(r){
   /* AIコメント：先に行数を測って、そのぶん画像を縦に伸ばす */
   const cmLines=(()=>{if(!r.comment)return[];const m=document.createElement('canvas').getContext('2d');m.font='400 30px '+F;const out=[];
     for(const para of r.comment.split('\n')){let line='';for(const ch of para){if(m.measureText(line+ch).width>900){out.push(line);line=ch}else line+=ch}if(line)out.push(line)}
-    if(out.length>6){out.length=6;out[5]=out[5].slice(0,-1)+'…'}return out})();
-  const CMH=cmLines.length?70+cmLines.length*44:0;
-  const W=1080,H=1350+(CMH?CMH+24:0),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    if(out.length>14){out.length=14;out[13]=out[13].slice(0,-1)+'…'}return out})();
+  const CMH=cmLines.length?70+cmLines.length*44:0,FOOT=90;
+  const W=1080,H=1350+(CMH?CMH+24+FOOT:0),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const main=r.pm?'#ffd24a':r.od?'#ff5fa2':'#5fd3c4',glow=r.pm?'#fff0b8':r.od?'#ffc2dc':'#9ff0e6';
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,r.pm?'#3a3016':'#173247');g.addColorStop(.6,'#0b1724');g.addColorStop(1,'#08121c');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(30,30,W-60,H-60,40);x.stroke();
   const im=new Image();await new Promise(ok=>{im.onload=ok;im.src=thumbOf(r)});
-  const BAND=!S.offline&&typeof qrcode==='function',BT=H-178;
+  const BAND=false,BT=H-178;
   for(let cut=0;cut<=240;cut+=20){
   x.setTransform(1,0,0,1,0,0);x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(30,30,W-60,H-60,40);x.stroke();
   const hasF=r.od||r.bt,phH=(hasF?540:600)-cut;
@@ -1120,7 +1120,7 @@ async function shareImg(r){
     x.fillStyle=r.md==='love'?'#ffb3d6':main;x.font='700 22px "Chakra Petch",'+F;x.fillText(r.md==='love'?t('modeLove'):(r.pm?'PREMIUM SCAN COMMENT':'SCAN COMMENT'),100,cy0+40);
     x.fillStyle='#eaf7fb';x.font='400 30px '+F;cmLines.forEach((ln,i)=>x.fillText(ln,100,cy0+86+i*44));endY=cy0+CMH-cut}
   x.setTransform(1,0,0,1,0,0);
-  if(BAND&&endY>BT-14&&cut<240)continue;
+  if(endY>H-110&&cut<240)continue;
   if(BAND){
     /* いちばん下の帯：この結果への挑戦状リンクのQRコード＋ロゴ */
     x.strokeStyle='rgba(95,211,196,.35)';x.lineWidth=2;x.beginPath();x.moveTo(70,BT);x.lineTo(1010,BT);x.stroke();
