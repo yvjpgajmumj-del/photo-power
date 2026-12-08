@@ -198,7 +198,9 @@ async function comment(env, b, premium) {
     for (let k = 0; k < 2; k++) {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.MODEL || DEFAULT_MODEL}:generateContent`, {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 1.15, maxOutputTokens: 1024 } })
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 1.15, maxOutputTokens: 1024 } }),
+        // 1回8秒で打ち切る。間に合わなければ空で返し、画面側で用意したコメントに切り替える
+        signal: AbortSignal.timeout(8000)
       });
       if (r.ok || !(r.status === 429 || r.status >= 500) || k) break;
       await new Promise(ok => setTimeout(ok, 1500));
