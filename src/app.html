@@ -319,7 +319,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <button class="lnk" id="reset" hidden data-i="reset"></button>
   <div class="badge"><a href="https://tsukutta.app/apps/7a84b94b-9e0b-4495-bd7a-56a7607ce8b9" target="_blank" rel="noopener"><img src="https://tsukutta.app/api/badge/7a84b94b-9e0b-4495-bd7a-56a7607ce8b9?lang=ja" alt="Tsukuttaに掲載中" height="40" loading="lazy" onerror="this.closest('.badge').hidden=true"></a></div>
   <div class="foot"><button class="lnk" id="xOpen" data-i="xfer" style="margin:0;text-decoration:underline"></button></div>
-  <div class="foot" id="foot"><a href="/legal" data-i="legal"></a><a href="/privacy" data-i="privacy"></a></div>
+  <div class="foot" id="foot"><a href="/privacy" data-i="privacy"></a><a href="/contact" data-i="contact"></a></div>
 </section>
 
 <section class="view" id="v-reg">
@@ -358,7 +358,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div class="row"><button class="btn" id="share" data-i="share"></button></div>
   <div class="row"><a class="btn xbtn" id="xPost" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.3 8.3L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.8-8.9L1.5 2h6.7l4.7 6.2L18.9 2Zm-1.2 18h1.7L7.3 3.9H5.5L17.7 20Z"/></svg><span data-i="xPost"></span></a><button class="btn ghost" id="copy" data-i="copy"></button></div>
   <div class="row"><button class="btn ghost" id="again" data-i="again"></button></div>
-  <div class="ad" data-i="ad"></div>
+  <div class="ad" data-i="ad" hidden></div>
 </section>
 
 <section class="view" id="v-dex">
@@ -505,6 +505,7 @@ const D={
  lineTxt:['「{name}」のPOWER値は {p}（ランク{r}）！ この写真に勝てる？ 写真を選ぶだけで測れるよ👇','"{name}" scored {p} POWER (Rank {r})! Can your photo beat it? Just pick a photo👇','「{name}」的战斗力是 {p}（等级{r}）！你的照片能赢吗？选张照片就能测👇','「{name}」의 POWER는 {p}(랭크{r})! 이 사진 이길 수 있어? 사진만 고르면 돼👇'],
  story:['ストーリーズ用の画像を作る','Make an image for Stories','生成快拍用图片','스토리용 이미지 만들기'],
  stCta:['あなたの写真は何万？','How strong is YOUR photo?','你的照片有多强？','당신의 사진은 몇 만?'],
+ contact:['お問い合わせ','Contact','联系我们','문의하기'],
  chal:['挑戦状を送る','Send a challenge','发送挑战书','도전장 보내기'],
  chalTxt:['【挑戦状】「{name}」のPOWER値は {p}（ランク{r}）！ この写真、超えられる？ #PHOTOPOWER','[CHALLENGE] "{name}" hit {p} POWER (Rank {r})! Can your photo beat it? #PHOTOPOWER','【挑战书】「{name}」的POWER值为 {p}（等级{r}）！你的照片能超越吗？ #PHOTOPOWER','[도전장] 「{name}」의 POWER는 {p} (랭크 {r})! 당신의 사진은 이길 수 있을까? #PHOTOPOWER'],
  chalIn:['⚔ 挑戦状が届きました','⚔ You have been challenged','⚔ 收到挑战书','⚔ 도전장이 도착했어요'],
