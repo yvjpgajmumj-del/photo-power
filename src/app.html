@@ -39,7 +39,7 @@ body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#12283a 0%,var(--bg)
 button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--cy2);outline-offset:2px}
 .view{display:none}.view.on{display:block;animation:fade .35s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 .top{display:grid;grid-template-columns:88px minmax(0,1fr) 88px;align-items:center;min-height:44px;margin-bottom:8px}
 .back{display:flex;align-items:center;gap:6px;color:var(--mut);min-height:44px}
 .ttl{font:700 17px "Chakra Petch",var(--f);text-align:center;letter-spacing:.03em}
@@ -859,11 +859,16 @@ function hwGet(){if(HW!==null)return HW;try{HW=new Worker(URL.createObjectURL(ne
 function hwCall(msg,tr){const w=hwGet();if(!w)return Promise.reject(new Error('no worker'));
   return new Promise((ok,ng)=>{const id=++HWN;HWQ[id]=[ok,ng];try{w.postMessage({...msg,id,hb:HB,wp:window.__wp||''},tr||[])}catch(e){delete HWQ[id];ng(e)}})}
 /* 写真を選ぶボタンを押した時点で、裏方にモデルの読み込みだけ先に始めてもらう */
-function humanLoad(){return hwCall({}).catch(()=>null)}
+/* 確認用：?nosee=1 で写真の判定を止める */
+let NOSEE=false;try{NOSEE=new URLSearchParams(location.search).get('nosee')==='1'}catch(e){}
+function hwEnd(){try{HW&&HW.terminate()}catch(e){}HW=null}
+function humanLoad(){if(NOSEE)return Promise.resolve(null);return hwCall({}).catch(()=>null)}
 async function seeImage(im){
   const k=Math.min(1,512/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),c=document.createElement('canvas');
   c.width=Math.round((im.naturalWidth||im.width)*k);c.height=Math.round((im.naturalHeight||im.height)*k);const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);
-  const img=g.getImageData(0,0,c.width,c.height),res=await hwCall({img},[img.data.buffer]);
+  const img=g.getImageData(0,0,c.width,c.height);let res;
+  /* 判定が終わったら（失敗しても）裏方を閉じて、モデルの分のメモリをすぐ返す。古いiPhoneで表示が乱れるのを防ぐため */
+  try{res=await hwCall({img},[img.data.buffer])}finally{hwEnd()}
   const os=(res.objs||[]).filter(o=>o.score>=.35&&COCO[o.label]),area=o=>{const b=o.boxRaw||[0,0,0,0];return b[2]*b[3]};
   /* 名前を出す・AIに伝えるのは自信50%以上だけ（猫と犬を両方拾ったら高い方だけ） */
   const best={};for(const o of os)if(o.score>=.5&&(!best[o.label]||best[o.label]<o.score))best[o.label]=o.score;
@@ -876,7 +881,7 @@ async function seeImage(im){
   return{labels,cat};
 }
 function startSeeing(){
-  const im=cur.img;if(!im)return;cur.seen=null;const el=$('#seeTxt');el.hidden=false;el.textContent=t('seeing');
+  const im=cur.img;if(!im||NOSEE)return;cur.seen=null;const el=$('#seeTxt');el.hidden=false;el.textContent=t('seeing');
   cur.seeP=seeImage(im).then(r=>{if(cur.img!==im)return r;cur.seen=r;
     let auto=false;
     if(r.cat&&!cur.catManual&&CATS.some(c=>c[0]===r.cat)){cur.cat=r.cat;cur.catAuto=true;auto=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c===r.cat));chk();saveDraft()}
