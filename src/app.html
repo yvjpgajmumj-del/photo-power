@@ -269,8 +269,8 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
     <p class="sub" data-i="tag"></p>
   </div>
   <div class="qs" id="qs">
-    <label for="file" class="qlove" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
     <label for="file" class="qbat" data-qm="normal"><span class="em">⚔️</span><span><span data-i="qBat"></span><small data-i="qBatS"></small></span></label>
+    <label for="file" class="qlove" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
     <button type="button" class="qsam" id="qSample" data-i="qSam"></button>
   </div>
   <div class="chal" id="chalIn" hidden></div>
@@ -415,7 +415,12 @@ const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 /* ===== 言語 ===== [日本語, English, 简体中文, 한국어] */
 const LANGS=[['ja','日本語','ja'],['en','English','en'],['zh','简体中文','zh-CN'],['ko','한국어','ko']];
 const LI={ja:0,en:1,zh:2,ko:3};
-let lang=ls.get('pp_lang')||(()=>{const n=(navigator.language||'ja').toLowerCase();return n.startsWith('ja')?'ja':n.startsWith('zh')?'zh':n.startsWith('ko')?'ko':'en'})();
+/* 言語：保存された設定 → 検索エンジン等の巡回は日本語 → 端末の言語 → 日本時間の端末は日本語 → それ以外は英語 */
+let lang=ls.get('pp_lang')||(()=>{
+  const ua=navigator.userAgent||'';if(/bot|crawl|spider|slurp|mediapartners|adsbot|google-|lighthouse|headless/i.test(ua))return 'ja';
+  const n=(navigator.language||'ja').toLowerCase();if(n.startsWith('ja'))return 'ja';if(n.startsWith('zh'))return 'zh';if(n.startsWith('ko'))return 'ko';
+  try{if(Intl.DateTimeFormat().resolvedOptions().timeZone==='Asia/Tokyo')return 'ja'}catch(e){}
+  return 'en'})();
 const D={
  tag:['あなたの写真に、力を。','Give your photos power.','让你的照片拥有力量。','당신의 사진에 힘을.'],
  scanH:['写真をSCANする','SCAN a photo','SCAN照片','사진 SCAN하기'],
@@ -508,6 +513,7 @@ const D={
  story:['ストーリーズ用の画像を作る','Make an image for Stories','生成快拍用图片','스토리용 이미지 만들기'],
  stCta:['あなたの写真は何万？','How strong is YOUR photo?','你的照片有多强？','당신의 사진은 몇 만?'],
  shareCta:['あなたも測ってみる？','Try yours →','你也来测测？','너도 측정해 볼래?'],
+ busy:['混み合っています。少し時間をおいてから、もう一度お試しください','It\'s busy right now. Please try again in a moment.','当前较为拥挤，请稍后再试','지금 혼잡해요. 잠시 후 다시 시도해 주세요'],
  guideL:['遊び方','How to play','玩法','플레이 방법'], rankL:['ランク一覧','Ranks','等级一览','랭크 목록'], loveL:['恋愛相談モード','Love mode','恋爱咨询模式','연애 상담 모드'], faqL:['よくある質問','FAQ','常见问题','자주 묻는 질문'],
  contact:['お問い合わせ','Contact','联系我们','문의하기'],
  chal:['挑戦状を送る','Send a challenge','发送挑战书','도전장 보내기'],
@@ -788,7 +794,7 @@ async function status(){
 }
 function paint(){
   $('#leftTxt').innerHTML=esc(t('left',{n:'§'})).replace('§',`<b>${S.left==null?'-':S.left}</b>`)+(S.credits>0?'<br>'+esc(t('premLeft',{n:S.credits})):'');
-  $('#prevTag').hidden=!S.offline;$('#reset').hidden=!S.offline;
+  {const prod=/(^|\.)photopower\.jp$/.test(location.hostname);$('#prevTag').hidden=!S.offline||prod;$('#reset').hidden=!S.offline||prod}
   $('#pmBox').hidden=!(S.credits>0);$('#pmTxt').textContent=t('pmSub',{n:S.credits});
   if(S.credits>0&&S.left===0)$('#pm').checked=true;
   const b=$('#buy');if(S.buy){b.href=S.buy;b.textContent=t('buy')}else{b.removeAttribute('href');b.textContent=t('soon')}
@@ -1026,7 +1032,7 @@ $('#goScan').addEventListener('click',()=>{ev('scan');if(cur.sample)ev('try');
     return[F,m]};
   let tm=0;const iv=setInterval(()=>{$('#ctr').textContent=String(Math.floor(Math.random()*999999)).padStart(6,'0');
     if(j&&j.status!==200){clearInterval(iv);sb.onclick=null;chk();go('reg');
-      if(j.status===429||j.status===402){S.left=j.left??0;S.credits=j.credits??S.credits;paint();openLimit()}else toast(t('net'));return}
+      if(j.status===429||j.status===402){S.left=j.left??0;S.credits=j.credits??S.credits;paint();toast(t('busy'))}else toast(t('net'));return}
     if(skip&&tm<need)tm=need;
     const[F,m]=omen(tm);['r3','gold','alert','crack','rainbow'].forEach(c=>sb.classList.toggle(c,F.includes(c)));
     $('#ctr').classList.toggle('alert',F.includes('alert'));
