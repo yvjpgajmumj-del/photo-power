@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visibl
 .qs label .em{font-size:28px;line-height:1}
 .qs .qlove{background:linear-gradient(135deg,#ff8fc2,#ff5fa2);box-shadow:0 6px 22px rgba(255,95,162,.35)}
 .qs .qbat{background:linear-gradient(135deg,#7fe6d8,#3fbfb0);box-shadow:0 6px 22px rgba(95,211,196,.28)}
-.qs label:active{transform:scale(.98)}
+.qs label:active{opacity:.85}
 #exCard #trySample{display:none}
 .qs .qsam{background:none;border:0;color:var(--cy2);font:700 14px var(--f);text-decoration:underline;padding:4px;min-height:40px}
 h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.02em;margin:0}
@@ -902,15 +902,21 @@ const clearDraft=()=>{try{sessionStorage.removeItem(DR)}catch(e){}};
 function setPhoto(data,nav){const im=new Image();im.onload=()=>{cur.img=im;cur.full=data;$('#regImg').src=data;$('#goReg').disabled=false;saveDraft();
   if(nav&&$('#v-home').classList.contains('on'))go('reg');chk();if(nav){cur.sample=false;ev('pick');cur.catManual=false;if(cur.catAuto){cur.cat=null;cur.catAuto=false;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',false));chk()}try{startSeeing()}catch(e){}}};im.src=data}
 $('#file').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
+/* iPhoneは写真の選択画面を閉じるとき、縮小した画面の絵を一瞬かぶせる。直後に重い処理をすると、その絵が描き直されずに残ることがある。
+   そこで選択画面が閉じきるのを待ってから処理し、終わったら画面を描き直させる。 */
+function repaint(){requestAnimationFrame(()=>{const b=document.body;b.style.opacity='.999';requestAnimationFrame(()=>{b.style.opacity='';window.scrollBy(0,1);window.scrollBy(0,-1)})})}
 $('#file').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  setTimeout(()=>readPhoto(f),180);
+});
+function readPhoto(f){
   const url=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);setPhoto(c.toDataURL('image/jpeg',.85),true)};
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);setPhoto(c.toDataURL('image/jpeg',.85),true);setTimeout(repaint,60);setTimeout(repaint,600)};
   im.onerror=()=>{URL.revokeObjectURL(url);toast(t('imgLoad'))};
   im.src=url;
-});
+}
 $('#nm').addEventListener('input',saveDraft);
 function restoreDraft(){try{const d=JSON.parse(sessionStorage.getItem(DR));if(!d||!d.img)return;
   $('#nm').value=d.name||'';cur.cat=d.cat||null;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c===cur.cat));
