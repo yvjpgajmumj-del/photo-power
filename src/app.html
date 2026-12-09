@@ -861,7 +861,8 @@ function hwCall(msg,tr){const w=hwGet();if(!w)return Promise.reject(new Error('n
 /* 写真を選ぶボタンを押した時点で、裏方にモデルの読み込みだけ先に始めてもらう */
 /* 確認用：?nosee=1 で写真の判定を止める */
 let NOSEE=false;try{NOSEE=new URLSearchParams(location.search).get('nosee')==='1'}catch(e){}
-function hwEnd(){try{HW&&HW.terminate()}catch(e){}HW=null}
+/* 片付けは、ほかに判定待ちが残っていないときだけ（続けて写真を選んだときに判定が止まらないように） */
+function hwEnd(){if(Object.keys(HWQ).length)return;try{HW&&HW.terminate()}catch(e){}HW=null}
 function humanLoad(){if(NOSEE)return Promise.resolve(null);return hwCall({}).catch(()=>null)}
 async function seeImage(im){
   const k=Math.min(1,512/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),c=document.createElement('canvas');
