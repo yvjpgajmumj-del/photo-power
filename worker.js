@@ -385,7 +385,7 @@ export default {
     // 独自ドメインへの引っ越し：CANON_HOST が設定されていたら、workers.dev で開かれたページを独自ドメインへ転送する。
     // 古いページから飛んでくる /api/ の通信は転送せず、そのまま受ける。
     if (CANON_HOST && url.hostname !== CANON_HOST && (url.hostname.endsWith('.workers.dev') || url.hostname === 'www.' + CANON_HOST) && !p.startsWith('/api/') && (req.method === 'GET' || req.method === 'HEAD')) {
-      return Response.redirect(`https://${CANON_HOST}${p}${url.search}`, 301);
+      return new Response(null, { status: 301, headers: { location: `https://${CANON_HOST}${p}${url.search}`, 'cache-control': 'public, max-age=86400' } });
     }
     try {
       if (p === '/' || p === '/index.html') { if (env.DB && ctx) { const bt = isBot(req, url); if (bt || !(await isTester(req, env))) ctx.waitUntil(init(env.DB).then(() => stat(env.DB, bt ? 'bot_pv' : 'pv')).catch(() => {})); } return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
