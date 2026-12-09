@@ -92,6 +92,8 @@ h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:
 .btn.chalbtn{background:var(--bt);color:#2a2000}
 .chal{margin:0 0 14px;border:1.5px solid var(--bt);border-radius:16px;padding:12px 14px;background:rgba(255,210,74,.08);font-size:14px;color:#f3e6b8;line-height:1.6}.chal b{display:block;color:var(--bt);font-size:15px}
 .chalRes{margin-top:12px;border:1.5px solid var(--bt);border-radius:14px;padding:10px 14px;background:rgba(255,210,74,.08);color:var(--bt);font-weight:700;font-size:14px;text-align:center}
+.btn.linebtn{background:#06c755;color:#fff;font-size:16px;display:flex;gap:8px;align-items:center;justify-content:center;text-decoration:none}
+.btn.storybtn{background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7);color:#fff;font-size:16px;display:flex;gap:8px;align-items:center;justify-content:center}
 .btn.xbtn{background:#000;color:#fff;border:1.5px solid #333;font-size:15px;display:flex;gap:8px;align-items:center;justify-content:center}
 .btn.gold{background:linear-gradient(90deg,#ffd24a,#ff9f5f);color:#2a1606}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
@@ -350,7 +352,9 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div id="cardWrap"></div>
   <div class="thRes" id="thRes" hidden></div>
   <div class="chalRes" id="chalRes" hidden></div>
+  <div class="row"><a class="btn linebtn" id="lineChal" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8.1-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8Z"/></svg><span data-i="lineChal"></span></a></div>
   <div class="row"><button class="btn chalbtn" id="chal" data-i="chal"></button></div>
+  <div class="row"><button class="btn storybtn" id="story"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="12" r="3"/></svg><span data-i="story"></span></button></div>
   <div class="row"><button class="btn" id="share" data-i="share"></button></div>
   <div class="row"><a class="btn xbtn" id="xPost" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.3 8.3L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.8-8.9L1.5 2h6.7l4.7 6.2L18.9 2Zm-1.2 18h1.7L7.3 3.9H5.5L17.7 20Z"/></svg><span data-i="xPost"></span></a><button class="btn ghost" id="copy" data-i="copy"></button></div>
   <div class="row"><button class="btn ghost" id="again" data-i="again"></button></div>
@@ -497,6 +501,10 @@ const D={
  copied:['コピーしました','Copied','已复制','복사했어요'],copyFail:['コピーできませんでした','Could not copy','复制失败','복사하지 못했어요'],
  net:['通信できませんでした。電波の良い場所で再度お試しください','Connection failed. Please try again with a better signal.','网络连接失败，请在信号良好的地方重试','통신에 실패했어요. 신호가 좋은 곳에서 다시 시도해 주세요'],
  aiSkip:['AIコメントは混雑中のため省略しました（回数は消費されていません）','AI comment skipped due to high demand (no SCAN was used)','AI评语繁忙已省略（未消耗次数）','AI 코멘트가 혼잡하여 생략했어요 (횟수는 차감되지 않았어요)'],
+ lineChal:['LINEで友だちに挑戦状を送る','Challenge a friend on LINE','用LINE给朋友发挑战书','LINE으로 친구에게 도전장 보내기'],
+ lineTxt:['「{name}」のPOWER値は {p}（ランク{r}）！ この写真に勝てる？ 写真を選ぶだけで測れるよ👇','"{name}" scored {p} POWER (Rank {r})! Can your photo beat it? Just pick a photo👇','「{name}」的战斗力是 {p}（等级{r}）！你的照片能赢吗？选张照片就能测👇','「{name}」의 POWER는 {p}(랭크{r})! 이 사진 이길 수 있어? 사진만 고르면 돼👇'],
+ story:['ストーリーズ用の画像を作る','Make an image for Stories','生成快拍用图片','스토리용 이미지 만들기'],
+ stCta:['あなたの写真は何万？','How strong is YOUR photo?','你的照片有多强？','당신의 사진은 몇 만?'],
  chal:['挑戦状を送る','Send a challenge','发送挑战书','도전장 보내기'],
  chalTxt:['【挑戦状】「{name}」のPOWER値は {p}（ランク{r}）！ この写真、超えられる？ #PHOTOPOWER','[CHALLENGE] "{name}" hit {p} POWER (Rank {r})! Can your photo beat it? #PHOTOPOWER','【挑战书】「{name}」的POWER值为 {p}（等级{r}）！你的照片能超越吗？ #PHOTOPOWER','[도전장] 「{name}」의 POWER는 {p} (랭크 {r})! 당신의 사진은 이길 수 있을까? #PHOTOPOWER'],
  chalIn:['⚔ 挑戦状が届きました','⚔ You have been challenged','⚔ 收到挑战书','⚔ 도전장이 도착했어요'],
@@ -1044,6 +1052,7 @@ function resMsgs(r){
 function renderCard(r,anim){
   resMsgs(r);$('#chal').hidden=!!S.offline;
   try{$('#xPost').href=xHref(r)}catch(e){}
+  try{$('#lineChal').href='https://line.me/R/share?text='+encodeURIComponent(t('lineTxt',{name:r.name,p:nf(r.power),r:rk2(r)})+'\n'+chalLink(r));$('#lineChal').hidden=!!S.offline}catch(e){}
   const fl=(r.od?'<span class="flag od">OVERDRIVE</span>':'')+(r.bt?`<span class="flag bt">${esc(t('bt'))}</span>`:'');
   const tr=r.tr||'COMMON',tc=RAR[tr][0],tw=trait(r);
   $('#cardWrap').innerHTML=(fl?`<div class="flags">${fl}</div>`:'')+`<div class="card${r.pm?' pm':r.od?' od':''}"><div class="cph"><img src="${thumbOf(r)}" alt=""></div>
@@ -1129,6 +1138,38 @@ $('#snsBtn').addEventListener('click',()=>{if(!shareFile||!result)return;
   navigator.share({files:[shareFile],text:shareText(result)}).catch(e=>{if(!e||e.name!=='AbortError')toast(t('shareFail'))})});
 function fitFont(x,s,w,sz,maxW,min,F){x.font=w+' '+sz+'px '+F;while(sz>min&&x.measureText(s).width>maxW){sz-=1;x.font=w+' '+sz+'px '+F}}
 function wrapText(x,s,X,Y,maxW,lh){let line='',y=Y;for(const ch of s){if(x.measureText(line+ch).width>maxW){x.fillText(line,X,y);line=ch;y+=lh}else line+=ch}x.fillText(line,X,y);return y}
+/* インスタのストーリーズ用（縦 1080×1920）。上下250pxはアプリの表示に隠れやすいので、大事なものは内側に置く */
+async function storyImg(r){
+  const F=getComputedStyle(document.documentElement).getPropertyValue('--f');
+  try{await Promise.all([document.fonts.load('900 64px '+F,r.name),document.fonts.load('700 150px "Chakra Petch"','0123456789,')]);await document.fonts.ready}catch(e){}
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),lv=isLove(r);
+  const main=lv?'#ff8fc2':r.pm?'#ffd24a':r.od?'#ff5fa2':'#5fd3c4',glow=lv?'#ffd6e8':r.pm?'#fff0b8':r.od?'#ffc2dc':'#9ff0e6';
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,lv?'#3a1830':'#173247');g.addColorStop(.55,'#0b1724');g.addColorStop(1,'#08121c');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle=main;x.lineWidth=5;x.beginPath();x.roundRect(36,36,W-72,H-72,48);x.stroke();
+  /* 見出し */
+  x.textAlign='center';x.fillStyle=main;x.font='700 54px "Chakra Petch"';x.fillText('PHOTO POWER',W/2,212);
+  if(lv){x.font='700 32px '+F;x.fillStyle='#ffd6e8';x.fillText(t('modeLove'),W/2,262)}
+  /* 写真 */
+  const im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=thumbOf(r)});
+  const PX=110,PY=300,PS=860;x.save();x.beginPath();x.roundRect(PX,PY,PS,PS,36);x.clip();
+  const k=Math.max(PS/(im.width||1),PS/(im.height||1));x.drawImage(im,PX+(PS-im.width*k)/2,PY+(PS-im.height*k)/2,im.width*k,im.height*k);x.restore();
+  x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(PX,PY,PS,PS,36);x.stroke();
+  /* ランク（写真の右下に重ねる） */
+  x.font='700 '+(r.rank.length>3?44:72)+'px "Chakra Petch"';const rw=Math.max(140,x.measureText(r.rank).width+56);
+  x.fillStyle='rgba(6,18,28,.9)';x.beginPath();x.roundRect(PX+PS-rw-24,PY+PS-130,rw,106,22);x.fill();x.strokeStyle=r.rc;x.lineWidth=5;x.stroke();
+  x.fillStyle=r.rc;x.textBaseline='middle';x.fillText(r.rank,PX+PS-24-rw/2,PY+PS-76);x.textBaseline='alphabetic';
+  /* 名前・二つ名・POWER */
+  x.fillStyle='#eaf7fb';fitFont(x,r.name,900,64,860,36,F);x.fillText(r.name,W/2,1258);
+  x.fillStyle=r.rc;x.font='900 38px '+F;x.fillText(nickR(r),W/2,1318);
+  x.fillStyle=glow;x.shadowColor=main;x.shadowBlur=40;x.font='700 150px "Chakra Petch"';x.fillText(r.power.toLocaleString('en-US'),W/2,1512);x.shadowBlur=0;
+  x.fillStyle='#8fb0bf';x.font='700 30px "Chakra Petch"';x.fillText('POWER',W/2,1378);
+  /* 必殺技 */
+  const mv=lv?lmvOf(r):trait(r)[0];x.fillStyle=main;x.font='700 28px '+F;x.fillText(t('sp'),W/2,1592);
+  x.fillStyle='#eaf7fb';fitFont(x,mv,800,40,900,26,F);x.fillText(mv,W/2,1646);
+  /* ひとこと＋案内 */
+  x.fillStyle='#ffffff';x.font='900 46px '+F;x.fillText(t('stCta'),W/2,1748);
+  x.fillStyle=main;x.font='700 36px "Chakra Petch"';x.fillText(location.host,W/2,1802);
+  x.textAlign='left';return c}
 async function shareImg(r){
   const F=getComputedStyle(document.documentElement).getPropertyValue('--f');
   try{await Promise.all([document.fonts.load('900 56px '+F,r.name+titleName(r)),document.fonts.load('700 120px "Chakra Petch"','0123456789,')]);await document.fonts.ready}catch(e){}
@@ -1195,11 +1236,14 @@ async function shareImg(r){
   break}
   return c;
 }
-$('#share').addEventListener('click',async()=>{if(!result)return;$('#share').disabled=true;
-  try{const c=await shareImg(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;
-    c.toBlob(b=>{try{if(b){const f=new File([b],'photo-power.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false}}}catch(e){}},'image/png');
+async function openShare(btn,make,fname){if(!result)return;btn.disabled=true;
+  try{const c=await make(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;
+    c.toBlob(b=>{try{if(b){const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false}}}catch(e){}},'image/png');
     $('#modal').classList.add('on')}catch(e){toast(t('imgFail'))}
-  $('#share').disabled=false});
+  btn.disabled=false}
+$('#share').addEventListener('click',()=>openShare($('#share'),shareImg,'photo-power.png'));
+$('#story').addEventListener('click',()=>{openShare($('#story'),storyImg,'photo-power-story.png');ev('story')});
+$('#lineChal').addEventListener('click',()=>ev('line'));
 
 /* ===== POWER ARCHIVE / ランキング ===== */
 function renderDex(){

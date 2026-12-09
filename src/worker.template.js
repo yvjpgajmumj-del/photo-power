@@ -336,7 +336,7 @@ async function stripeHook(req, env) {
 }
 
 // ===== 集計ページ（運営者用） =====
-const FUNNEL = ['pick', 'scan', 'try', 'res'];
+const FUNNEL = ['pick', 'scan', 'try', 'res', 'story', 'line'];
 const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
 async function admin(env, url) {
   if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
@@ -356,7 +356,7 @@ async function admin(env, url) {
   const t = days[0];
   const fsum = (k, n) => days.slice(0, n).reduce((a, d) => a + (k === 'vis' ? g(d, 'vis') : g(d, k)), 0);
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
-  const FR = [['vis', 'トップを見た'], ['f_pick', '写真を選んだ'], ['f_scan', 'SCANを押した'], ['f_try', '　うちサンプルで試した'], ['f_res', '結果を見た']];
+  const FR = [['vis', 'トップを見た'], ['f_pick', '写真を選んだ'], ['f_scan', 'SCANを押した'], ['f_try', '　うちサンプルで試した'], ['f_res', '結果を見た'], ['f_story', '　ストーリーズ画像を作った'], ['f_line', '　LINEで挑戦状を送った']];
   const funnel = `<table><thead><tr><th>段階</th><th>今日</th><th>割合</th><th>7日間</th><th>割合</th></tr></thead><tbody>${FR.map(([k, l]) => `<tr><td>${l}</td><td>${g(t, k)}</td><td>${pct(g(t, k), g(t, 'vis'))}</td><td>${fsum(k, 7)}</td><td>${pct(fsum(k, 7), fsum('vis', 7))}</td></tr>`).join('')}</tbody></table>`;
   const sum = (k, n) => days.slice(0, n).reduce((a, d) => a + g(d, k), 0);
   const srcRows = Object.keys(SRC_LABEL).map(k => [k, g(t, 'src:' + k), sum('src:' + k, 7), sum('src:' + k, 14)]).filter(r => r[3] > 0).sort((a, b) => b[3] - a[3] || b[1] - a[1]);
