@@ -376,15 +376,15 @@ async function admin(env, url) {
 </main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
-// 独自ドメイン。空のあいだは転送しない。photopower.jp が有効になったら 'photopower.jp' を入れる。
-const CANON_HOST = '';
+// 独自ドメイン。workers.dev と www 付きで開かれたページは、ここへ転送する（空にすると転送を止める）。
+const CANON_HOST = 'photopower.jp';
 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname;
     // 独自ドメインへの引っ越し：CANON_HOST が設定されていたら、workers.dev で開かれたページを独自ドメインへ転送する。
     // 古いページから飛んでくる /api/ の通信は転送せず、そのまま受ける。
-    if (CANON_HOST && url.hostname !== CANON_HOST && url.hostname.endsWith('.workers.dev') && !p.startsWith('/api/') && (req.method === 'GET' || req.method === 'HEAD')) {
+    if (CANON_HOST && url.hostname !== CANON_HOST && (url.hostname.endsWith('.workers.dev') || url.hostname === 'www.' + CANON_HOST) && !p.startsWith('/api/') && (req.method === 'GET' || req.method === 'HEAD')) {
       return Response.redirect(`https://${CANON_HOST}${p}${url.search}`, 301);
     }
     try {
