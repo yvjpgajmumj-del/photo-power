@@ -4,4 +4,5 @@ import json
 s = open('src/app.html', encoding='utf-8').read()
 t = open('src/worker.template.js', encoding='utf-8').read()
 og = open('src/og_assets.json', encoding='utf-8').read()
-open('worker.js', 'w', encoding='utf-8').write(t.replace('__APP_HTML__', json.dumps(s, ensure_ascii=False)).replace('__OG_ASSETS__', og))
+art = open('src/articles.js', encoding='utf-8').read()
+open('worker.js', 'w', encoding='utf-8').write(t.replace('__APP_HTML__', json.dumps(s, ensure_ascii=False)).replace('__OG_ASSETS__', og).replace('/*__ARTICLES__*/', art))
