@@ -840,16 +840,30 @@ const OBJ_CAT={person:'person',bird:'animal',cat:'animal',dog:'animal',horse:'an
   'sports ball':'thing',skateboard:'thing',surfboard:'thing',bottle:'thing',chair:'thing',couch:'thing',bed:'thing',tv:'thing',laptop:'thing',mouse:'thing',remote:'thing',keyboard:'thing',
   'cell phone':'thing',microwave:'thing',oven:'thing',toaster:'thing',refrigerator:'thing',book:'thing',clock:'thing',vase:'thing',scissors:'thing','teddy bear':'thing','hair drier':'thing',toothbrush:'thing','potted plant':'thing'};
 const WEAK={'dining table':.4,cup:.5,'wine glass':.5,fork:.4,knife:.4,spoon:.4,chair:.5,bottle:.6};
-let HP=null;
-function humanLoad(){if(!HP)HP=(async()=>{const m=await import(HB+'dist/human.esm.js');
-  const h=new m.Human({modelBasePath:HB+'models/',backend:'webgl',debug:false,warmup:'none',cacheSensitivity:0,filter:{enabled:false},
-    face:{enabled:false},body:{enabled:false},hand:{enabled:false},gesture:{enabled:false},segmentation:{enabled:false},
-    object:{enabled:true,minConfidence:.3,maxDetected:6}});
-  await h.load();return h})();HP.catch(()=>{HP=null});return HP}
+/* 写真の中身の判定は「裏方（Web Worker）」で動かす。画面の操作が固まらないようにするため。
+   裏方が使えない端末では、判定そのものを省く（ジャンルは手で選べるので遊ぶのには困らない）。 */
+const HW_SRC=`let h=null,hp=null;
+const CFG={debug:false,warmup:'none',cacheSensitivity:0,filter:{enabled:false},face:{enabled:false},body:{enabled:false},hand:{enabled:false},gesture:{enabled:false},segmentation:{enabled:false},object:{enabled:true,minConfidence:.3,maxDetected:6}};
+async function load(hb){const m=await import(hb+'dist/human.esm.js');
+  for(const be of ['webgl','wasm']){try{const x=new m.Human({...CFG,modelBasePath:hb+'models/',backend:be,wasmPath:hb+'dist/'});await x.load();await x.tf.ready();return x}catch(e){}}
+  throw new Error('no backend')}
+self.onmessage=async e=>{const d=e.data;try{if(!hp)hp=load(d.hb);h=await hp;
+  if(!d.img){self.postMessage({id:d.id,ok:1});return}
+  const r=await h.detect(d.img);self.postMessage({id:d.id,objs:(r.object||[]).map(o=>({label:o.label,score:o.score,boxRaw:o.boxRaw}))})}
+  catch(err){hp=null;self.postMessage({id:d.id,err:String(err&&err.message||err)})}};`;
+let HW=null,HWN=0;const HWQ={};
+function hwGet(){if(HW!==null)return HW;try{HW=new Worker(URL.createObjectURL(new Blob([HW_SRC],{type:'text/javascript'})),{type:'module'});
+  HW.onmessage=e=>{const q=HWQ[e.data.id];if(q){delete HWQ[e.data.id];e.data.err?q[1](new Error(e.data.err)):q[0](e.data)}};
+  HW.onerror=()=>{HW=false;for(const k in HWQ){HWQ[k][1](new Error('worker'));delete HWQ[k]}}}catch(e){HW=false}return HW}
+function hwCall(msg,tr){const w=hwGet();if(!w)return Promise.reject(new Error('no worker'));
+  return new Promise((ok,ng)=>{const id=++HWN;HWQ[id]=[ok,ng];try{w.postMessage({...msg,id,hb:HB},tr||[])}catch(e){delete HWQ[id];ng(e)}})}
+/* 写真を選ぶボタンを押した時点で、裏方にモデルの読み込みだけ先に始めてもらう */
+function humanLoad(){return hwCall({}).catch(()=>null)}
 async function seeImage(im){
-  const h=await humanLoad(),k=Math.min(1,512/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),c=document.createElement('canvas');
-  c.width=Math.round((im.naturalWidth||im.width)*k);c.height=Math.round((im.naturalHeight||im.height)*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  const r=await h.detect(c),os=(r.object||[]).filter(o=>o.score>=.35&&COCO[o.label]),area=o=>{const b=o.boxRaw||[0,0,0,0];return b[2]*b[3]};
+  const k=Math.min(1,512/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),c=document.createElement('canvas');
+  c.width=Math.round((im.naturalWidth||im.width)*k);c.height=Math.round((im.naturalHeight||im.height)*k);const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);
+  const img=g.getImageData(0,0,c.width,c.height),res=await hwCall({img},[img.data.buffer]);
+  const os=(res.objs||[]).filter(o=>o.score>=.35&&COCO[o.label]),area=o=>{const b=o.boxRaw||[0,0,0,0];return b[2]*b[3]};
   /* 名前を出す・AIに伝えるのは自信50%以上だけ（猫と犬を両方拾ったら高い方だけ） */
   const best={};for(const o of os)if(o.score>=.5&&(!best[o.label]||best[o.label]<o.score))best[o.label]=o.score;
   if(best.cat&&best.dog)delete best[best.cat>=best.dog?'dog':'cat'];
