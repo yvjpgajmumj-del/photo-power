@@ -348,7 +348,7 @@ async function stripeHook(req, env) {
 
 // ===== 集計ページ（運営者用） =====
 const FUNNEL = ['pick', 'scan', 'try', 'res', 'story', 'line'];
-const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', artguide: '読みもの：遊び方', artrank: '読みもの：ランク一覧', artcat: '読みもの：猫', artlove: '読みもの：恋愛相談', artfaq: '読みもの：FAQ', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
+const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', artguide: '読みもの：遊び方', artrank: '読みもの：ランク一覧', artcat: '読みもの：猫', artdog: '読みもの：犬', artfood: '読みもの：食べ物', artscene: '読みもの：風景', artlove: '読みもの：恋愛相談', artfaq: '読みもの：FAQ', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
 async function admin(env, url) {
   if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
   const db = env.DB, days = [];
