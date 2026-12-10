@@ -607,7 +607,7 @@ async function scan(req, env) {
     refund = async () => { await bump(db, 'd:' + dev, day, -1); await bump(db, ik, day, -1); };
   }
   const c = await comment(env, b, premium);
-  if (!c) await refund();
+  if (!c) { await refund(); if (!tst && !premium) { await stat(db, 'scan_noai'); if (!b.sample) await saveTop(db, dev, b).catch(() => {}); } }
   else { if (!tst) await stat(db, premium ? 'scan_pm' : 'scan_free'); if (!b.sample) await saveTop(db, dev, b).catch(() => {}); }
   return json({ comment: c, ...(await status(env, dev, tst)) });
 }
@@ -692,7 +692,7 @@ async function admin(env, url) {
   for (const r of st.results) (M[r.day] = M[r.day] || {})[r.k] = r.n;
   for (const r of vis.results) (M[r.day] = M[r.day] || {}).vis = r.n;
   for (const r of scn.results) (M[r.day] = M[r.day] || {}).scn = r.n;
-  const row = d => `<tr><td>${d.slice(5).replace('-', '/')}</td><td>${g(d, 'pv')}</td><td>${g(d, 'vis')}</td><td>${g(d, 'scn')}</td><td>${g(d, 'scan_free') + g(d, 'scan_pm') + g(d, 'scan_noai')}<small>${g(d, 'scan_pm') ? '（P' + g(d, 'scan_pm') + '）' : ''}</small></td><td>${g(d, 'buy')}</td></tr>`;
+  const row = d => `<tr><td>${d.slice(5).replace('-', '/')}</td><td>${g(d, 'pv')}</td><td>${g(d, 'vis')}</td><td>${g(d, 'f_scan') || g(d, 'scn')}</td><td>${g(d, 'scan_free') + g(d, 'scan_pm') + g(d, 'scan_noai')}<small>${g(d, 'scan_pm') ? '（P' + g(d, 'scan_pm') + '）' : ''}</small></td><td>${g(d, 'buy')}</td></tr>`;
   const t = days[0];
   const fsum = (k, n) => days.slice(0, n).reduce((a, d) => a + (k === 'vis' ? g(d, 'vis') : g(d, k)), 0);
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
