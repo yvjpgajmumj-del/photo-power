@@ -61,6 +61,7 @@ button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visibl
 .qs .qbat{background:linear-gradient(135deg,#7fe6d8,#3fbfb0);box-shadow:0 6px 22px rgba(95,211,196,.28)}
 .qs label:active{opacity:.85}
 #exCard #trySample{display:none}
+.qs .qsafe{margin:2px 0 0;font:500 12.5px var(--f);color:var(--mut);text-align:center}
 .qs .qsam{background:none;border:0;color:var(--cy2);font:700 14px var(--f);text-decoration:underline;padding:4px;min-height:40px}
 h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.02em;margin:0}
 .tag{color:var(--cy);font:500 14px "Chakra Petch",sans-serif;letter-spacing:.08em;margin:8px 0 2px}
@@ -269,12 +270,13 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
     <p class="tag">YOUR PHOTO. YOUR POWER.</p>
     <p class="sub" data-i="tag"></p>
   </div>
+  <div class="chal" id="chalIn" hidden></div>
   <div class="qs" id="qs">
     <label for="file" class="qbat" data-qm="normal"><span class="em">⚔️</span><span><span data-i="qBat"></span><small data-i="qBatS"></small></span></label>
     <label for="file" class="qlove" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
     <button type="button" class="qsam" id="qSample" data-i="qSam"></button>
+    <p class="qsafe" data-i="qSafe"></p>
   </div>
-  <div class="chal" id="chalIn" hidden></div>
   <div class="ex" id="exCard" hidden>
     <small data-i="exH"></small>
     <div class="exb"><img id="exImg" alt=""><div><b id="exName"></b><span class="exbd"><i id="exAttr"></i><i class="exrk">SS</i></span><span class="expw">POWER <em>523,108</em></span><span class="exmv" data-i="exMove"></span></div></div>
@@ -437,6 +439,7 @@ const D={
  qLoveS:['写真が上から目線でアドバイスしてきます','Your photo lectures you on love','照片会居高临下地指点你','사진이 위에서 내려다보며 조언해요'],
  qBat:['写真の戦闘力を測る','Measure your photo\'s power','测量照片的战斗力','사진의 전투력 측정'],
  qBatS:['POWER値・ランク・必殺技が出ます','Get a POWER score, rank and special move','得出战斗力、等级和必杀技','POWER 값·랭크·필살기가 나와요'],
+ qSafe:['🔒 写真は端末から送信されません・登録不要','🔒 Your photo never leaves your device · No sign-up','🔒 照片不会上传到服务器・无需注册','🔒 사진은 기기 밖으로 전송되지 않아요・가입 불필요'],
  qSam:['写真がなくてもOK → サンプルで試す','No photo? Try a sample','没有照片？用示例试试','사진이 없어도 OK → 샘플로 체험'],
  modeL:['診断モード','Scan mode','诊断模式','진단 모드'],
  modeN:['⚔️ 戦闘力','⚔️ Battle Power','⚔️ 战斗力','⚔️ 전투력'],
