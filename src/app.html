@@ -792,8 +792,8 @@ const LKEY='pp_daily_v1';
 const lUsed=()=>{try{const d=JSON.parse(ls.get(LKEY));return d&&d.day===today()?d.n:0}catch(e){return 0}};
 const lSet=n=>ls.set(LKEY,JSON.stringify({day:today(),n}));
 async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});let j={};try{j=await r.json()}catch(e){throw new Error('nojson')}return{status:r.status,...j}}
-async function status(){
-  try{const j=await api('/api/status?d='+dev+(SRC?'&src='+encodeURIComponent(SRC):'')+(navigator.webdriver?'&bot=1':''));SRC='';if(j.status===200){S={...S,...j,offline:false}}else throw 0}
+async function status(pv){
+  try{const j=await api('/api/status?d='+dev+(pv?'&pv=1':'')+(SRC?'&src='+encodeURIComponent(SRC):'')+(navigator.webdriver?'&bot=1':''));SRC='';if(j.status===200){S={...S,...j,offline:false}}else throw 0}
   catch(e){S.offline=true;S.left=Math.max(0,3-lUsed())}
   $('#foot').hidden=S.offline;paint();
 }
@@ -1334,7 +1334,7 @@ function tipPaint(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;tipPaint()});
 $('#tipBtn').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;tipPaint()});
 $('#tipX').addEventListener('click',()=>{ls.set('pp_tip','1');tipPaint()});
-(async()=>{await initStore();applyLang();await status();restoreDraft();tipPaint();if(!S.offline&&CARDS.length&&!ls.get('pp_bk'))backup()})();
+(async()=>{await initStore();applyLang();await status(1);restoreDraft();tipPaint();if(!S.offline&&CARDS.length&&!ls.get('pp_bk'))backup()})();
 }
 </script>
 </body>

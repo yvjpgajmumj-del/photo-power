@@ -374,9 +374,9 @@ async function admin(env, url) {
   const srcTable = srcRows.length ? `<table><thead><tr><th>入口</th><th>今日</th><th>7日間</th><th>14日間</th></tr></thead><tbody>${srcRows.map(r => `<tr><td>${esc(SRC_LABEL[r[0]])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}<tr><td>うち挑戦状リンクから</td><td>${g(t, 'src_chal')}</td><td>${sum('src_chal', 7)}</td><td>${sum('src_chal', 14)}</td></tr></tbody></table>` : '<p>まだデータがありません（この機能を入れた後の訪問から数えます）。</p>';
   return new Response(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>集計｜PHOTO POWER</title><style>body{margin:0;background:#0a1420;color:#eaf7fb;font:15px/1.6 system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:20px 14px 50px}h1{font-size:22px;margin:0 0 12px}h2{font-size:17px;margin:28px 0 6px}.k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}.k div{background:#122332;border-radius:12px;padding:10px 12px}.k b{display:block;font-size:26px;color:#9ff0e6;font-variant-numeric:tabular-nums}.k span{color:#8fb0bf;font-size:13px}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:8px 4px;border-bottom:1px solid #244257;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{color:#8fb0bf;font-weight:400;font-size:12px}small{color:#ffd24a}p{color:#8fb0bf;font-size:12px}</style></head><body><main>
 <h1>PHOTO POWER 集計</h1>
-<div class="k"><div><span>今日の訪問（表示回数）</span><b>${g(t, 'pv')}</b></div><div><span>今日来た人</span><b>${g(t, 'vis')}</b></div><div><span>今日のSCAN</span><b>${g(t, 'scan_free') + g(t, 'scan_pm') + g(t, 'scan_noai')}</b></div><div><span>今日の購入</span><b>${g(t, 'buy')}</b></div>
+<div class="k"><div><span>今日の表示回数</span><b>${g(t, 'pv')}</b></div><div><span>今日来た人</span><b>${g(t, 'vis')}</b></div><div><span>今日のSCAN</span><b>${g(t, 'scan_free') + g(t, 'scan_pm') + g(t, 'scan_noai')}</b></div><div><span>今日の購入</span><b>${g(t, 'buy')}</b></div>
 <div><span>これまでに来た人</span><b>${all || 0}</b></div><div><span>これまでの購入</span><b>${paid || 0}</b></div></div>
-<p>テストモードにした端末（/tester を開いた端末）と、検索エンジンなどのロボットの訪問・SCANは数えていません（今日ロボットとして除外：表示 ${g(t, 'bot_pv')}回・端末 ${g(t, 'bot_vis')}回）。</p>
+<p>テストモードにした端末（/tester を開いた端末）と、検索エンジンなどのロボットの訪問・SCANは数えていません（今日ロボットとして除外：表示 ${g(t, 'bot_pv')}回・端末 ${g(t, 'bot_vis')}回）。表示回数は、人がページを開いて画面が動いたときだけ数えます（12/10以前は、リンクのプレビューなど機械的な読み込みも含んでいます）。参考：機械的なものも含めたページの読み込みは、今日 ${g(t, 'raw_pv')}回です。</p>
 <h2>どこで離れたか</h2>${funnel}
 <p>1日1端末を1人として数えます。この機能を入れた後の分から数えます。</p>
 <h2>どこから来たか</h2>${srcTable}
@@ -399,7 +399,7 @@ export default {
       return new Response(null, { status: 301, headers: { location: `https://${CANON_HOST}${p}${url.search}`, 'cache-control': 'public, max-age=86400' } });
     }
     try {
-      if (p === '/' || p === '/index.html') { if (env.DB && ctx) { const bt = isBot(req, url); if (bt || !(await isTester(req, env))) ctx.waitUntil(init(env.DB).then(() => stat(env.DB, bt ? 'bot_pv' : 'pv')).catch(() => {})); } return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
+      if (p === '/' || p === '/index.html') { if (env.DB && ctx) { const bt = isBot(req, url); if (bt || !(await isTester(req, env))) ctx.waitUntil(init(env.DB).then(() => stat(env.DB, bt ? 'bot_pv' : 'raw_pv')).catch(() => {})); } return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
       if (p.startsWith('/og/')) {
         const m = /^\/og\/(ja|en|zh|ko)-(D|C|B|A|S|SS|SSS|OMEGA)-(\d{1,8})\.png$/.exec(p);
         if (!m) return new Response('Not found', { status: 404 });
@@ -432,6 +432,7 @@ export default {
         const tst = await isTester(req, env), bt = isBot(req, url);
         if (bt) ctx && ctx.waitUntil(stat(env.DB, 'bot_vis').catch(() => {}));
         else if (!tst) ctx && ctx.waitUntil(bump(env.DB, 'v:' + d, jstDay(), 1).catch(() => {}));
+        if (!tst && !bt && url.searchParams.get('pv')) ctx && ctx.waitUntil(stat(env.DB, 'pv').catch(() => {}));
         const sm = /^([a-z]{1,12})(\.c)?$/.exec(url.searchParams.get('src') || '');
         if (sm && ctx && !tst && !bt) { const k = SRC_LABEL[sm[1]] ? sm[1] : 'other'; ctx.waitUntil(stat(env.DB, 'src:' + k)); if (sm[2]) ctx.waitUntil(stat(env.DB, 'src_chal')); }
         return json(await status(env, d, tst));
