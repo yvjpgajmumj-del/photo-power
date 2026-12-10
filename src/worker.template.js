@@ -141,6 +141,21 @@ async function testerToken(env) {
 }
 // 検索エンジンやリンクプレビューなどのロボット（人ではないアクセス）を見分ける
 const BOT_RE = /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|meta-externalagent|facebookcatalog|embedly|preview|inspectiontool|googleother|google-read-aloud|mediapartners|adsbot|feedfetcher|ahrefs|semrush|mj12|petalbot|bytespider|python|curl|wget|axios|node-fetch|go-http|java\/|okhttp|phantom|puppeteer|playwright|selenium/i;
+// 読み込みの内訳（だれが読みに来たか）。IPは保存せず、名乗り・回線の会社名・国の組み合わせごとの回数だけ数える
+const UA_NAMES = [[/twitterbot/i, 'X（Twitterbot）'], [/line-poker/i, 'LINE（プレビュー）'], [/facebookexternalhit|meta-externalagent|facebookcatalog/i, 'Meta（インスタ・Facebook）'], [/googlebot|google-inspectiontool|googleother/i, 'Google検索'], [/mediapartners-google|adsbot-google/i, 'Google広告'], [/bingbot/i, 'Bing'], [/applebot/i, 'Apple'], [/slackbot/i, 'Slack'], [/discordbot/i, 'Discord'], [/bytespider|tiktok/i, 'TikTok系'], [/yandex/i, 'Yandex'], [/ahrefs|semrush|mj12|petalbot|dotbot|dataforseo/i, 'SEO調査ツール'], [/curl|wget|python|axios|node-fetch|go-http|java\/|okhttp|libwww|httpclient/i, 'プログラム'], [/headless/i, 'ヘッドレスブラウザ'], [/bot\b|bot\/|crawl|spider|preview/i, 'その他のロボット']];
+function uaLabel(ua) {
+  if (!ua) return '名乗りなし';
+  for (const [re, n] of UA_NAMES) if (re.test(ua)) return n;
+  const dev = /iphone/i.test(ua) ? 'iPhone' : /ipad/i.test(ua) ? 'iPad' : /android/i.test(ua) ? 'Android' : /windows/i.test(ua) ? 'Windows' : /macintosh|mac os/i.test(ua) ? 'Mac' : /linux/i.test(ua) ? 'Linux' : 'その他';
+  const app = / Line\//.test(ua) ? 'LINEアプリ内' : /instagram/i.test(ua) ? 'インスタアプリ内' : /musical_ly|tiktok|bytedance/i.test(ua) ? 'TikTokアプリ内' : /twitter/i.test(ua) ? 'Xアプリ内' : /crios|chrome/i.test(ua) ? 'Chrome' : /safari/i.test(ua) ? 'Safari' : /firefox|fxios/i.test(ua) ? 'Firefox' : 'ブラウザ';
+  return dev + '・' + app;
+}
+function loadKey(req) {
+  const cf = req.cf || {};
+  const org = String(cf.asOrganization || '不明').replace(/[|]/g, ' ').slice(0, 40);
+  return 'r:' + uaLabel(req.headers.get('user-agent') || '') + '|' + org + '|' + (cf.country || '??');
+}
+
 const isBot = (req, url) => BOT_RE.test(req.headers.get('user-agent') || '') || (url && url.searchParams.get('bot') === '1');
 async function isTester(req, env) {
   if (!env.ADMIN_KEY) return false;
@@ -359,6 +374,10 @@ async function admin(env, url) {
   const all = await db.prepare("SELECT COUNT(DISTINCT substr(k, 3)) AS n FROM usage WHERE k LIKE 'v:%'").first('n');
   const paid = await db.prepare('SELECT COUNT(*) AS n FROM paid').first('n');
   const backups = await db.prepare('SELECT COUNT(*) AS n FROM backup').first('n');
+  const loads = await db.prepare("SELECT k, n FROM usage WHERE k LIKE 'r:%' AND day = ?1 ORDER BY n DESC LIMIT 20").bind(days[0]).all();
+  const loads7 = await db.prepare("SELECT k, SUM(n) AS n FROM usage WHERE k LIKE 'r:%' AND day >= ?1 GROUP BY k ORDER BY n DESC LIMIT 20").bind(days[6]).all();
+  const loadRows = rs => rs.length ? rs.map(r => { const [a, o2, c] = r.k.slice(2).split('|'); return `<tr><td>${esc(a)}</td><td>${esc(o2)}</td><td>${esc(c)}</td><td>${r.n}</td></tr>`; }).join('') : '<tr><td colspan="4">まだ記録がありません</td></tr>';
+  const loadTable = rs => `<table><thead><tr><th>名乗り</th><th>回線の会社</th><th>国</th><th>回数</th></tr></thead><tbody>${loadRows(rs)}</tbody></table>`;
   const M = {}; const g = (d, k) => (M[d] && M[d][k]) || 0;
   for (const r of st.results) (M[r.day] = M[r.day] || {})[r.k] = r.n;
   for (const r of vis.results) (M[r.day] = M[r.day] || {}).vis = r.n;
@@ -381,6 +400,9 @@ async function admin(env, url) {
 <p>1日1端末を1人として数えます。この機能を入れた後の分から数えます。</p>
 <h2>どこから来たか</h2>${srcTable}
 <p>1回の訪問を1回と数えます。LINE・Instagram・TikTokなどはアプリ内で開いたときに見分けます。Safariで開き直された場合や、元のサイトが情報を渡さない場合は「直接」になります。</p>
+<h2>読み込みの内訳（今日）</h2>${loadTable(loads.results)}
+<p>トップページが読み込まれた回数を、だれが読みに来たかで分けています（ロボット判定されたものも含みます。テストモードの端末は除きます）。「iPhone・Safari」や「KDDI」「NTT DOCOMO」などは人のスマホ、「Amazon」「Google」「Microsoft」などの会社名はデータセンターからの機械的なアクセスであることが多いです。IPアドレスは保存していません。</p>
+<h2>読み込みの内訳（7日間）</h2>${loadTable(loads7.results)}
 <h2>日ごとの数</h2>
 <table><thead><tr><th>日付</th><th>表示回数</th><th>来た人</th><th>SCANした人</th><th>SCAN回数</th><th>購入</th></tr></thead><tbody>${days.map(row).join('')}</tbody></table>
 <p>「来た人」は端末の数です（同じ人が別のスマホで来ると2人になります）。SCAN回数の（P）はプレミアムSCANの数。バックアップ済みのプレイヤー：${backups || 0}人。日付は日本時間。</p>
@@ -399,7 +421,7 @@ export default {
       return new Response(null, { status: 301, headers: { location: `https://${CANON_HOST}${p}${url.search}`, 'cache-control': 'public, max-age=86400' } });
     }
     try {
-      if (p === '/' || p === '/index.html') { if (env.DB && ctx) { const bt = isBot(req, url); if (bt || !(await isTester(req, env))) ctx.waitUntil(init(env.DB).then(() => stat(env.DB, bt ? 'bot_pv' : 'raw_pv')).catch(() => {})); } return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
+      if (p === '/' || p === '/index.html') { if (env.DB && ctx) { const bt = isBot(req, url); if (bt || !(await isTester(req, env))) ctx.waitUntil(init(env.DB).then(() => Promise.all([stat(env.DB, bt ? 'bot_pv' : 'raw_pv'), bump(env.DB, loadKey(req), jstDay(), 1)])).catch(() => {})); } return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
       if (p.startsWith('/og/')) {
         const m = /^\/og\/(ja|en|zh|ko)-(D|C|B|A|S|SS|SSS|OMEGA)-(\d{1,8})\.png$/.exec(p);
         if (!m) return new Response('Not found', { status: 404 });
