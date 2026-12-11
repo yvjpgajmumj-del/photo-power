@@ -59,6 +59,7 @@ button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visibl
 .qs label .em{font-size:28px;line-height:1}
 .qs .qlove{background:linear-gradient(135deg,#ff8fc2,#ff5fa2);box-shadow:0 6px 22px rgba(255,95,162,.35)}
 .qs .qbat{background:linear-gradient(135deg,#7fe6d8,#3fbfb0);box-shadow:0 6px 22px rgba(95,211,196,.28)}
+.qs .qbatch{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 16px;border-radius:16px;cursor:pointer;font:800 16px var(--f);color:#ffd6e8;text-align:left;background:rgba(255,143,194,.08);border:1.5px solid rgba(255,143,194,.55)}.qs .qbatch small{display:block;font:600 12px var(--f);color:var(--mut);margin-top:2px}.qs .qbatch .em{font-size:24px;line-height:1}.qs .qbatch:active{opacity:.85}
 .qs label:active{opacity:.85}
 #exCard #trySample{display:none}
 .qs .qsafe{margin:2px 0 0;font:500 12.5px var(--f);color:var(--mut);text-align:center}
@@ -296,6 +297,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div class="qs" id="qs">
     <label for="file" class="qbat" data-qm="normal"><span class="em">⚔️</span><span><span data-i="qBat"></span><small data-i="qBatS"></small></span></label>
     <label for="file" class="qlove" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
+    <button type="button" class="qbatch" id="qBatch"><span class="em">🔢</span><span><span data-i="qBatch"></span><small data-i="qBatchS"></small></span></button>
     <button type="button" class="qsam" id="qSample" data-i="qSam"></button>
     <p class="qsafe" data-i="qSafe"></p>
   </div>
@@ -481,6 +483,8 @@ const D={
  batchBtn:['🔢「好きな数字を選んで」画像を作る','🔢 Make a “Pick a number” carousel','🔢 制作「选一个数字」图片','🔢 「숫자를 골라」 이미지 만들기'],
  batchSub:['写真2〜5枚をまとめて診断して、SNSでよく見る番号選びの画像にします','Scan 2–5 photos at once and turn them into a pick-a-number post','一次诊断2〜5张照片，做成社交媒体常见的选号图片','사진 2〜5장을 한꺼번에 진단해 SNS에서 자주 보는 번호 고르기 이미지로 만들어요'],
  bAuto:['ジャンル：おまかせ','Genre: auto','类别：自动','장르: 자동'],
+ qBatch:['「好きな数字を選んで」画像を作る','Make a “Pick a number” post','制作「选一个数字」图片','「숫자를 골라」 이미지 만들기'],
+ qBatchS:['2〜5枚まとめて診断・そのまま投稿できる','Scan 2–5 photos at once, ready to post','一次诊断2〜5张，可直接发布','사진 2〜5장을 한꺼번에 진단, 바로 올릴 수 있어요'],
  bStep1:['モード','Mode','模式','모드'],bStep2:['写真を選ぶ','Photos','选照片','사진'],bStep3:['診断','Scan','诊断','진단'],bStep4:['画像を作る','Make','制作','만들기'],
  bPick2:['写真をあと{n}枚以上選んでください（2〜5枚）','Pick {n} more photo(s) (2–5 total)','请再选{n}张以上（共2〜5张）','사진을 {n}장 이상 더 골라 주세요（2〜5장）'],
  bTitle:['「好きな数字を選んで」画像を作る','Make a “Pick a number” carousel','制作「选一个数字」图片','「숫자를 골라」 이미지 만들기'],
@@ -1423,13 +1427,13 @@ function bPrevHtml(th){const img=th?`<img src="${th}" alt="">`:'';
   return `<div class="pv c0"><q>${esc(t('bHead').slice(0,6))}</q><s><em>1</em><em>2</em><em>3</em></s></div><div class="pv">${img}<i>1</i><u></u></div><div class="pv"><i>2</i><u></u></div><div class="pv"><i>3</i><u></u></div><div class="pv cz">?</div>`}
 function bPrevPaint(r){try{$('#bPrevR').innerHTML=bPrevHtml(r?thumbOf(r):'');$('#bPrevB').innerHTML=bPrevHtml(r?thumbOf(r):'')}catch(e){}}
 $('#bEntry').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#bEntry').click()}});
-$('#bEntry').addEventListener('click',async()=>{if(!result)return;
-  B.mode=isLove(result)?'love':'normal';B.items=[];
+function bOpen(mode,items,from){B.mode=mode;B.from=from||'home';B.items=items||[];$('#bHead').value=t('bHead');$('#bSub').value=t(B.mode==='love'?'bSubLove':'bSubNormal');$('#bOut').hidden=true;bPrevPaint(result);ev('batch');bPaint();go('batch')}
+$('#qBatch').addEventListener('click',()=>{try{humanLoad()}catch(e){}bOpen('love',[])});
+$('#bEntry').addEventListener('click',async()=>{if(!result)return;const items=[];
   try{const same=LAST&&LAST.id===result.id&&LAST.img;const img=same?LAST.img:await bLoadImg(thumbOf(result));
-    B.items.push({img,full:same?LAST.full:thumbOf(result),name:result.name,cat:result.cat,res:result,inc:true})}catch(e){}
-  $('#bHead').value=t('bHead');$('#bSub').value=t(B.mode==='love'?'bSubLove':'bSubNormal');$('#bOut').hidden=true;
-  ev('batch');bPaint();go('batch')});
-$('#bBack').addEventListener('click',()=>go(result?'res':'home'));
+    items.push({img,full:same?LAST.full:thumbOf(result),name:result.name,cat:result.cat,catSet:true,res:result,inc:true})}catch(e){}
+  bOpen(isLove(result)?'love':'normal',items,'res')});
+$('#bBack').addEventListener('click',()=>go(B.from||'home'));
 document.querySelectorAll('#bMode button').forEach(b=>b.addEventListener('click',()=>{if(B.busy)return;const m=b.dataset.m;if(m===B.mode)return;
   const def=[t('bSubLove'),t('bSubNormal')].includes($('#bSub').value.trim())||!$('#bSub').value.trim();B.mode=m;if(def)$('#bSub').value=t(m==='love'?'bSubLove':'bSubNormal');bPaint()}));
 function bPaint(){
@@ -1467,7 +1471,7 @@ $('#bRe').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
   try{const p=await bReadFile(f);Object.assign(it,p,{res:null,cat:it.catSet?it.cat:null});bPaint()}catch(x){toast(t('imgLoad'))}});
 async function bScanOne(it,best){
   let seen=[];let cat=it.catSet?it.cat:null;
-  if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),6000))]);if(r){seen=r.labels||[];if(!cat&&r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat}}catch(e){}}
+  if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),20000))]);if(r){seen=r.labels||[];if(!cat&&r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat}}catch(e){}}
   cat=cat||it.cat||'other';it.cat=cat;const cl=CATS.find(c=>c[0]===cat);
   const name=((it.name||'').trim()||(cat==='other'||!cl?t('autoOther'):t('autoName',{c:L4(cl[1])}))).slice(0,16);it.name=name;
   const res=analyze(it.img,cat,best,false);let j={status:0};
@@ -1476,7 +1480,8 @@ async function bScanOne(it,best){
     const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,body:JSON.stringify({d:dev,lang,premium:false,name,cat:cl[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen,sample:0,mode:B.mode,trait:tName(res.tt,res.attr,LI[lang])+' — '+tDesc(res.tt[3],res.tt[4],LI[lang]),od:res.od})});
     clearTimeout(to);let x={};try{x=await r.json()}catch(e){}j={status:r.status,...x};if(r.status===200){S.left=x.left;if(x.credits!=null)S.credits=x.credits}}catch(e){j={status:0}}}
   res.md=B.mode;res.comment=j.status===200?(j.comment||''):'';
-  if(!res.comment){res.comment=B.mode==='love'?localLove(res,name):localComment(res,name);res.cl=j.noai?1:2}
+  if(!res.comment){const used=B.items.filter(x=>x!==it&&x.res).map(x=>String(x.res.comment||'').replace(x.res.name,''));
+    for(let k=0;k<12;k++){res.comment=B.mode==='love'?localLove(res,name):localComment(res,name);if(!used.includes(res.comment.replace(name,'')))break}res.cl=j.noai?1:2}
   const r={id:Date.now()+Math.floor(Math.random()*1000),name,cat,thumb:draw(it.img,480,360).toDataURL('image/jpeg',.78),day:today(),...res};
   it.res=r;try{await addCards([r])}catch(e){}
 }
@@ -1512,8 +1517,8 @@ async function bImages(list){
     const k=Math.max(PW/im.width,PH/im.height);x.drawImage(im,PX+(PW-im.width*k)/2,PY+(PH-im.height*k)/2,im.width*k,im.height*k);x.restore();x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(PX,PY,PW,PH,34);x.stroke();
     x.beginPath();x.arc(170,170,62,0,Math.PI*2);x.fillStyle=main;x.fill();x.fillStyle='#07131d';x.textAlign='center';x.font='700 74px '+CP;x.fillText(String(i+1),170,196);
     if(lv){bPill(x,t('bLoveOf',{n:r.name}),W/2,800,main,F);x.fillStyle='#ffffff';const cm=bFit(x,cmt,'900',62,40,900,4,F);const top=900+(4-cm.L.length)*cm.size*.55;
-      cm.L.forEach((l,j)=>x.fillText(l,W/2,top+j*cm.size*1.42));x.fillStyle='#ffd6e8';x.font='700 32px '+F;x.fillText('RANK '+r.rank+'「'+nickR(r)+'」・'+nf(r.power),W/2,1235)}
-    else{bPill(x,'⚔️ '+r.name,W/2,800,main,F);x.fillStyle=main;x.font='700 116px '+CP;x.fillText(nf(r.power),W/2,950);x.fillStyle=r.rc||main;x.font='900 44px '+F;x.fillText('RANK '+r.rank+'「'+nickR(r)+'」',W/2,1020);
+      cm.L.forEach((l,j)=>x.fillText(l,W/2,top+j*cm.size*1.42));x.fillStyle='#ffd6e8';const mv2=bFit(x,t('bMove')+'：'+lmvOf(r),'700',32,24,900,1,F);x.fillText(mv2.L[0],W/2,1235)}
+    else{bPill(x,'⚔️ '+r.name,W/2,800,main,F);x.fillStyle=main;x.font='700 116px '+CP;x.fillText(nf(r.power),W/2,950);x.fillStyle=r.rc||main;const tl=bFit(x,'RANK '+r.rank+'・'+titleName(r),'900',44,30,900,1,F);x.fillText(tl.L[0],W/2,1020);
       x.fillStyle='#eaf7fb';const mv=bFit(x,t('bMove')+'：'+trait(r)[0],'700',38,28,900,1,F);x.fillText(mv.L[0],W/2,1090);x.fillStyle='#b9cfd8';const cm=bFit(x,cmt,'500',34,26,900,3,F);cm.L.forEach((l,j)=>x.fillText(l,W/2,1160+j*cm.size*1.45))}
     out.push(c)}
   /* 最後 */
