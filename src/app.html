@@ -228,6 +228,17 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 .rk .num{color:var(--cy2);font-size:17px;white-space:nowrap}.rk>b{font:700 20px "Chakra Petch";color:var(--cy)}
 .rk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .rk:first-child{border:1.5px solid var(--bt)}.rk:first-child>b{color:var(--bt)}
+.bentry{display:block;margin:14px 0 4px;padding:14px;border:1.5px solid rgba(255,143,194,.55);border-radius:16px;background:linear-gradient(135deg,rgba(255,143,194,.10),rgba(95,211,196,.06));cursor:pointer;text-align:center}
+.bentry:active{opacity:.85}.bentry b{display:block;font:800 16px var(--f);color:#ffd6e8;margin-top:10px}.bentry small{display:block;font-size:12.5px;color:var(--mut);margin-top:4px;line-height:1.5}
+.bprev{display:flex;gap:6px;justify-content:center}.bprev .pv{width:52px;height:65px;border-radius:7px;border:1.5px solid #ff8fc2;background:#1a1426;position:relative;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center}
+.bprev .pv img{width:100%;height:58%;object-fit:cover;position:absolute;top:0;left:0}.bprev .pv i{position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#ff8fc2;color:#1a1426;font:700 10px var(--f);font-style:normal;display:flex;align-items:center;justify-content:center}
+.bprev .pv u{position:absolute;bottom:6px;left:6px;right:6px;height:3px;border-radius:2px;background:rgba(255,214,232,.6);box-shadow:0 -7px 0 rgba(255,214,232,.35)}
+.bprev .pv.c0{flex-direction:column;gap:4px}.bprev .pv.c0 s{display:flex;gap:2px;text-decoration:none}.bprev .pv.c0 s em{width:10px;height:10px;border-radius:50%;border:1.2px solid #ff8fc2;font:700 7px var(--f);font-style:normal;color:#fff;display:flex;align-items:center;justify-content:center}
+.bprev .pv.c0 q{font:700 6.5px var(--f);color:#fff;quotes:none}.bprev .pv.cz{font:800 18px var(--f);color:#ff8fc2}
+#v-batch .bprev{margin:6px 0 10px;justify-content:flex-start}
+.bsteps{display:flex;gap:4px;list-style:none;padding:0;margin:0 0 14px;counter-reset:bs}.bsteps li{flex:1;text-align:center;font:700 11.5px var(--f);color:var(--mut);padding:7px 2px;border-radius:9px;border:1px solid var(--line);counter-increment:bs}
+.bsteps li::before{content:counter(bs) '. '}.bsteps li.now{color:#07131d;background:var(--cy);border-color:var(--cy)}.bsteps li.done{color:var(--cy);border-color:rgba(95,211,196,.5)}
+#v-batch.love .bsteps li.now{background:#ff8fc2;border-color:#ff8fc2}
 .bhead h2{margin:6px 0 4px;font-size:22px}.bnote{margin:0 0 14px;font-size:13px;color:var(--mut);line-height:1.6}
 .bmode{display:flex;gap:8px;margin:0 0 14px}.bmode button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font:700 15px var(--f)}
 .bmode button[aria-pressed="true"]{border-color:var(--cy);color:var(--cy);background:rgba(95,211,196,.08)}.bmode button[data-m="love"][aria-pressed="true"]{border-color:#ff8fc2;color:#ff8fc2;background:rgba(255,143,194,.08)}
@@ -373,17 +384,19 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div class="row"><button class="btn chalbtn" id="chal" data-i="chal"></button></div>
   <div class="row"><button class="btn storybtn" id="story"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="12" r="3"/></svg><span data-i="story"></span></button></div>
   <div class="row"><button class="btn" id="share" data-i="share"></button></div>
-  <div class="row"><button class="btn ghost" id="batchBtn" data-i="batchBtn"></button></div>
+  <div class="bentry" id="bEntry" role="button" tabindex="0"><div class="bprev" id="bPrevR"></div><b data-i="batchBtn"></b><small data-i="batchSub"></small></div>
   <div class="row"><a class="btn xbtn" id="xPost" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.3 8.3L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.8-8.9L1.5 2h6.7l4.7 6.2L18.9 2Zm-1.2 18h1.7L7.3 3.9H5.5L17.7 20Z"/></svg><span data-i="xPost"></span></a><button class="btn ghost" id="copy" data-i="copy"></button></div>
   <div class="row"><button class="btn ghost" id="again" data-i="again"></button></div>
   <div class="ad" data-i="ad" hidden></div>
 </section>
 
 <section class="view" id="v-batch">
-  <div class="bhead"><button class="lnk" id="bBack">← <span data-i="back"></span></button><h2 data-i="bTitle"></h2><p class="bnote" data-i="bNote"></p></div>
+  <div class="bhead"><button class="lnk" id="bBack">← <span data-i="back"></span></button><h2 data-i="bTitle"></h2><div class="bprev" id="bPrevB"></div><p class="bnote" data-i="bNote"></p></div>
+  <ol class="bsteps" id="bSteps"><li data-s="1" data-i="bStep1"></li><li data-s="2" data-i="bStep2"></li><li data-s="3" data-i="bStep3"></li><li data-s="4" data-i="bStep4"></li></ol>
   <div class="bmode" id="bMode"><button type="button" data-m="normal" data-i="bNormal"></button><button type="button" data-m="love" data-i="modeLove"></button></div>
   <div id="bList"></div>
   <label class="btn ghost badd" id="bAddL" for="bFile"></label><input type="file" id="bFile" accept="image/*" multiple hidden><input type="file" id="bRe" accept="image/*" hidden>
+  <p class="bhint" id="bPickHint" hidden></p>
   <button class="btn" id="bRun" data-i="bRun"></button>
   <div class="bout" id="bOut" hidden>
     <label class="bf"><span data-i="bHeadL"></span><input id="bHead" maxlength="24"></label>
@@ -465,8 +478,12 @@ const D={
  qBat:['写真の戦闘力を測る','Measure your photo\'s power','测量照片的战斗力','사진의 전투력 측정'],
  qBatS:['POWER値・ランク・必殺技が出ます','Get a POWER score, rank and special move','得出战斗力、等级和必杀技','POWER 값·랭크·필살기가 나와요'],
  dlImg:['⬇ 画像を保存','⬇ Save image','⬇ 保存图片','⬇ 이미지 저장'],
- batchBtn:['📚 まとめて診断して画像を作る（最大5枚）','📚 Batch scan & make a carousel (up to 5)','📚 批量诊断并制作图片（最多5张）','📚 한꺼번에 진단해서 이미지 만들기（최대 5장）'],
- bTitle:['まとめて診断','Batch scan','批量诊断','한꺼번에 진단'],
+ batchBtn:['🔢「好きな数字を選んで」画像を作る','🔢 Make a “Pick a number” carousel','🔢 制作「选一个数字」图片','🔢 「숫자를 골라」 이미지 만들기'],
+ batchSub:['写真2〜5枚をまとめて診断して、SNSでよく見る番号選びの画像にします','Scan 2–5 photos at once and turn them into a pick-a-number post','一次诊断2〜5张照片，做成社交媒体常见的选号图片','사진 2〜5장을 한꺼번에 진단해 SNS에서 자주 보는 번호 고르기 이미지로 만들어요'],
+ bAuto:['ジャンル：おまかせ','Genre: auto','类别：自动','장르: 자동'],
+ bStep1:['モード','Mode','模式','모드'],bStep2:['写真を選ぶ','Photos','选照片','사진'],bStep3:['診断','Scan','诊断','진단'],bStep4:['画像を作る','Make','制作','만들기'],
+ bPick2:['写真をあと{n}枚以上選んでください（2〜5枚）','Pick {n} more photo(s) (2–5 total)','请再选{n}张以上（共2〜5张）','사진을 {n}장 이상 더 골라 주세요（2〜5장）'],
+ bTitle:['「好きな数字を選んで」画像を作る','Make a “Pick a number” carousel','制作「选一个数字」图片','「숫자를 골라」 이미지 만들기'],
  bNote:['最大5枚まで。診断したら、載せる結果と並び順を選んで、インスタ用の画像（4:5）を作れます。写真は端末の外に送られません。','Up to 5 photos. After scanning, pick and order the results to make Instagram images (4:5). Photos never leave your device.','最多5张。诊断后可选择要放的结果和顺序，制作Instagram用图片（4:5）。照片不会上传。','최대 5장. 진단 후 실을 결과와 순서를 골라 인스타용 이미지(4:5)를 만들 수 있어요. 사진은 기기 밖으로 전송되지 않아요.'],
  bNormal:['⚔️ 戦闘力','⚔️ Battle Power','⚔️ 战斗力','⚔️ 전투력'],
  bAdd:['＋ 写真を追加（あと{n}枚）','+ Add photos ({n} left)','＋ 添加照片（还可{n}张）','＋ 사진 추가（{n}장 남음）'],
@@ -1122,7 +1139,7 @@ function resMsgs(r){
   b.hidden=!(m&&m.ch);if(m&&m.ch){const c=m.ch;b.textContent=r.power>c.power?t('chalWin',{p:nf(c.power)}):t('chalLose',{d:nf(c.power-r.power+1),p:nf(c.power)})}
 }
 function renderCard(r,anim){
-  resMsgs(r);$('#chal').hidden=!!S.offline;
+  bPrevPaint(r);resMsgs(r);$('#chal').hidden=!!S.offline;
   try{$('#xPost').href=xHref(r)}catch(e){}
   try{$('#lineChal').href='https://line.me/R/share?text='+encodeURIComponent(t('lineTxt',{name:r.name,p:nf(r.power),r:rk2(r)})+'\n'+chalLink(r));$('#lineChal').hidden=!!S.offline}catch(e){}
   const fl=(r.od?'<span class="flag od">OVERDRIVE</span>':'')+(r.bt?`<span class="flag bt">${esc(t('bt'))}</span>`:'');
@@ -1402,7 +1419,11 @@ function bReadFile(f){return new Promise((ok,ng)=>{const url=URL.createObjectURL
     c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
     const full=c.toDataURL('image/jpeg',.85);bLoadImg(full).then(img=>ok({img,full}),ng)};
   im.onerror=()=>{URL.revokeObjectURL(url);ng(new Error('img'))};im.src=url})}
-$('#batchBtn').addEventListener('click',async()=>{if(!result)return;
+function bPrevHtml(th){const img=th?`<img src="${th}" alt="">`:'';
+  return `<div class="pv c0"><q>${esc(t('bHead').slice(0,6))}</q><s><em>1</em><em>2</em><em>3</em></s></div><div class="pv">${img}<i>1</i><u></u></div><div class="pv"><i>2</i><u></u></div><div class="pv"><i>3</i><u></u></div><div class="pv cz">?</div>`}
+function bPrevPaint(r){try{$('#bPrevR').innerHTML=bPrevHtml(r?thumbOf(r):'');$('#bPrevB').innerHTML=bPrevHtml(r?thumbOf(r):'')}catch(e){}}
+$('#bEntry').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#bEntry').click()}});
+$('#bEntry').addEventListener('click',async()=>{if(!result)return;
   B.mode=isLove(result)?'love':'normal';B.items=[];
   try{const same=LAST&&LAST.id===result.id&&LAST.img;const img=same?LAST.img:await bLoadImg(thumbOf(result));
     B.items.push({img,full:same?LAST.full:thumbOf(result),name:result.name,cat:result.cat,res:result,inc:true})}catch(e){}
@@ -1417,16 +1438,22 @@ function bPaint(){
   $('#bList').innerHTML=B.items.map((it,i)=>{const ok=bOk(it),r=it.res;if(it.inc&&ok)no++;
     const st=ok?`<b>RANK ${esc(r.rank)}</b>・${nf(r.power)}<br>${esc((r.comment||'').slice(0,60))}`:esc(t('bPending'));
     return `<div class="bit${it.inc?'':' off'}${B.mode==='love'?' love':''}" data-i2="${i}"><div class="bno">${it.inc&&ok?no:'–'}</div><img src="${it.full}" alt="">
-    <div class="bmid"><input class="bnm" maxlength="16" placeholder="${esc(t('bName'))}" value="${esc(it.name||'')}"><select class="bcat">${CATS.map(c=>`<option value="${c[0]}"${c[0]===it.cat?' selected':''}>${esc(L4(c[1]))}</option>`).join('')}</select>
-    <div class="bres">${st}</div><div class="bctl"><label><input type="checkbox" class="binc"${it.inc?' checked':''}>${esc(t('bInc'))}</label><button type="button" class="bup" aria-label="up">↑</button><button type="button" class="bdn" aria-label="down">↓</button><button type="button" class="bre">${esc(t('bRetake'))}</button><button type="button" class="bdel">${esc(t('bDel'))}</button></div></div></div>`}).join('');
+    <div class="bmid"><input class="bnm" maxlength="16" placeholder="${esc(t('bName'))}" value="${esc(it.name||'')}"><select class="bcat"><option value=""${it.cat?'':' selected'}>${esc(t('bAuto'))}</option>${CATS.map(c=>`<option value="${c[0]}"${c[0]===it.cat?' selected':''}>${esc(L4(c[1]))}</option>`).join('')}</select>
+    <div class="bres">${st}</div><div class="bctl">${ok?`<label><input type="checkbox" class="binc"${it.inc?' checked':''}>${esc(t('bInc'))}</label><button type="button" class="bup" aria-label="up">↑</button><button type="button" class="bdn" aria-label="down">↓</button><button type="button" class="bre">${esc(t('bRetake'))}</button>`:''}<button type="button" class="bdel">${esc(t('bDel'))}</button></div></div></div>`}).join('');
   const rest=BMAX-B.items.length;$('#bAddL').textContent=t('bAdd',{n:rest});$('#bAddL').hidden=rest<=0||B.busy;
   const pend=B.items.some(it=>!bOk(it));$('#bRun').hidden=!pend;$('#bRun').disabled=B.busy;if(!B.busy)$('#bRun').textContent=t('bRun');
   $('#bOut').hidden=B.busy||!B.items.some(bOk);
+  /* ステップ表示：2=写真を選ぶ 3=診断 4=画像を作る。今のステップのボタンだけ目立たせる */
+  const n=B.items.length,step=n<2?2:pend?3:4;
+  document.querySelectorAll('#bSteps li').forEach(li=>{const k=+li.dataset.s;li.className=k===step?'now':k<step?'done':''});
+  $('#v-batch').classList.toggle('love',B.mode==='love');
+  $('#bAddL').classList.toggle('ghost',step!==2);$('#bRun').classList.toggle('ghost',step!==3);
+  $('#bPickHint').hidden=!(n<2);$('#bPickHint').textContent=t('bPick2',{n:2-n});if(n<2)$('#bRun').disabled=true;
 }
 $('#bList').addEventListener('input',e=>{const el=e.target.closest('[data-i2]');if(!el)return;const it=B.items[+el.dataset.i2];
   if(e.target.classList.contains('bnm')){it.name=e.target.value;if(it.res){it.res=null;el.querySelector('.bres').textContent=t('bPending');$('#bRun').hidden=false}}});
 $('#bList').addEventListener('change',e=>{const el=e.target.closest('[data-i2]');if(!el)return;const it=B.items[+el.dataset.i2];
-  if(e.target.classList.contains('bcat')){it.cat=e.target.value;it.catSet=true;it.res=null;bPaint()}
+  if(e.target.classList.contains('bcat')){it.cat=e.target.value||null;it.catSet=!!e.target.value;it.res=null;bPaint()}
   else if(e.target.classList.contains('binc')){it.inc=e.target.checked;bPaint()}});
 $('#bList').addEventListener('click',e=>{if(B.busy)return;const el=e.target.closest('[data-i2]');if(!el)return;const i=+el.dataset.i2,A=B.items;
   if(e.target.closest('.bup')&&i>0){[A[i-1],A[i]]=[A[i],A[i-1]];bPaint()}
