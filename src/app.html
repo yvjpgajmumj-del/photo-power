@@ -250,7 +250,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 .bres{font-size:12.5px;line-height:1.5;color:var(--mut);word-break:break-all}.bres b{color:var(--cy)}
 .bctl{display:flex;flex-wrap:wrap;gap:6px}.bctl label{white-space:nowrap}.bctl input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--cy)}.bctl button,.bctl label{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 12.5px var(--f);display:inline-flex;align-items:center;gap:4px}
 .badd{display:flex;margin:4px 0 12px}.bout{margin-top:16px}.bf{display:block;margin:0 0 10px;font-size:13px;color:var(--mut)}.bf input{display:block;width:100%;margin-top:4px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#0b1724;color:inherit;font:500 15px var(--f);padding:4px 10px;box-sizing:border-box}
-.bimgs #bImgs{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}.bimgs #bImgs img{width:100%;border-radius:10px}.bhint{font-size:12.5px;color:var(--mut)}
+.bimgs #bImgs{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}.bimgs #bImgs img{width:100%;border-radius:10px;display:block}.bimgs .bone .btn{margin-top:6px;min-height:40px;font-size:14px}.bhint{font-size:12.5px;color:var(--mut)}
 .modal{position:fixed;inset:0;background:rgba(3,8,14,.92);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .modal.on{display:flex}
 .mbox{max-width:420px;width:100%;max-height:100%;overflow:auto;text-align:center}
@@ -506,7 +506,8 @@ const D={
  bMake:['画像を作る','Make images','制作图片','이미지 만들기'],
  bNeed2:['2枚以上の結果を「載せる」にしてください','Include at least 2 results','请至少放入2个结果','결과를 2개 이상 넣어 주세요'],
  bShareAll:['まとめて共有','Share all','全部分享','모두 공유'],
- bSaveAll:['⬇ 全部保存','⬇ Save all','⬇ 全部保存','⬇ 모두 저장'],
+ bSaveAll:['⬇ 全部保存（ZIP）','⬇ Save all (ZIP)','⬇ 全部保存（ZIP）','⬇ 모두 저장（ZIP）'],
+ bSaveOne:['⬇ {n}枚目を保存','⬇ Save #{n}','⬇ 保存第{n}张','⬇ {n}번째 저장'],
  bImgHint:['画像は1枚ずつ長押しでも保存できます。左から順に投稿してください。','You can also long-press each image to save. Post them in order.','也可以长按逐张保存。请按顺序发布。','이미지를 길게 눌러 한 장씩 저장할 수도 있어요. 순서대로 올려 주세요.'],
  bSwipe:['選んだら横にスワイプ →','Pick one, then swipe →','选好后向右滑 →','골랐으면 옆으로 넘겨 →'],
  bLoveOf:['{n}からの恋愛相談','Love advice from {n}','来自{n}的恋爱咨询','{n}의 연애 상담'],
@@ -1530,11 +1531,23 @@ async function bImages(list){
 $('#bMake').addEventListener('click',async()=>{const list=B.items.filter(it=>it.inc&&bOk(it));if(list.length<2){toast(t('bNeed2'));return}
   $('#bMake').disabled=true;try{const cs=await bImages(list);ev('bimg');
     bBlobs=await Promise.all(cs.map(c=>new Promise(ok=>c.toBlob(b=>ok(b),'image/png'))));
-    $('#bImgs').innerHTML='';cs.forEach(c=>{const im=new Image();im.src=c.toDataURL('image/png');im.alt='';$('#bImgs').appendChild(im)});
+    $('#bImgs').innerHTML='';cs.forEach((c,i)=>{const w=document.createElement('div');w.className='bone';const im=new Image();im.src=c.toDataURL('image/png');im.alt='';const bt=document.createElement('button');bt.type='button';bt.className='btn ghost';bt.dataset.dl=i;bt.textContent=t('bSaveOne',{n:i+1});w.append(im,bt);$('#bImgs').appendChild(w)});
     let can=false;try{const fs=bBlobs.map((b,i)=>new File([b],`photopower_${i+1}.png`,{type:'image/png'}));can=!!(navigator.canShare&&navigator.canShare({files:fs}))}catch(e){}
     $('#bShareAll').hidden=!can;$('#bImgM').classList.add('on')}catch(e){toast(t('imgFail'))}finally{$('#bMake').disabled=false}});
 $('#bShareAll').addEventListener('click',async()=>{try{const fs=bBlobs.map((b,i)=>new File([b],`photopower_${i+1}.png`,{type:'image/png'}));await navigator.share({files:fs})}catch(e){}});
-$('#bSaveAll').addEventListener('click',async()=>{for(let i=0;i<bBlobs.length;i++){saveBlob(bBlobs[i],`photopower_${i+1}.png`);await new Promise(ok=>setTimeout(ok,350))}ev('save')});
+/* 全部保存：1つのZIPにまとめて1回でダウンロード（PCのブラウザは続けての複数ダウンロードを止めるため）。ZIPは無圧縮で自前で作る */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+async function makeZip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){const d=new Uint8Array(await f.blob.arrayBuffer()),nm=enc.encode(f.name),crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length}
+  const cs=cen.reduce((p,q)=>p+q.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
+$('#bSaveAll').addEventListener('click',async()=>{try{const z=await makeZip(bBlobs.map((b,i)=>({name:`photopower_${i+1}.png`,blob:b})));saveBlob(z,'photopower.zip');ev('save')}catch(e){toast(t('imgFail'))}});
+$('#bImgs').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;const i=+b.dataset.dl;if(bBlobs[i]){saveBlob(bBlobs[i],`photopower_${i+1}.png`);ev('save')}});
 (async()=>{await initStore();applyLang();await status(1);restoreDraft();tipPaint();if(!S.offline&&CARDS.length&&!ls.get('pp_bk'))backup()})();
 }
 </script>
