@@ -384,7 +384,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 </section>
 
 </div>
-<div class="modal" id="modal"><div class="mbox"><img id="shareImg" alt=""><button class="btn" id="snsBtn" hidden data-i="snsPost"></button><p data-i="saveHint"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
+<div class="modal" id="modal"><div class="mbox"><img id="shareImg" alt=""><button class="btn" id="snsBtn" hidden data-i="snsPost"></button><button class="btn ghost" id="dlBtn" data-i="dlImg"></button><p data-i="saveHint"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
 <div class="modal" id="helpM"><div class="mbox help" id="helpBox"></div></div>
 <div class="modal" id="limit"><div class="mbox">
   <h2 style="margin:0 0 4px;font-size:20px" id="limT"></h2>
@@ -439,6 +439,7 @@ const D={
  qLoveS:['写真が上から目線でアドバイスしてきます','Your photo lectures you on love','照片会居高临下地指点你','사진이 위에서 내려다보며 조언해요'],
  qBat:['写真の戦闘力を測る','Measure your photo\'s power','测量照片的战斗力','사진의 전투력 측정'],
  qBatS:['POWER値・ランク・必殺技が出ます','Get a POWER score, rank and special move','得出战斗力、等级和必杀技','POWER 값·랭크·필살기가 나와요'],
+ dlImg:['⬇ 画像を保存','⬇ Save image','⬇ 保存图片','⬇ 이미지 저장'],
  qSafe:['🔒 写真は端末から送信されません・登録不要','🔒 Your photo never leaves your device · No sign-up','🔒 照片不会上传到服务器・无需注册','🔒 사진은 기기 밖으로 전송되지 않아요・가입 불필요'],
  qSam:['写真がなくてもOK → サンプルで試す','No photo? Try a sample','没有照片？用示例试试','사진이 없어도 OK → 샘플로 체험'],
  modeL:['診断モード','Scan mode','诊断模式','진단 모드'],
@@ -798,7 +799,7 @@ async function status(pv){
   $('#foot').hidden=S.offline;paint();
 }
 function paint(){
-  $('#leftTxt').innerHTML=esc(t('left',{n:'§'})).replace('§',`<b>${S.left==null?'-':S.left}</b>`)+(S.credits>0?'<br>'+esc(t('premLeft',{n:S.credits})):'');
+  /* AIコメントの残り回数は表に出さない（回数制限は裏側でだけ使う） */$('#leftTxt').innerHTML=S.credits>0?esc(t('premLeft',{n:S.credits})):'';$('#leftTxt').hidden=!(S.credits>0);
   {const prod=/(^|\.)photopower\.jp$/.test(location.hostname);$('#prevTag').hidden=!S.offline||prod;$('#reset').hidden=!S.offline||prod}
   $('#pmBox').hidden=!(S.credits>0);$('#pmTxt').textContent=t('pmSub',{n:S.credits});
   if(S.credits>0&&S.left===0)$('#pm').checked=true;
@@ -972,7 +973,8 @@ function analyze(im,cat,best,pm){
   let ed=0;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;ed+=Math.abs(Lm[i+1]-Lm[i-1])+Math.abs(Lm[i+N]-Lm[i-N])}
   ed/=(N-2)*(N-2);
   let rnd=h||1;const R=()=>{rnd^=rnd<<13;rnd^=rnd>>>17;rnd^=rnd<<5;return((rnd>>>0)%1000)/1000};
-  const cl=v=>Math.max(5,Math.min(99,Math.round(v)));
+  /* 85を超えたら伸びを緩やかにする（99に張り付くのを防ぐ。12/11調整） */
+  const cl=v=>{v=v>85?85+14*(1-Math.exp(-(v-85)/20)):v;return Math.max(5,Math.min(99,Math.round(v)))};
   const bo=BONUS[cat]||{};
   const nb=Math.max(0,Math.min(1,(95-m)/60)); /* 暗い写真（夜景など）の補正 */
   const st={atk:cl(sd/75*65+ed/40*25+R()*14-4+(bo.atk||0)+nb*10),def:cl(35+(1-Math.abs(m-128)/128)*45+R()*16-4+(bo.def||0)+nb*22),
@@ -1080,7 +1082,7 @@ function renderCard(r,anim){
   <div class="stats">${SL.map(k=>`<div class="st${isLove(r)?' lv':''}"><span>${esc(statL(k,r))}</span><div class="bar"><i data-w="${r.stats[k]}"></i></div><b>${r.stats[k]}</b></div>`).join('')}</div>
   ${whyHtml(r)}
   <div class="abl"><small>${t('sp')}</small>${isLove(r)?`<p>${esc(lmvOf(r))}</p>`:`<p>${esc(tw[0])}</p>${r.tt?`<div class="fl">${esc(quote(tw[1]))}</div><div class="who">${dash()}${esc(whoOf(r))}</div>`:`<span>${esc(tw[1])}</span>`}`}</div>
-  ${r.comment?`<div class="cmt${r.md==='love'?' love':''}"><small>${r.md==='love'?esc(t('modeLove')):r.pm?'PREMIUM SCAN COMMENT':'SCAN COMMENT'}</small>${esc(r.comment)}${r.cl===1?`<i class="ln">${esc(t('localNote'))}</i>`:''}</div>`:''}</div>`;
+  ${r.comment?`<div class="cmt${r.md==='love'?' love':''}"><small>${r.md==='love'?esc(t('modeLove')):r.pm?'PREMIUM SCAN COMMENT':'SCAN COMMENT'}</small>${esc(r.comment)}</div>`:''}</div>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
   if(anim){const el=$('#pwN'),t0=performance.now(),Dd=1200;
     const f=x=>{const p=Math.min(1,(x-t0)/Dd),e=1-Math.pow(1-p,3);el.textContent=nf(Math.round(r.power*e));if(p<1)requestAnimationFrame(f)};
@@ -1256,9 +1258,12 @@ async function shareImg(r){
   break}
   return c;
 }
+let dlBlob=null,dlName='photo-power.png';
+function saveBlob(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+$('#dlBtn').addEventListener('click',()=>{if(dlBlob){saveBlob(dlBlob,dlName);ev('save')}});
 async function openShare(btn,make,fname){if(!result)return;btn.disabled=true;
   try{const c=await make(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;
-    c.toBlob(b=>{try{if(b){const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false}}}catch(e){}},'image/png');
+    dlBlob=null;dlName=fname;c.toBlob(b=>{try{if(b){dlBlob=b;const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false}}}catch(e){}},'image/png');
     $('#modal').classList.add('on')}catch(e){toast(t('imgFail'))}
   btn.disabled=false}
 $('#share').addEventListener('click',()=>openShare($('#share'),shareImg,'photo-power.png'));
