@@ -248,7 +248,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 .bit.love .bno{background:#ff8fc2}.bit img{flex:none;width:90px;height:62px;object-fit:cover;border-radius:10px}.bpos{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}.bpos input{flex:1;accent-color:#ff8fc2}
 .btpl{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}.btpl button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 13px var(--f)}
 .bchk{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13.5px;color:var(--mut)}.bchk input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--cy)}
-#bVideo{margin-top:10px}.bvid video{width:100%;max-height:60vh;border-radius:10px;background:#000;display:block;margin:0 0 12px}
+#bVideo{margin-top:10px}.blen{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:13px;color:var(--mut)}.blen button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 13px var(--f)}.blen button[aria-pressed="true"]{border-color:var(--cy);color:var(--cy)}.bvid video{width:100%;max-height:60vh;border-radius:10px;background:#000;display:block;margin:0 0 12px}
 .bmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.bmid input,.bmid select{width:100%;min-height:36px;border-radius:9px;border:1px solid var(--line);background:#0b1724;color:inherit;font:500 14px var(--f);padding:4px 8px;box-sizing:border-box}
 .bres{font-size:12.5px;line-height:1.5;color:var(--mut);word-break:break-all}.bres b{color:var(--cy)}
 .bctl{display:flex;flex-wrap:wrap;gap:6px}.bctl label{white-space:nowrap}.bctl input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--cy)}.bctl button,.bctl label{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 12.5px var(--f);display:inline-flex;align-items:center;gap:4px}
@@ -409,6 +409,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
     <div class="btpl" id="bTpl"></div>
     <label class="bchk"><input type="checkbox" id="bRankOn" checked><span data-i="bRankOn"></span></label>
     <button class="btn" id="bMake" data-i="bMake"></button>
+    <div class="blen" id="bLen"><span data-i="bLenL"></span><button type="button" data-l="0" aria-pressed="true" data-i="bLenAuto"></button><button type="button" data-l="15">15秒</button><button type="button" data-l="30">30秒</button></div>
     <button class="btn ghost" id="bVideo" data-i="bVideo"></button><p class="bhint" id="bVidHint" hidden></p>
   </div>
 </section>
@@ -503,6 +504,8 @@ const D={
  bVidWebm:['このブラウザはMP4で保存できないため、WebM形式になります。TikTokやインスタに投稿するなら、スマホのブラウザで作るのがおすすめです。','This browser can’t record MP4, so the video is WebM. For TikTok/Instagram, making it on your phone is recommended.','此浏览器无法保存MP4，将保存为WebM。发布到TikTok/Instagram建议用手机浏览器制作。','이 브라우저는 MP4로 저장할 수 없어 WebM 형식이 돼요. 틱톡・인스타에 올리려면 스마트폰 브라우저로 만드는 걸 추천해요.'],
  bVidNo:['このブラウザは動画の作成に対応していません。画像の保存をご利用ください。','This browser can’t make videos. Please save the images instead.','此浏览器不支持制作视频，请保存图片。','이 브라우저는 영상 만들기를 지원하지 않아요. 이미지 저장을 이용해 주세요.'],
  bVidHint:['音は入っていません。TikTokやインスタで好きな音源を付けて投稿してください。','No sound included. Add music in TikTok or Instagram.','视频没有声音，请在TikTok或Instagram添加音乐。','소리는 없어요. 틱톡이나 인스타에서 음원을 붙여 올려 주세요.'],
+ bLeft:['（あと約{n}秒）',' (about {n}s left)','（约剩{n}秒）','（약 {n}초 남음）'],
+ bLenL:['動画の長さ','Length','视频长度','영상 길이'],bLenAuto:['おまかせ','Auto','自动','자동'],
  bStep1:['モード','Mode','模式','모드'],bStep2:['写真を選ぶ','Photos','选照片','사진'],bStep3:['診断','Scan','诊断','진단'],bStep4:['画像を作る','Make','制作','만들기'],
  bPick2:['写真をあと{n}枚以上選んでください（2〜5枚）','Pick {n} more photo(s) (2–5 total)','请再选{n}张以上（共2〜5张）','사진을 {n}장 이상 더 골라 주세요（2〜5장）'],
  bTitle:['「好きな数字を選んで」画像を作る','Make a “Pick a number” carousel','制作「选一个数字」图片','「숫자를 골라」 이미지 만들기'],
@@ -999,7 +1002,7 @@ async function seeImage(im){
     const v=o.score*(WEAK[o.label]||1);if(!cs[g]||cs[g]<v)cs[g]=v}
   const top=Object.keys(cs).sort((a,b)=>cs[b]-cs[a])[0],cat=top&&cs[top]>=.35?top:null;
   /* 切り取りの目安：いちばん大きく写っている物の、上寄り（顔がありやすい位置） */
-  let focus=null;{const cand=os.filter(o=>OBJ_CAT[o.label]).sort((a,b)=>area(b)*b.score-area(a)*a.score)[0];if(cand&&cand.boxRaw){const[bx,by,bw,bh]=cand.boxRaw;focus={x:Math.min(1,Math.max(0,bx+bw/2)),y:Math.min(1,Math.max(0,by+bh*.3))}}}
+  let focus=null;{const cand=os.filter(o=>OBJ_CAT[o.label]).sort((a,b)=>area(b)*b.score-area(a)*a.score)[0];if(cand&&cand.boxRaw){const[bx,by,bw,bh]=cand.boxRaw;focus={x:Math.min(1,Math.max(0,bx+bw/2)),y:Math.min(1,Math.max(0,by+bh*.2))}}}
   return{labels,cat,focus};
 }
 function startSeeing(){
@@ -1462,9 +1465,9 @@ function bPaint(){
   let no=0;
   $('#bList').innerHTML=B.items.map((it,i)=>{const ok=bOk(it),r=it.res;if(it.inc&&ok)no++;
     const st=ok?`<b>RANK ${esc(r.rank)}</b>・${nf(r.power)}<br>${esc((r.comment||'').slice(0,60))}`:esc(t('bPending'));
-    return `<div class="bit${it.inc?'':' off'}${B.mode==='love'?' love':''}" data-i2="${i}"><div class="bno">${it.inc&&ok?no:'–'}</div><img src="${it.full}" alt="" class="bth" style="object-position:${Math.round((it.fx??.5)*100)}% ${Math.round((it.fy??.4)*100)}%">
+    return `<div class="bit${it.inc?'':' off'}${B.mode==='love'?' love':''}" data-i2="${i}"><div class="bno">${it.inc&&ok?no:'–'}</div><img src="${it.full}" alt="" class="bth" style="object-position:${Math.round((it.fx??.5)*100)}% ${Math.round((it.fy??.3)*100)}%">
     <div class="bmid"><input class="bnm" maxlength="16" placeholder="${esc(t('bName'))}" value="${esc(it.name||'')}"><select class="bcat"><option value=""${it.cat?'':' selected'}>${esc(t('bAuto'))}</option>${CATS.map(c=>`<option value="${c[0]}"${c[0]===it.cat?' selected':''}>${esc(L4(c[1]))}</option>`).join('')}</select>
-    <div class="bres">${st}</div>${ok?`<label class="bpos"><span>${esc(t('bPos'))}</span><input type="range" class="bposr" min="0" max="100" value="${Math.round((it.fy??.4)*100)}"></label>`:''}<div class="bctl">${ok?`<label><input type="checkbox" class="binc"${it.inc?' checked':''}>${esc(t('bInc'))}</label><button type="button" class="bup" aria-label="up">↑</button><button type="button" class="bdn" aria-label="down">↓</button><button type="button" class="bre">${esc(t('bRetake'))}</button>`:''}<button type="button" class="bdel">${esc(t('bDel'))}</button></div></div></div>`}).join('');
+    <div class="bres">${st}</div>${ok?`<label class="bpos"><span>${esc(t('bPos'))}</span><input type="range" class="bposr" min="0" max="100" value="${Math.round((it.fy??.3)*100)}"></label>`:''}<div class="bctl">${ok?`<label><input type="checkbox" class="binc"${it.inc?' checked':''}>${esc(t('bInc'))}</label><button type="button" class="bup" aria-label="up">↑</button><button type="button" class="bdn" aria-label="down">↓</button><button type="button" class="bre">${esc(t('bRetake'))}</button>`:''}<button type="button" class="bdel">${esc(t('bDel'))}</button></div></div></div>`}).join('');
   const rest=BMAX-B.items.length;$('#bAddL').textContent=t('bAdd',{n:rest});$('#bAddL').hidden=rest<=0||B.busy;
   const pend=B.items.some(it=>!bOk(it));$('#bRun').hidden=!pend;$('#bRun').disabled=B.busy;if(!B.busy)$('#bRun').textContent=t('bRun');
   $('#bOut').hidden=B.busy||!B.items.some(bOk);
@@ -1493,7 +1496,8 @@ $('#bRe').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
   try{const p=await bReadFile(f);Object.assign(it,p,{res:null,cat:it.catSet?it.cat:null});bPaint()}catch(x){toast(t('imgLoad'))}});
 async function bScanOne(it,best){
   let seen=[];let cat=it.catSet?it.cat:null;
-  if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),20000))]);if(r){seen=r.labels||[];if(!cat&&r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat;if(r.focus&&!it.posSet){it.fx=r.focus.x;it.fy=r.focus.y}}}catch(e){}}
+  if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),20000))]);if(r){seen=r.labels||[];if(!cat&&r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat;if(r.focus&&!it.posSet){const iw=it.img.naturalWidth||it.img.width,ih=it.img.naturalHeight||it.img.height,k=Math.max(900/iw,620/ih),rh=620/(ih*k),rw=900/(iw*k);
+      const pos=(f,q)=>q>=.999?.5:Math.min(1,Math.max(0,(f-q/2)/(1-q)));it.fx=pos(r.focus.x,rw);it.fy=pos(r.focus.y,rh)}}}catch(e){}}
   cat=cat||it.cat||'other';it.cat=cat;const cl=CATS.find(c=>c[0]===cat);
   const name=((it.name||'').trim()||(cat==='other'||!cl?t('autoOther'):t('autoName',{c:L4(cl[1])}))).slice(0,16);it.name=name;
   const res=analyze(it.img,cat,best,false);let j={status:0};
@@ -1509,7 +1513,7 @@ async function bScanOne(it,best){
 }
 $('#bRun').addEventListener('click',async()=>{if(B.busy)return;const todo=B.items.filter(it=>!bOk(it));if(!todo.length)return;
   B.busy=true;bPaint();ev('scan');const best=load().reduce((p,q)=>Math.max(p,q.power),0);
-  for(let k=0;k<todo.length;k++){$('#bRun').textContent=t('bRunning',{i:k+1,n:todo.length});try{await bScanOne(todo[k],best)}catch(e){}}
+  const T0=performance.now();for(let k=0;k<todo.length;k++){const per=k?(performance.now()-T0)/k:15000,left=Math.max(1,Math.round(per*(todo.length-k)/1000));$('#bRun').textContent=t('bRunning',{i:k+1,n:todo.length})+t('bLeft',{n:left});try{await bScanOne(todo[k],best)}catch(e){}}
   B.busy=false;try{scheduleBackup()}catch(e){}paint();bPaint();ev('res');
   setTimeout(()=>{try{$('#bOut').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},50)});
 /* ---- 4:5の画像づくり ---- */
@@ -1523,7 +1527,7 @@ function bBase(x,W,H,lv){const main=lv?'#ff8fc2':'#5fd3c4';const g=x.createLinea
 function bPill(x,s,cx,y,main,F){x.font='700 34px '+F;const w=x.measureText(s).width+56;x.fillStyle=main==='#ff8fc2'?'rgba(255,143,194,.14)':'rgba(95,211,196,.12)';x.strokeStyle=main;x.lineWidth=2.5;
   x.beginPath();x.roundRect(cx-w/2,y-34,w,60,30);x.fill();x.stroke();x.fillStyle=main;x.textAlign='center';x.fillText(s,cx,y+8)}
 function bPhoto(x,im,PX,PY,PW,PH,R,fx,fy){x.save();x.beginPath();x.roundRect(PX,PY,PW,PH,R);x.clip();const k=Math.max(PW/im.width,PH/im.height),dw=im.width*k,dh=im.height*k;
-  x.drawImage(im,PX+(PW-dw)*(fx??.5),PY+(PH-dh)*(fy??.4),dw,dh);x.restore()}
+  x.drawImage(im,PX+(PW-dw)*(fx??.5),PY+(PH-dh)*(fy??.3),dw,dh);x.restore()}
 async function bImages(list){
   const F=getComputedStyle(document.documentElement).getPropertyValue('--f'),CP='"Chakra Petch"',W=1080,H=1350,lv=B.mode==='love',mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
   try{await Promise.all([document.fonts.load('900 64px '+F,'あ'),document.fonts.load('700 100px '+CP,'0123456789')]);await document.fonts.ready}catch(e){}
@@ -1595,7 +1599,8 @@ $('#bVideo').addEventListener('click',async()=>{const list=B.items.filter(it=>it
   if(!mime||!V.captureStream){toast(t('bVidNo'));return}
   const btn=$('#bVideo');btn.disabled=true;$('#bMake').disabled=true;
   try{const slides=await bImages(list),x=V.getContext('2d'),lv=B.mode==='love',main=lv?'#ff8fc2':'#5fd3c4',CP='"Chakra Petch"';
-    const dur=slides.map((s,i)=>i===0?3000:i===slides.length-1?3000:($('#bRankOn').checked&&i===slides.length-2)?3800:2800),total=dur.reduce((p,q)=>p+q,0),starts=[];{let a=0;for(const d of dur){starts.push(a);a+=d}}
+    const wt=slides.map((s,i)=>i===0||i===slides.length-1?1.1:($('#bRankOn').checked&&i===slides.length-2)?1.35:1),LEN=+((document.querySelector('#bLen [aria-pressed="true"]')||{}).dataset||{}).l||0,
+      base=LEN?LEN*1000/wt.reduce((p,q)=>p+q,0):2800,dur=wt.map(w=>Math.round(w*base)),total=dur.reduce((p,q)=>p+q,0),starts=[];{let a=0;for(const d of dur){starts.push(a);a+=d}}
     const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,lv?'#3a1830':'#173247');g.addColorStop(.6,'#0b1724');g.addColorStop(1,'#08121c');
     const SW=1000,SH=1250,SX=40,SY=290;
     const frame=ms=>{let i=starts.length-1;while(i>0&&ms<starts[i])i--;const u=ms-starts[i],TR=350;x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,1080,1920);
@@ -1614,6 +1619,7 @@ $('#bVideo').addEventListener('click',async()=>{const list=B.items.filter(it=>it
     let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([bVidBlob],bVidName,{type})]}))}catch(e){}$('#bVidShare').hidden=!can;
     ev('bvid');$('#bVidM').classList.add('on')}
   catch(e){toast(t('bVidNo'))}finally{btn.disabled=false;$('#bMake').disabled=false;btn.textContent=t('bVideo')}});
+$('#bLen').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;document.querySelectorAll('#bLen [data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('#bVidSave').addEventListener('click',()=>{if(bVidBlob){saveBlob(bVidBlob,bVidName);ev('save')}});
 $('#bVidShare').addEventListener('click',async()=>{try{await navigator.share({files:[new File([bVidBlob],bVidName,{type:bVidBlob.type})]})}catch(e){}});
 (async()=>{await initStore();applyLang();await status(1);restoreDraft();tipPaint();if(!S.offline&&CARDS.length&&!ls.get('pp_bk'))backup()})();
