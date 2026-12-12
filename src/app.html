@@ -684,6 +684,9 @@ const D={
  pmUse:['プレミアムSCANを使う','Use Premium SCAN','使用高级SCAN','프리미엄 SCAN 사용'],
  pmSub:['残り{n}回・特別演出／超レアTITLE抽選／詳しいコメント','{n} left · special effects, ultra-rare TITLE draw, detailed comment','剩余{n}次・特别演出／超稀有TITLE抽选／详细评语','{n}회 남음・특별 연출／초레어 TITLE 추첨／상세 코멘트'],
  scanning:['SCAN中','SCANNING','SCAN中','SCAN 중'],
+ pwH:['POWER値の決まり方','How POWER is calculated','POWER值的计算方式','POWER 값이 정해지는 방식'],
+ pwX1:['写真の明るさ・色・輪郭などから計算します。同じ写真・同じジャンルなら、何度SCANしても同じ数値です。','It is calculated from the brightness, colors and edges of the photo. The same photo with the same genre always gives the same value.','根据照片的亮度、色彩和轮廓等计算。同一张照片、同一类别，无论SCAN多少次数值都相同。','사진의 밝기・색・윤곽 등으로 계산해요. 같은 사진・같은 장르라면 몇 번 SCAN해도 같은 값이에요.'],
+ pwX2:['ジャンルによって伸びやすい能力が変わるため、同じ写真でもジャンルを変えるとPOWER値が変わります。','Each genre boosts different stats, so changing the genre changes the POWER of the same photo.','不同类别擅长的能力不同，所以同一张照片换了类别，POWER值也会变化。','장르마다 잘 오르는 능력이 달라서, 같은 사진이라도 장르를 바꾸면 POWER 값이 달라져요.'],
  ph0:['形状を解析中…','Analyzing shapes…','正在解析形状…','형태 분석 중…'],ph1:['色彩エネルギーを測定中…','Measuring color energy…','正在测量色彩能量…','색채 에너지 측정 중…'],
  ph2:['属性を判定中…','Detecting attribute…','正在判定属性…','속성 판정 중…'],ph3:['POWER値を算出中…','Calculating POWER…','正在计算POWER值…','POWER 수치 산출 중…'],
  ph4:['解析結果を受信中…','Receiving results…','正在接收解析结果…','분석 결과 수신 중…'],
@@ -1361,6 +1364,7 @@ $('#copy').addEventListener('click',async()=>{if(!result)return;
 /* ===== ヘルプ（ランクとレアリティ） ===== */
 function openHelp(){
   $('#helpBox').innerHTML=`<h2>${esc(t('helpT'))}</h2>
+  <h3>${esc(t('pwH'))}</h3><div class="hx">${esc(t('pwX1'))}</div><div class="hx">${esc(t('pwX2'))}</div>
   <h3>${esc(t('rankH'))}</h3><div class="rtab">${RANKS.slice().reverse().map(r=>`<div style="--rc:${r[2]}"><b>${r[1]}</b><span>${r[0]?nf(r[0])+'+':'0+'}</span><i>${esc(nick(r[1]))}</i></div>`).join('')}</div>
   <h3>${esc(t('rarH'))}</h3>${RORD.map((k,i)=>`<div class="rr" style="--tc:${RAR[k][0]}"><b><i class="${k==='MYTHIC'?'rb':''}">${stars(k)}</i>${esc(rName(k))}<em>${esc(t('approx',{p:RAR[k][3]}))}</em></b><span>${esc(t('r'+(i+1)))}</span></div>`).join('')}<div class="hx" style="color:var(--bt)">${esc(t('pmOdds'))}</div>
   <h3>${esc(t('spH'))}</h3><div class="hx"><b style="color:var(--od)">OVERDRIVE</b>　${esc(t('odX'))}</div><div class="hx"><b style="color:var(--bt)">${esc(t('bt'))}</b>　${esc(t('btX'))}</div>
