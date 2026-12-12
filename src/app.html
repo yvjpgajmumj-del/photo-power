@@ -1112,7 +1112,8 @@ async function seeImage(im){
   const cs={};for(const o of os){const g=OBJ_CAT[o.label];if(!g)continue;if(g==='person'&&(o.score<.5||area(o)<.06))continue;
     /* 写真の一部に小さく写っただけの物（湖に浮かぶボートなど）ではジャンルを決めない */
     if(g!=='person'&&area(o)<.05)continue;
-    const v=o.score*(WEAK[o.label]||1);if(!cs[g]||cs[g]<v)cs[g]=v}
+    /* 大きく写った動物は、自信が低め（0.22以上）でも動物と決める（グレーの丸っこい猫などで自信が下がりやすいため） */
+    let v=o.score*(WEAK[o.label]||1);if(g==='animal'&&o.score>=.22&&area(o)>=.15)v=Math.max(v,.35);if(!cs[g]||cs[g]<v)cs[g]=v}
   const top=Object.keys(cs).sort((a,b)=>cs[b]-cs[a])[0];let cat=top&&cs[top]>=.35?top:null;
   /* 大きく写った物がなく、上の方が空っぽい（明るい・青っぽい・のっぺり）横長の写真は「風景」とみなす */
   if(!cat&&!os.some(o=>area(o)>=.05&&OBJ_CAT[o.label]!=='thing'||area(o)>=.15)&&c.width>=c.height*1.05){
