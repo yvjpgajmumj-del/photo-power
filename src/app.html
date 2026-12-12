@@ -117,7 +117,7 @@ h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:
 .lnk{color:var(--mut);text-decoration:underline;font-size:12px;min-height:36px;display:block;margin:6px auto 0}
 .foot{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:6px}.foot a{color:var(--mut);font-size:12px;min-height:36px;display:flex;align-items:center}
 /* 改行：最後の行が1文字だけにならないように（短い見出し・ラベルは行の長さをそろえる） */
-.why b,.why span,.theme b,.theme span,.exmv,.pfut div,.pwhy div,.cm,.pcm{text-wrap:pretty}
+.why span,.exmv,.pfut div,.pwhy div,.cm,.pcm{text-wrap:pretty}.why b,.theme b,.theme span{text-wrap:balance}
 .pfut div{display:flex;gap:8px}.pfut span{flex:none}
 .cathint{margin:8px 0 0;text-align:center;font-size:13px;font-weight:700;color:#ffd35a}
 .prev{position:relative;border-radius:16px;overflow:hidden;background:var(--panel);aspect-ratio:1/1}
@@ -472,7 +472,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 
 </div>
 <div class="modal" id="bVidM"><div class="mbox bvid"><video id="bVid" controls playsinline muted loop></video><button class="btn" id="bVidShare" data-i="bVidShare" hidden></button><button class="btn ghost" id="bVidSave" data-i="bVidSave"></button><p class="bhint" id="bVidNote"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
-<div class="modal" id="bImgM"><div class="mbox bimgs"><div id="bImgs"></div><button class="btn" id="bShareAll" data-i="bShareAll" hidden></button><button class="btn ghost" id="bSaveAll" data-i="bSaveAll"></button><p class="bhint" data-i="bImgHint"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
+<div class="modal" id="bImgM"><div class="mbox bimgs"><div id="bImgs"></div><button class="btn" id="bShareAll" data-i="bShareAll" hidden></button><button class="btn ghost" id="bSaveAll" data-i="bSaveAll"></button><button class="btn ghost" id="bToVid" data-i="bToVid"></button><p class="bhint" data-i="bImgHint"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
 <div class="modal" id="modal"><div class="mbox"><img id="shareImg" alt=""><button class="btn" id="snsBtn" hidden data-i="snsPost"></button><button class="btn ghost" id="dlBtn" data-i="dlImg"></button><p data-i="saveHint"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
 <div class="modal" id="helpM"><div class="mbox help" id="helpBox"></div></div>
 <div class="modal" id="limit"><div class="mbox">
@@ -518,7 +518,7 @@ const D={
  tag:['あなたの写真に、力を。','Give your photos power.','让你的照片拥有力量。','당신의 사진에 힘을.'],
  scanH:['写真を選んで戦闘力を測る','SCAN a photo','SCAN照片','사진 SCAN하기'],
  left:['本日のAIコメント 残り {n} / 3（SCANは何回でも無料）','AI comments left today: {n} / 3 (SCANs are unlimited)','今日AI评语剩余 {n} / 3（SCAN不限次数）','오늘 남은 AI 코멘트 {n} / 3 (SCAN은 무제한)'],
- seeing:['AIが写っている物を確認中…（5秒ほど・写真は送信されません）','AI is checking what is in the photo... (not uploaded)','AI正在识别照片内容…（照片不会上传）','AI가 사진 속 물체를 확인 중… (사진은 전송되지 않아요)'],
+ seeing:['AIが写っている物を確認中…','AI is checking what is in the photo... (not uploaded)','AI正在识别照片内容…（照片不会上传）','AI가 사진 속 물체를 확인 중… (사진은 전송되지 않아요)'],
  seen:['AIの見立て：{x}','AI sees: {x}','AI判断：{x}','AI 판단: {x}'],
  seenOther:['ジャンルは「その他」にしました（下で変えられます）','Genre set to "Other" (you can change it below)','类别已设为「其他」（可在下方更改）','장르를 「기타」로 했어요（아래에서 바꿀 수 있어요）'],
  catHint:['ジャンルを選ぶとSCANできます','Pick a genre to start the SCAN','选择类别后即可SCAN','장르를 고르면 SCAN할 수 있어요'],
@@ -626,6 +626,7 @@ const D={
  bSaveAll:['⬇ 全部保存（ZIP）','⬇ Save all (ZIP)','⬇ 全部保存（ZIP）','⬇ 모두 저장（ZIP）'],
  bSaveOne:['⬇ {n}枚目を保存','⬇ Save #{n}','⬇ 保存第{n}张','⬇ {n}번째 저장'],
  bImgHint:['画像は1枚ずつ長押しでも保存できます。左から順に投稿してください。','You can also long-press each image to save. Post them in order.','也可以长按逐张保存。请按顺序发布。','이미지를 길게 눌러 한 장씩 저장할 수도 있어요. 순서대로 올려 주세요.'],
+ bToVid:['🎬 この内容で動画も作る（9:16）','🎬 Make a video from these (9:16)','🎬 用这些内容制作视频（9:16）','🎬 이 내용으로 동영상도 만들기（9:16）'],
  bVidQ:['気になる番号をコメントしてね','Comment the number you like','在评论里写下你选的数字','마음에 드는 번호를 댓글로 남겨 줘'],
  bSwipe:['選んだら横にスワイプ →','Pick one, then swipe →','选好后向右滑 →','골랐으면 옆으로 넘겨 →'],
  bLoveOf:['{n}からの恋愛相談','Love advice from {n}','来自{n}的恋爱咨询','{n}의 연애 상담'],
@@ -1055,7 +1056,7 @@ const ev=e=>{if(S.offline||navigator.webdriver)return;try{fetch('/api/ev',{metho
 /* ===== 端末内の画像認識（写真は外に送らない。認識した物の名前だけを使う。読み込めなければ何もしない） =====
    使用ライブラリ：Human (c) Vladimir Mandic, MIT License（物体検出モデル CenterNet / COCO 80種） */
 const HB=window.__hb||'https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/';
-const COCO={"person":["人","人","사람"],"bicycle":["自転車","自行车","자전거"],"car":["車","汽车","자동차"],"motorcycle":["バイク","摩托车","오토바이"],"airplane":["飛行機","飞机","비행기"],"bus":["バス","公交车","버스"],"train":["電車","火车","기차"],"truck":["トラック","卡车","트럭"],"boat":["船","船","배"],"traffic light":["信号機","红绿灯","신호등"],"fire hydrant":["消火栓","消防栓","소화전"],"stop sign":["止まれの標識","停车标志","정지 표지판"],"parking meter":["パーキングメーター","停车计时器","주차 미터기"],"bench":["ベンチ","长椅","벤치"],"bird":["鳥","鸟","새"],"cat":["猫","猫","고양이"],"dog":["犬","狗","개"],"horse":["馬","马","말"],"sheep":["羊","羊","양"],"cow":["牛","牛","소"],"elephant":["ゾウ","大象","코끼리"],"bear":["クマ","熊","곰"],"zebra":["シマウマ","斑马","얼룩말"],"giraffe":["キリン","长颈鹿","기린"],"backpack":["リュック","背包","배낭"],"umbrella":["傘","伞","우산"],"handbag":["バッグ","手提包","핸드백"],"tie":["ネクタイ","领带","넥타이"],"suitcase":["スーツケース","行李箱","여행 가방"],"frisbee":["フリスビー","飞盘","프리스비"],"skis":["スキー板","滑雪板","스키"],"snowboard":["スノーボード","单板滑雪板","스노보드"],"sports ball":["ボール","球","공"],"kite":["凧","风筝","연"],"baseball bat":["バット","棒球棒","야구 배트"],"baseball glove":["グローブ","棒球手套","야구 글러브"],"skateboard":["スケボー","滑板","스케이트보드"],"surfboard":["サーフボード","冲浪板","서프보드"],"tennis racket":["テニスラケット","网球拍","테니스 라켓"],"bottle":["ボトル","瓶子","병"],"wine glass":["ワイングラス","酒杯","와인잔"],"cup":["カップ","杯子","컵"],"fork":["フォーク","叉子","포크"],"knife":["ナイフ","刀","칼"],"spoon":["スプーン","勺子","숟가락"],"bowl":["どんぶり","碗","그릇"],"banana":["バナナ","香蕉","바나나"],"apple":["りんご","苹果","사과"],"sandwich":["サンドイッチ","三明治","샌드위치"],"orange":["オレンジ","橙子","오렌지"],"broccoli":["ブロッコリー","西兰花","브로콜리"],"carrot":["にんじん","胡萝卜","당근"],"hot dog":["ホットドッグ","热狗","핫도그"],"pizza":["ピザ","披萨","피자"],"donut":["ドーナツ","甜甜圈","도넛"],"cake":["ケーキ","蛋糕","케이크"],"chair":["椅子","椅子","의자"],"couch":["ソファ","沙发","소파"],"potted plant":["観葉植物","盆栽","화분"],"bed":["ベッド","床","침대"],"dining table":["食卓","餐桌","식탁"],"toilet":["トイレ","马桶","변기"],"tv":["テレビ","电视","TV"],"laptop":["ノートPC","笔记本电脑","노트북"],"mouse":["マウス","鼠标","마우스"],"remote":["リモコン","遥控器","리모컨"],"keyboard":["キーボード","键盘","키보드"],"cell phone":["スマホ","手机","휴대폰"],"microwave":["電子レンジ","微波炉","전자레인지"],"oven":["オーブン","烤箱","오븐"],"toaster":["トースター","烤面包机","토스터"],"sink":["シンク","水槽","싱크대"],"refrigerator":["冷蔵庫","冰箱","냉장고"],"book":["本","书","책"],"clock":["時計","时钟","시계"],"vase":["花瓶","花瓶","꽃병"],"scissors":["ハサミ","剪刀","가위"],"teddy bear":["ぬいぐるみ","泰迪熊","곰 인형"],"hair drier":["ドライヤー","吹风机","드라이어"],"toothbrush":["歯ブラシ","牙刷","칫솔"]};
+const COCO={"person":["人","人","사람"],"bicycle":["自転車","自行车","자전거"],"car":["車","汽车","자동차"],"motorcycle":["バイク","摩托车","오토바이"],"airplane":["飛行機","飞机","비행기"],"bus":["バス","公交车","버스"],"train":["電車","火车","기차"],"truck":["トラック","卡车","트럭"],"boat":["船","船","배"],"traffic light":["信号機","红绿灯","신호등"],"fire hydrant":["消火栓","消防栓","소화전"],"stop sign":["止まれの標識","停车标志","정지 표지판"],"parking meter":["パーキングメーター","停车计时器","주차 미터기"],"bench":["ベンチ","长椅","벤치"],"bird":["鳥","鸟","새"],"cat":["猫","猫","고양이"],"dog":["犬","狗","개"],"horse":["馬","马","말"],"sheep":["羊","羊","양"],"cow":["牛","牛","소"],"elephant":["ゾウ","大象","코끼리"],"bear":["クマ","熊","곰"],"zebra":["シマウマ","斑马","얼룩말"],"giraffe":["キリン","长颈鹿","기린"],"backpack":["リュック","背包","배낭"],"umbrella":["傘","伞","우산"],"handbag":["バッグ","手提包","핸드백"],"tie":["ネクタイ","领带","넥타이"],"suitcase":["スーツケース","行李箱","여행 가방"],"frisbee":["フリスビー","飞盘","프리스비"],"skis":["スキー板","滑雪板","스키"],"snowboard":["スノーボード","单板滑雪板","스노보드"],"sports ball":["ボール","球","공"],"kite":["凧","风筝","연"],"baseball bat":["バット","棒球棒","야구 배트"],"baseball glove":["グローブ","棒球手套","야구 글러브"],"skateboard":["スケボー","滑板","스케이트보드"],"surfboard":["サーフボード","冲浪板","서프보드"],"tennis racket":["テニスラケット","网球拍","테니스 라켓"],"bottle":["ボトル","瓶子","병"],"wine glass":["ワイングラス","酒杯","와인잔"],"cup":["カップ","杯子","컵"],"fork":["フォーク","叉子","포크"],"knife":["ナイフ","刀","칼"],"spoon":["スプーン","勺子","숟가락"],"bowl":["ボウル","碗","그릇"],"banana":["バナナ","香蕉","바나나"],"apple":["りんご","苹果","사과"],"sandwich":["サンドイッチ","三明治","샌드위치"],"orange":["オレンジ","橙子","오렌지"],"broccoli":["ブロッコリー","西兰花","브로콜리"],"carrot":["にんじん","胡萝卜","당근"],"hot dog":["ホットドッグ","热狗","핫도그"],"pizza":["ピザ","披萨","피자"],"donut":["ドーナツ","甜甜圈","도넛"],"cake":["ケーキ","蛋糕","케이크"],"chair":["椅子","椅子","의자"],"couch":["ソファ","沙发","소파"],"potted plant":["観葉植物","盆栽","화분"],"bed":["ベッド","床","침대"],"dining table":["食卓","餐桌","식탁"],"toilet":["トイレ","马桶","변기"],"tv":["テレビ","电视","TV"],"laptop":["ノートPC","笔记本电脑","노트북"],"mouse":["マウス","鼠标","마우스"],"remote":["リモコン","遥控器","리모컨"],"keyboard":["キーボード","键盘","키보드"],"cell phone":["スマホ","手机","휴대폰"],"microwave":["電子レンジ","微波炉","전자레인지"],"oven":["オーブン","烤箱","오븐"],"toaster":["トースター","烤面包机","토스터"],"sink":["シンク","水槽","싱크대"],"refrigerator":["冷蔵庫","冰箱","냉장고"],"book":["本","书","책"],"clock":["時計","时钟","시계"],"vase":["花瓶","花瓶","꽃병"],"scissors":["ハサミ","剪刀","가위"],"teddy bear":["ぬいぐるみ","泰迪熊","곰 인형"],"hair drier":["ドライヤー","吹风机","드라이어"],"toothbrush":["歯ブラシ","牙刷","칫솔"]};
 const OBJ_CAT={person:'person',bird:'animal',cat:'animal',dog:'animal',horse:'animal',sheep:'animal',cow:'animal',elephant:'animal',bear:'animal',zebra:'animal',giraffe:'animal',
   banana:'food',apple:'food',sandwich:'food',orange:'food',broccoli:'food',carrot:'food','hot dog':'food',pizza:'food',donut:'food',cake:'food',bowl:'food',
   'dining table':'food',cup:'food','wine glass':'food',fork:'food',knife:'food',spoon:'food',
@@ -1093,7 +1094,7 @@ async function seeImage(im){
   const img=g.getImageData(0,0,c.width,c.height);let res;
   /* 判定が終わったら（失敗しても）裏方を閉じて、モデルの分のメモリをすぐ返す。古いiPhoneで表示が乱れるのを防ぐため */
   try{res=await hwCall({img},[img.data.buffer])}finally{hwEnd()}
-  const os=(res.objs||[]).filter(o=>o.score>=.35&&COCO[o.label]),area=o=>{const b=o.boxRaw||[0,0,0,0];return b[2]*b[3]};
+  const os=(res.objs||[]).filter(o=>(o.score>=.35||(o.score>=.3&&OBJ_CAT[o.label]==='animal'))&&COCO[o.label]),area=o=>{const b=o.boxRaw||[0,0,0,0];return b[2]*b[3]};
   /* 名前を出す・AIに伝えるのは自信50%以上だけ（猫と犬を両方拾ったら高い方だけ） */
   const best={};for(const o of os)if(o.score>=.5&&(!best[o.label]||best[o.label]<o.score))best[o.label]=o.score;
   if(best.cat&&best.dog)delete best[best.cat>=best.dog?'dog':'cat'];
@@ -1105,21 +1106,27 @@ async function seeImage(im){
     const v=o.score*(WEAK[o.label]||1);if(!cs[g]||cs[g]<v)cs[g]=v}
   const top=Object.keys(cs).sort((a,b)=>cs[b]-cs[a])[0];let cat=top&&cs[top]>=.35?top:null;
   /* 大きく写った物がなく、上の方が空っぽい（明るい・青っぽい・のっぺり）横長の写真は「風景」とみなす */
-  if(!cat&&!os.some(o=>area(o)>=.12)&&c.width>=c.height*1.05){const sk=g.getImageData(0,0,c.width,Math.max(1,Math.round(c.height/3))).data;let L=0,B2=0,E=0,pl=-1;const n=sk.length/4;
-    for(let i=0;i<sk.length;i+=4){const l=.299*sk[i]+.587*sk[i+1]+.114*sk[i+2];L+=l;B2+=sk[i+2]-sk[i];if(pl>=0)E+=Math.abs(l-pl);pl=l}
-    L/=n;B2/=n;E/=n;if(E<14&&(L>150||(B2>8&&L>90)))cat='scene'}
+  if(!cat&&!os.some(o=>area(o)>=.05&&OBJ_CAT[o.label]!=='thing'||area(o)>=.15)&&c.width>=c.height*1.05){
+    const band=(y0,y1)=>{const d=g.getImageData(0,Math.round(c.height*y0),c.width,Math.max(1,Math.round(c.height*(y1-y0)))).data;let L=0,R2=0,G=0,B2=0,E=0,pl=-1;const n=d.length/4;
+      for(let i=0;i<d.length;i+=4){const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];L+=l;R2+=d[i];G+=d[i+1];B2+=d[i+2];if(pl>=0)E+=Math.abs(l-pl);pl=l}return{L:L/n,r:R2/n,g:G/n,b:B2/n,E:E/n}};
+    const tp=band(0,.33),bt=band(.6,1);
+    /* 上：青空か、白〜灰色の雲（緑や単色の背景は除く）。下：上よりはっきり起伏がある（白い背景の物撮りを除く） */
+    const sky=(tp.b>tp.r+8&&tp.b>=tp.g-5&&tp.L>90)||(tp.L>165&&Math.abs(tp.r-tp.g)<20&&Math.abs(tp.g-tp.b)<25);
+    if(sky&&tp.E<14&&bt.E>tp.E*1.6+4)cat='scene'}
   /* 切り取りの目安：いちばん大きく写っている物の、少し上寄り（大きく写っているほど中央寄りにして、顔のアップで口元が切れないようにする） */
   let focus=null;{const cand=os.filter(o=>OBJ_CAT[o.label]).sort((a,b)=>area(b)*b.score-area(a)*a.score)[0];if(cand&&cand.boxRaw){const[bx,by,bw,bh]=cand.boxRaw;focus={x:Math.min(1,Math.max(0,bx+bw/2)),y:Math.min(1,Math.max(0,by+bh*(bh>.6?.42:.3)))}}}
   return{labels,cat,focus};
 }
+let SEE_MS=7000;
 function startSeeing(){
-  const im=cur.img;if(!im||NOSEE)return;cur.seen=null;const el=$('#seeTxt');el.hidden=false;el.textContent=t('seeing');
-  cur.seeP=seeImage(im).then(r=>{if(cur.img!==im)return r;cur.seen=r;
+  const im=cur.img;if(!im||NOSEE)return;cur.seen=null;const el=$('#seeTxt');el.hidden=false;
+  const T0=performance.now(),tick=()=>{if(cur.img!==im||cur.seen)return;const left=(SEE_MS-(performance.now()-T0))/1000;el.textContent=t('seeing')+(left>1.5?t('bLeft',{n:Math.round(left)}):t('pSoon'))};tick();const iv=setInterval(tick,500);
+  cur.seeP=seeImage(im).then(r=>{clearInterval(iv);SEE_MS=Math.min(20000,Math.max(3000,performance.now()-T0+500));if(cur.img!==im)return r;cur.seen=r;
     let auto=false;
     if(r.cat&&!cur.catManual&&CATS.some(c=>c[0]===r.cat)){cur.cat=r.cat;cur.catAuto=true;auto=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c===r.cat));chk();saveDraft()}
     const nm=r.labels.length?seenName(r.labels[0]):'',cn=r.cat?L4(CATS.find(c=>c[0]===r.cat)[1]):'';
     if(auto)el.textContent=t('seenSet',{x:nm||cn,c:cn});else if(!cur.cat){catOther();el.textContent=(nm?t('seen',{x:nm})+' → ':'')+t('seenOther')}else if(nm)el.textContent=t('seen',{x:nm});else el.hidden=true;
-    return r}).catch(()=>{if(cur.img===im){if(!cur.cat){catOther();el.textContent=t('seenOther')}else el.hidden=true}return null});
+    return r}).catch(()=>{clearInterval(iv);if(cur.img===im){if(!cur.cat){catOther();el.textContent=t('seenOther')}else el.hidden=true}return null});
 }
 /* ジャンルが決まらなかったときの受け皿：「その他」を選んだ状態にする（あとから変えられる） */
 function autoNm(seen,cat,tag){const cl=CATS.find(c=>c[0]===cat);if(seen&&seen.length)return t('autoName',{c:seenName(seen[0])}).slice(0,16);
@@ -1404,9 +1411,9 @@ async function shareImg(r){
   try{await Promise.all([document.fonts.load('900 56px '+F,r.name+titleName(r)),document.fonts.load('700 120px "Chakra Petch"','0123456789,')]);await document.fonts.ready}catch(e){}
   /* AIコメント：先に行数を測って、そのぶん画像を縦に伸ばす */
   const cmLines=(()=>{if(!r.comment)return[];const m=document.createElement('canvas').getContext('2d');m.font='400 30px '+F;const out=[];
-    for(const para of r.comment.split('\n')){let line='';for(const ch of para){if(m.measureText(line+ch).width>900){out.push(line);line=ch}else line+=ch}if(line)out.push(line)}
+    for(const para of r.comment.split('\n')){if(para)out.push(...bLines(m,para,900,99))}
     if(out.length>14){out.length=14;out[13]=out[13].slice(0,-1)+'…'}return out})();
-  const CMH=cmLines.length?70+cmLines.length*44:0,FOOT=90;
+  const CMH=cmLines.length?90+cmLines.length*44:0,FOOT=90;
   const W=1080,H=1350+(CMH?CMH+24+FOOT:0)-(isLove(r)?(CMH?110:0):0),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const main=r.pm?'#ffd24a':r.od?'#ff5fa2':'#5fd3c4',glow=r.pm?'#fff0b8':r.od?'#ffc2dc':'#9ff0e6';
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,r.pm?'#3a3016':'#173247');g.addColorStop(.6,'#0b1724');g.addColorStop(1,'#08121c');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -1563,7 +1570,7 @@ function bPrevHtml(th){const img=th?`<img src="${th}" alt="">`:'';
   return `<div class="pv c0"><q>${esc(t('bHead').slice(0,6))}</q><s><em>1</em><em>2</em><em>3</em></s></div><div class="pv">${img}<i>1</i><u></u></div><div class="pv"><i>2</i><u></u></div><div class="pv"><i>3</i><u></u></div><div class="pv cz">?</div>`}
 function bPrevPaint(r){try{$('#bPrevR').innerHTML=bPrevHtml(r?thumbOf(r):'');$('#bPrevB').innerHTML=bPrevHtml(r?thumbOf(r):'')}catch(e){}}
 $('#bEntry').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#bEntry').click()}});
-function bOpen(mode,items,from){B.mode=mode;B.from=from||'home';bTplPaint();B.items=items||[];$('#bHead').value=t('bHead');$('#bSub').value=t(B.mode==='love'?'bSubLove':'bSubNormal');$('#bOut').hidden=true;bPrevPaint(result);ev('batch');bPaint();go('batch')}
+function bOpen(mode,items,from){B.mode=mode;B.from=from||'home';bTplPaint();B.items=items||[];$('#bHead').value=t('bHead');$('#bSub').value=t(B.mode==='love'?'bSubLove':'bSubNormal');$('#bOut').hidden=true;bPrevPaint(from==='res'?result:null);ev('batch');bPaint();go('batch')}
 $('#qBatch').addEventListener('click',()=>{try{humanLoad()}catch(e){}bOpen(null,[])});
 $('#bEntry').addEventListener('click',async()=>{if(!result)return;const items=[];
   try{const same=LAST&&LAST.id===result.id&&LAST.img;const img=same?LAST.img:await bLoadImg(thumbOf(result));
@@ -1706,6 +1713,7 @@ async function makeZip(files){const enc=new TextEncoder(),parts=[],cen=[];let of
   const cs=cen.reduce((p,q)=>p+q.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
 $('#bSaveAll').addEventListener('click',async()=>{try{const z=await makeZip(bBlobs.map((b,i)=>({name:`photopower_${i+1}.png`,blob:b})));saveBlob(z,'photopower.zip');ev('save')}catch(e){toast(t('imgFail'))}});
+$('#bToVid').addEventListener('click',()=>{$('#bImgM').classList.remove('on');$('#bVideo').click()});
 $('#bImgs').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;const i=+b.dataset.dl;if(bBlobs[i]){saveBlob(bBlobs[i],`photopower_${i+1}.png`);ev('save')}});
 /* ---- 見出しの季節テンプレ（日本語のときだけ） ---- */
 function bTpls(){const y=new Date().getFullYear();return[['🔢 ふつう',t('bHead'),t('bSubLove'),t('bSubNormal')],['🎄 クリスマス','クリスマスの運命の番号は？','サンタより先に、写真が恋愛アドバイス','聖夜にいちばん強いのはどれ？'],
