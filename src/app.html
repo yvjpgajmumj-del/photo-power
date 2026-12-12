@@ -583,6 +583,14 @@ const D={
  pRLo:["いちばん低い", "Weakest", "最低", "가장 낮음"],
  pRHx:["どれも控えめな中で、{i}がいちばん上。ここを入り口に仲良くなれそう。", "Everything is modest, but {i} leads. Start there.", "整体偏低，但{i}最高，可以从这里开始拉近距离。", "전체적으로 낮지만 {i}가 가장 높아요. 여기서부터 친해져 보세요."],
  pRLx:["いちばん低い{i}でも{n}。弱点らしい弱点がない2人です。|{i}がいちばん低いといっても{n}。ほぼ死角なしです。", "Even the lowest, {i}, is {n}. No real weak spot.|{i} is the lowest at {n} - barely a weak spot.", "最低的{i}也有{n}，几乎没有弱点。|说是最低，{i}也有{n}，几乎没有死角。", "가장 낮은 {i}도 {n}. 약점다운 약점이 없는 둘이에요.|가장 낮다는 {i}도 {n}. 거의 빈틈이 없어요."],
+ pRMv:["価値観はまずまず近め。ゆずれないポイントだけ確認しておけば安心です。|好みが重なる部分がちゃんとある2人。共通の話題から広げてみて。", "Your values are fairly close. Just check the few things you won't budge on.", "价值观还算接近，确认好彼此不能让步的点就安心了。", "가치관은 그럭저럭 가까운 편. 양보 못 하는 부분만 확인해 두면 안심."],
+ pRMt:["ノリはまずまず合う2人。一緒に遊ぶうちに、だんだんペースがそろってきます。|盛り上がるポイントがいくつか重なっています。", "Your energy matches reasonably well and syncs up over time.", "节奏还算合拍，一起玩着玩着就同步了。", "텐션은 그럭저럭 맞는 둘. 같이 놀다 보면 점점 맞춰져요."],
+ pRMh:["必要なときには、ちゃんと助け合える2人。|支え合いはまずまず。声をかければ応えてくれる関係です。", "When it counts, you do help each other.", "需要的时候，能好好互相帮忙。", "필요할 때는 제대로 서로 돕는 둘."],
+ pRMp:["大きなケンカにはなりにくい2人。|多少ぶつかっても、すぐ元に戻れる距離感です。", "Big fights are unlikely between you two.", "不太会吵大架。", "크게 싸울 일은 별로 없는 둘."],
+ pRNv:["価値観は少しずれ気味。でも、そのずれが会話のネタになります。|好みは半分くらい別々。おたがいのおすすめを交換してみて。", "Your values differ a bit - which gives you plenty to talk about.", "价值观有点偏差，但正好是聊天的话题。", "가치관은 조금 어긋나는 편. 그게 대화거리가 돼요."],
+ pRNt:["テンションに少し差がある2人。相手のペースに合わせる日をつくると◎。|ノリのタイミングが少しずれがち。ひと声かけてから盛り上がろう。", "Your energy differs a little - take turns matching each other's pace.", "情绪节奏有点差异，偶尔配合对方的步调会更好。", "텐션에 조금 차이가 있는 둘. 상대 페이스에 맞추는 날을 만들어 보세요."],
+ pRNh:["支え合いは、これから育てていく部分。|頼り合うのは、まだ少し遠慮がち。", "Support is something you two are still building.", "互相支持还是需要慢慢培养的部分。", "서로 돕는 건 앞으로 키워 갈 부분."],
+ pRNp:["ときどき言い合いになりそう。でも長引かないタイプです。|たまにぶつかるのは、本音で話せている証拠かも。", "You may bicker sometimes, but it never lasts long.", "偶尔会拌嘴，但不会持续太久。", "가끔 말다툼은 있겠지만 오래가지 않는 타입."],
  pCta:['あなたの「相性」も測ってみて → photopower.jp','Check your own pair → photopower.jp','也来测测你的相性 → photopower.jp','당신의 궁합도 → photopower.jp'],
  bStep1:['モード','Mode','模式','모드'],bStep2:['写真を選ぶ','Photos','选照片','사진'],bStep3:['診断','Scan','诊断','진단'],bStep4:['画像を作る','Make','制作','만들기'],
  bPick2:['写真をあと{n}枚以上選んでください（2〜5枚）','Pick {n} more photo(s) (2–5 total)','请再选{n}张以上（共2〜5张）','사진을 {n}장 이상 더 골라 주세요（2〜5장）'],
@@ -1735,8 +1743,9 @@ const PTH={gold:['#ffd35a','#3a2e10'],brk:['#8fb3ff','#18223f'],'':['#ff8fc2','#
 function pFuture(sc,hs){const b=sc>=100?'g':sc>=85?'a':sc>=55?'b':sc>=40?'c':'d',W=t('pFw'+b).split('|'),Y=t('pFy'+b).split('|');const h=Math.abs(hs);return{w:W[h%W.length],y:Y[Math.floor(h/7)%Y.length]}}
 function pReason(sub,hs){const K=[['v','pV'],['t','pT'],['h','pH'],['p','pP']],hi=K.reduce((a,k)=>sub[k[0]]>sub[a[0]]?k:a),lo=K.reduce((a,k)=>sub[k[0]]<sub[a[0]]?k:a),h=Math.abs(hs),pick=(key,n)=>{const L=t(key).split('|');return L[n%L.length]};
   const hv=sub[hi[0]],lv=sub[lo[0]];
-  const ht=hv<50?t('pRHx').replace('{i}',t(hi[1])):pick('pRH'+hi[0],Math.floor(h/11));
-  const lt=lv>=70?pick('pRLx',Math.floor(h/13)).replace('{i}',t(lo[1])).replace('{n}',lv):pick('pRL'+lo[0],Math.floor(h/13));
+  /* 点数で言い方を3段階に：高い項目は70以上→強く、50〜69→まずまず、50未満→控えめ。低い項目は40未満→課題、40〜69→少し、70以上→弱点なし */
+  const ht=hv<50?t('pRHx').replace('{i}',t(hi[1])):pick((hv>=70?'pRH':'pRM')+hi[0],Math.floor(h/11));
+  const lt=lv>=70?pick('pRLx',Math.floor(h/13)).replace('{i}',t(lo[1])).replace('{n}',lv):pick((lv<40?'pRL':'pRN')+lo[0],Math.floor(h/13));
   return{hi:[hi[1],hv,ht],lo:[lo[1],lv,lt]}}
 function pLocal(A,B,sc,hs){const L=t(PNICK.find(x=>sc>=x[0])[1].replace('pN','pM')).split('|');return L[hs%L.length].replace(/\{a\}/g,A.name).replace(/\{b\}/g,B.name)}
 $('#pRun').addEventListener('click',async()=>{if(!(P.a&&P.b)||P.busy)return;P.busy=true;pPaint();/* 残り時間の目安：最初は全体20秒で見積もり、1枚目が終わったら「1枚目にかかった時間＋ひとことの分」で見積もり直す。2秒を切ったら「まもなく」 */
@@ -1748,6 +1757,8 @@ $('#pRun').addEventListener('click',async()=>{if(!(P.a&&P.b)||P.busy)return;P.bu
       const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,body:JSON.stringify({d:dev,lang,premium:false,mode:'pair',sample:1,score,nick,sub,
         pa:{name:A.name,cat:A.cl?A.cl[1][1]:'',attr:ATTR[A.res.attr][0][1],power:A.res.power},pb:{name:B.name,cat:B.cl?B.cl[1][1]:'',attr:ATTR[B.res.attr][0][1],power:B.res.power}})});
       clearTimeout(to);const x=await r.json().catch(()=>({}));if(r.status===200){cm=x.comment||'';S.left=x.left}}catch(e){}}
+    /* AIが内訳の項目（価値観など）に触れたら、ポイント欄と食い違わないよう手元の文に差し替える */
+    if(cm&&/価値観|テンション|支え合|ケンカ|喧嘩|values|energy|价值观|가치관|텐션/i.test(cm))cm='';
     if(!cm)cm=pLocal(A,B,score,hs);
     P.res={A,B,score,sub,nick,comment:cm,fut:pFuture(score,hs),th:pTheme(score),why:pReason(sub,hs)};pShow();ev('pres')}
   catch(e){toast(t('imgFail'))}finally{clearInterval(tick);P.busy=false;$('#pRun').textContent=t('pRun');pPaint()}});
