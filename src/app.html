@@ -697,6 +697,7 @@ const D={
  xOff:['データ引き継ぎは公開版で使えます','Data transfer works in the live version','数据转移在正式版中可用','데이터 이전은 정식판에서 사용할 수 있어요'],
  bkLast:['最終バックアップ：{d}','Last backup: {d}','最后备份：{d}','마지막 백업: {d}'],
  bkNone:['まだバックアップされていません','Not backed up yet','尚未备份','아직 백업되지 않았어요'],
+  pShTxt:['{a}×{b}の相性は{s}%「{n}」でした💞 #PHOTOPOWER #相性診断','{a} × {b}: {s}% match — "{n}" 💞 #PHOTOPOWER','{a}×{b} 的相性是{s}%「{n}」💞 #PHOTOPOWER','{a}×{b}의 궁합은 {s}% 「{n}」💞 #PHOTOPOWER'],
   snsPost:['SNSに投稿する','Share to social media','分享到社交平台','SNS에 공유하기'],
  shareFail:['共有できませんでした。画像を長押しして保存してください','Could not share. Long-press the image to save it.','分享失败，请长按图片保存','공유하지 못했어요. 이미지를 길게 눌러 저장해 주세요'],
  tipIOS:['画面下の<b>共有ボタン</b>（□に↑）→「<b>ホーム画面に追加</b>」で、アプリのように使えて記録も消えにくくなります。','Tap the <b>Share</b> button (□↑) → <b>Add to Home Screen</b> to use it like an app and keep your records safer.','点击<b>分享</b>按钮（□↑）→「<b>添加到主屏幕</b>」，即可像应用一样使用，记录也更不易丢失。','<b>공유</b> 버튼(□↑) → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있고 기록도 잘 지워지지 않아요.'],
@@ -1296,9 +1297,9 @@ function openHelp(){
 }
 
 /* ===== 共有画像 ===== */
-let shareFile=null;
-$('#snsBtn').addEventListener('click',()=>{if(!shareFile||!result)return;
-  navigator.share({files:[shareFile],text:shareText(result)}).catch(e=>{if(!e||e.name!=='AbortError')toast(t('shareFail'))})});
+let shareFile=null,shareTxt='';
+$('#snsBtn').addEventListener('click',()=>{if(!shareFile)return;
+  navigator.share(shareTxt?{files:[shareFile],text:shareTxt}:{files:[shareFile]}).catch(e=>{if(!e||e.name!=='AbortError')toast(t('shareFail'))})});
 function fitFont(x,s,w,sz,maxW,min,F){x.font=w+' '+sz+'px '+F;while(sz>min&&x.measureText(s).width>maxW){sz-=1;x.font=w+' '+sz+'px '+F}}
 function wrapText(x,s,X,Y,maxW,lh){let line='',y=Y;for(const ch of s){if(x.measureText(line+ch).width>maxW){x.fillText(line,X,y);line=ch;y+=lh}else line+=ch}x.fillText(line,X,y);return y}
 /* インスタのストーリーズ用（縦 1080×1920）。上下250pxはアプリの表示に隠れやすいので、大事なものは内側に置く */
@@ -1406,8 +1407,8 @@ async function shareImg(r){
 let dlBlob=null,dlName='photo-power.png';
 function saveBlob(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 $('#dlBtn').addEventListener('click',()=>{if(dlBlob){saveBlob(dlBlob,dlName);ev('save')}});
-async function openShare(btn,make,fname){if(!make)return;btn.disabled=true;
-  try{const c=await make(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;
+async function openShare(btn,make,fname,txt){if(!make)return;btn.disabled=true;
+  try{shareTxt=typeof txt==='string'?txt:(result?shareText(result):'');const c=await make(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;
     dlBlob=null;dlName=fname;c.toBlob(b=>{try{if(b){dlBlob=b;const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false}}}catch(e){}},'image/png');
     $('#modal').classList.add('on')}catch(e){toast(t('imgFail'))}
   btn.disabled=false}
@@ -1711,6 +1712,7 @@ function pShow(){const R=P.res;$('#pOut').hidden=false;
   $('#pScore').textContent=R.score+'%';$('#pNick').textContent=R.nick;$('#pNames').textContent=R.A.name+' × '+R.B.name;
   $('#pBars').innerHTML=[['pV','v'],['pT','t'],['pH','h'],['pP','p']].map(([k,q])=>`<div class="pbar"><span>${esc(t(k))}</span><i><b style="width:${R.sub[q]}%"></b></i><em>${R.sub[q]}</em></div>`).join('');
   $('#pCm').textContent=R.comment;if(innerWidth<900)setTimeout(()=>{try{$('#pScore').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},50)}
+function pShareText(){const R=P.res;return t('pShTxt',{a:R.A.name,b:R.B.name,s:R.score,n:R.nick})+'\nhttps://photopower.jp/'}
 async function pCanvas(H){const R=P.res,W=1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F=getComputedStyle(document.documentElement).getPropertyValue('--f'),CP='"Chakra Petch"';
   try{await Promise.all([document.fonts.load('900 64px '+F,'あ'),document.fonts.load('700 100px '+CP,'0123456789%')])}catch(e){}
   const main=bBase(x,W,H,true),oy=H===1920?285:0;
@@ -1727,8 +1729,8 @@ async function pCanvas(H){const R=P.res,W=1080,c=document.createElement('canvas'
   x.textAlign='right';x.fillStyle='rgba(185,207,216,.7)';x.font='700 26px '+CP;x.fillText('photopower.jp',W-70,(H===1920?oy+1350:H)-62);x.textAlign='center';
   if(H===1920){x.fillStyle='#b9cfd8';x.font='700 38px '+F;x.fillText(t('pCta'),W/2,1720)}
   return c}
-$('#pCard').addEventListener('click',()=>{if(P.res){openShare($('#pCard'),()=>pCanvas(1350),'photopower_pair.png');ev('pshare')}});
-$('#pStory').addEventListener('click',()=>{if(P.res){openShare($('#pStory'),()=>pCanvas(1920),'photopower_pair_story.png');ev('pshare')}});
+$('#pCard').addEventListener('click',()=>{if(P.res){openShare($('#pCard'),()=>pCanvas(1350),'photopower_pair.png',pShareText());ev('pshare')}});
+$('#pStory').addEventListener('click',()=>{if(P.res){openShare($('#pStory'),()=>pCanvas(1920),'photopower_pair_story.png',pShareText());ev('pshare')}});
 $('#pAgain').addEventListener('click',()=>{P.a=P.b=null;P.res=null;$('#pNa').value='';$('#pNb').value='';$('#pOut').hidden=true;pPaint();window.scrollTo({top:0,behavior:'smooth'})});
 (async()=>{await initStore();applyLang();await status(1);restoreDraft();tipPaint();if(!S.offline&&CARDS.length&&!ls.get('pp_bk'))backup()})();
 }
