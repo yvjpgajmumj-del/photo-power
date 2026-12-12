@@ -241,6 +241,14 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 .bsteps{display:flex;gap:4px;list-style:none;padding:0;margin:0 0 14px;counter-reset:bs}.bsteps li{flex:1;text-align:center;font:700 11.5px var(--f);color:var(--mut);padding:7px 2px;border-radius:9px;border:1px solid var(--line);counter-increment:bs}
 .bsteps li::before{content:counter(bs) '. '}.bsteps li.now{color:#07131d;background:var(--cy);border-color:var(--cy)}.bsteps li.done{color:var(--cy);border-color:rgba(95,211,196,.5)}
 #v-batch.love .bsteps li.now{background:#ff8fc2;border-color:#ff8fc2}
+.qs .qpair{background:rgba(255,143,194,.14)}
+.pslots{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px}.pslot{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.px{flex:none;align-self:center;font:900 26px var(--f);color:#ff8fc2;margin-top:-30px}
+.pimg{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:16px;border:2px dashed rgba(255,143,194,.6);background:rgba(255,143,194,.06);cursor:pointer;overflow:hidden;color:#ffd6e8;font:700 14px var(--f);text-align:center;padding:6px}
+.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}.pslot.has .pimg{border-style:solid}.pslot.has .pimg img{display:block}.pslot.has .pimg span{display:none}
+.pnm{min-height:40px;border-radius:10px;border:1px solid var(--line);background:#0b1724;color:inherit;font:500 15px var(--f);padding:4px 10px;box-sizing:border-box;width:100%}
+.pout{margin-top:18px;text-align:center}.pnames{margin:0;color:var(--mut);font-size:14px}.pscore{margin:4px 0 0;font:700 64px var(--f);color:#ff8fc2;line-height:1.1}.pnick{margin:4px 0 12px;font:900 20px var(--f)}
+.pbar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;color:var(--mut);text-align:left}.pbar span{width:96px;flex:none}.pbar i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.pbar b{display:block;height:100%;background:#ff8fc2}.pbar em{width:28px;font-style:normal;color:#eaf7fb;text-align:right}
+.pcm{margin:14px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,143,194,.5);background:rgba(255,143,194,.06);color:#ffd6e8;line-height:1.7;text-align:left;white-space:pre-line}
 .bhead h2{margin:6px 0 4px;font-size:22px}.bnote{margin:0 0 14px;font-size:13px;color:var(--mut);line-height:1.6}
 .bmode{display:flex;gap:8px;margin:0 0 14px}.bmode button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font:700 15px var(--f)}
 .bmode button[aria-pressed="true"]{border-color:var(--cy);color:var(--cy);background:rgba(95,211,196,.08)}.bmode button[data-m="love"][aria-pressed="true"]{border-color:#ff8fc2;color:#ff8fc2;background:rgba(255,143,194,.08)}
@@ -301,6 +309,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div class="qs" id="qs">
     <label for="file" class="qbat" data-qm="normal"><span class="em">⚔️</span><span><span data-i="qBat"></span><small data-i="qBatS"></small></span></label>
     <label for="file" class="qlove" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
+    <button type="button" class="qbatch qpair" id="qPair"><span class="em">💞</span><span><span data-i="qPair"></span><small data-i="qPairS"></small></span></button>
     <button type="button" class="qbatch" id="qBatch"><span class="em">🔢</span><span><span data-i="qBatch"></span><small data-i="qBatchS"></small></span></button>
     <button type="button" class="qsam" id="qSample" data-i="qSam"></button>
     <p class="qsafe" data-i="qSafe"></p>
@@ -396,6 +405,23 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div class="ad" data-i="ad" hidden></div>
 </section>
 
+<section class="view" id="v-pair">
+  <div class="bhead"><button class="lnk" id="pBack">← <span data-i="back"></span></button><h2 data-i="pTitle"></h2><p class="bnote" data-i="pNote"></p></div>
+  <div class="pslots">
+    <div class="pslot" id="pSa"><label for="pFa" class="pimg"><img alt=""><span data-i="pPick"></span></label><input type="file" id="pFa" accept="image/*" hidden><input class="pnm" id="pNa" maxlength="16" data-ph="pNameA"></div>
+    <div class="px">×</div>
+    <div class="pslot" id="pSb"><label for="pFb" class="pimg"><img alt=""><span data-i="pPick"></span></label><input type="file" id="pFb" accept="image/*" hidden><input class="pnm" id="pNb" maxlength="16" data-ph="pNameB"></div>
+  </div>
+  <button class="btn" id="pRun" data-i="pRun" disabled></button>
+  <div class="pout" id="pOut" hidden>
+    <p class="pnames" id="pNames"></p><p class="pscore" id="pScore"></p><p class="pnick" id="pNick"></p>
+    <div id="pBars"></div><p class="pcm" id="pCm"></p>
+    <div class="row"><button class="btn" id="pCard" data-i="pCard"></button></div>
+    <div class="row"><button class="btn ghost" id="pStory" data-i="pStory"></button></div>
+    <div class="row"><button class="btn ghost" id="pAgain" data-i="pAgain"></button></div>
+    <p class="bhint" data-i="pSafe"></p>
+  </div>
+</section>
 <section class="view" id="v-batch">
   <div class="bhead"><button class="lnk" id="bBack">← <span data-i="back"></span></button><h2 data-i="bTitle"></h2><div class="bprev" id="bPrevB"></div><p class="bnote" data-i="bNote"></p></div>
   <ol class="bsteps" id="bSteps"><li data-s="1" data-i="bStep1"></li><li data-s="2" data-i="bStep2"></li><li data-s="3" data-i="bStep3"></li><li data-s="4" data-i="bStep4"></li></ol>
@@ -507,6 +533,19 @@ const D={
  bVidHint:['音は入っていません。TikTokやインスタで好きな音源を付けて投稿してください。','No sound included. Add music in TikTok or Instagram.','视频没有声音，请在TikTok或Instagram添加音乐。','소리는 없어요. 틱톡이나 인스타에서 음원을 붙여 올려 주세요.'],
  bLeft:['（あと約{n}秒）',' (about {n}s left)','（约剩{n}秒）','（약 {n}초 남음）'],
  bLenL:['動画の長さ','Length','视频长度','영상 길이'],bLenAuto:['おまかせ','Auto','自动','자동'],
+ qPair:['写真2枚で相性診断','Compatibility check (2 photos)','两张照片测相性','사진 2장으로 궁합 진단'],qPairS:['ペットと自分、モノとモノ…なんでも相性がわかる','You & your pet, any two things','你和宠物、物品之间…什么都能测','반려동물과 나, 물건끼리… 뭐든지'],
+ pTitle:['写真2枚で相性診断','Compatibility check','两张照片测相性','사진 2장 궁합 진단'],pNote:['2枚の写真を選ぶと、相性が何%かわかります。ペットと自分、友だちのモノ同士、ごはんと飲み物…組み合わせは自由です。写真は端末の外に送られません。','Pick two photos to see how compatible they are. Any combo works. Photos never leave your device.','选两张照片，就能知道相性百分比。组合随意。照片不会上传。','사진 두 장을 고르면 궁합이 몇 %인지 알 수 있어요. 조합은 자유. 사진은 전송되지 않아요.'],
+ pPick:['＋ 写真を選ぶ','+ Pick a photo','＋ 选择照片','＋ 사진 고르기'],pNameA:['名前（例：うちの猫）','Name (e.g. my cat)','名字（例：我家的猫）','이름（예: 우리 고양이）'],pNameB:['名前（例：わたしのマフラー）','Name (e.g. my scarf)','名字（例：我的围巾）','이름（예: 내 목도리）'],
+ pRun:['💞 相性を診断する','💞 Check compatibility','💞 测相性','💞 궁합 진단'],pRunning:['相性を診断中…','Checking…','诊断中…','진단 중…'],pTag:['💞 写真の相性診断','💞 Photo compatibility','💞 照片相性诊断','💞 사진 궁합 진단'],
+ pV:['価値観の近さ','Shared values','价值观','가치관'],pT:['テンション','Energy','热情','텐션'],pH:['支え合い','Support','互相支持','서로 돕기'],pP:['ケンカの少なさ','Peacefulness','少吵架','싸움 적음'],
+ pN1:['運命の二人','Meant to be','命中注定','운명의 둘'],pN2:['最強コンビ','Ultimate duo','最强组合','최강 콤비'],pN3:['名コンビ','Great pair','好搭档','명콤비'],pN4:['いい感じの二人','Pretty good match','感觉不错','괜찮은 사이'],pN5:['凸凹コンビ','Odd couple','互补组合','울퉁불퉁 콤비'],pN6:['微妙な距離感','Awkward distance','微妙的距离','미묘한 거리감'],pN7:['出会ってはいけない二人','Should never meet','不该相遇的两位','만나면 안 되는 둘'],
+ pL1:['{a}と{b}、もはや運命。今すぐ記念日を決めてください。|{a}×{b}、息ぴったり。周りが嫉妬するレベルです。|{a}と{b}は最強の組み合わせ。解析機が拍手しています。','{a} and {b}: practically destiny.|{a} × {b}: perfectly in sync.|{a} and {b}: the analyzer is clapping.','{a}和{b}，简直是命中注定。|{a}×{b}，默契满分。|{a}和{b}是最强组合。','{a}와 {b}, 거의 운명이에요.|{a}×{b}, 호흡 척척.|{a}와 {b}는 최강 조합.'],
+ pL2:['{a}と{b}、なかなかいい感じ。あと一歩で名コンビです。|{a}×{b}、たまにすれ違うけど、それも味。|{a}と{b}、一緒にいると落ち着くタイプの相性です。','{a} and {b}: pretty good together.|{a} × {b}: a little bumpy, but charming.|{a} and {b}: a calm, cozy match.','{a}和{b}，还不错。|{a}×{b}，偶尔错开也是种味道。|{a}和{b}，在一起很安心。','{a}와 {b}, 꽤 괜찮아요.|{a}×{b}, 가끔 엇갈려도 그게 매력.|{a}와 {b}, 함께 있으면 편한 궁합.'],
+ pL3:['{a}と{b}、凸凹すぎて逆に面白い。漫才コンビを目指しましょう。|{a}×{b}、価値観がバラバラ。でも話題には困りません。|{a}と{b}、ケンカするほど仲がいい…かもしれない。','{a} and {b}: so mismatched it is fun.|{a} × {b}: totally different, never boring.|{a} and {b}: maybe close because they argue.','{a}和{b}，反差太大反而有趣。|{a}×{b}，价值观各不相同，但不缺话题。|{a}和{b}，越吵越亲…也许吧。','{a}와 {b}, 너무 달라서 오히려 재밌어요.|{a}×{b}, 가치관은 제각각, 대화거리는 충분.|{a}와 {b}, 싸울수록 친한… 걸지도.'],
+ pL4:['{a}と{b}、解析機が見なかったことにしたがっています。|{a}×{b}、まずは2メートル離れてお互いを知るところから。|{a}と{b}、出会ってはいけなかった…でも物語はここから始まる。','{a} and {b}: the analyzer wants to unsee this.|{a} × {b}: start by standing two meters apart.|{a} and {b}: should never have met... and yet, the story begins.','{a}和{b}，解析机想当没看见。|{a}×{b}，先保持两米距离吧。|{a}和{b}，本不该相遇…但故事从这里开始。','{a}와 {b}, 분석기가 못 본 척하고 싶어 해요.|{a}×{b}, 일단 2미터 떨어져서 시작하죠.|{a}와 {b}, 만나면 안 됐는데… 이야기는 여기서 시작.'],
+ pCard:['📷 結果カードを保存・共有','📷 Save / share the card','📷 保存・分享结果卡','📷 결과 카드 저장・공유'],pStory:['📱 ストーリーズ用（縦長）','📱 Stories (vertical)','📱 快拍用（竖版）','📱 스토리용（세로）'],pAgain:['別の写真で診断する','Try other photos','换照片再测','다른 사진으로 진단'],
+ pSafe:['人が写っている写真を使うときは、その人の気持ちを考えて楽しんでください。','If a photo shows people, please be considerate of them.','使用有人物的照片时，请顾及对方的感受。','사람이 찍힌 사진을 쓸 때는 그 사람의 마음을 생각해 주세요.'],
+ pCta:['あなたの「相性」も測ってみて → photopower.jp','Check your own pair → photopower.jp','也来测测你的相性 → photopower.jp','당신의 궁합도 → photopower.jp'],
  bStep1:['モード','Mode','模式','모드'],bStep2:['写真を選ぶ','Photos','选照片','사진'],bStep3:['診断','Scan','诊断','진단'],bStep4:['画像を作る','Make','制作','만들기'],
  bPick2:['写真をあと{n}枚以上選んでください（2〜5枚）','Pick {n} more photo(s) (2–5 total)','请再选{n}张以上（共2〜5张）','사진을 {n}장 이상 더 골라 주세요（2〜5장）'],
  bTitle:['「好きな数字を選んで」画像を作る','Make a “Pick a number” carousel','制作「选一个数字」图片','「숫자를 골라」 이미지 만들기'],
@@ -875,7 +914,7 @@ const trait=r=>r.tt?[tName(r.tt,r.attr,LI[lang]),tDesc(r.tt[3],r.tt[4],LI[lang])
 function applyLang(){
   const L=LANGS.find(l=>l[0]===lang);document.documentElement.lang=L[2];
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
-  $('#nm').placeholder=t('nmPh');
+  $('#nm').placeholder=t('nmPh');document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
   $('#cats').innerHTML=CATS.map(([k,n])=>`<button class="chip" aria-pressed="${cur.cat===k}" data-c="${k}">${L4(n)}</button>`).join('');
   $('#foot').hidden=S.offline;
   paint();home();chalPaint();themePaint();infoPaint();
@@ -1361,7 +1400,7 @@ async function shareImg(r){
 let dlBlob=null,dlName='photo-power.png';
 function saveBlob(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 $('#dlBtn').addEventListener('click',()=>{if(dlBlob){saveBlob(dlBlob,dlName);ev('save')}});
-async function openShare(btn,make,fname){if(!result)return;btn.disabled=true;
+async function openShare(btn,make,fname){if(!make)return;btn.disabled=true;
   try{const c=await make(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;
     dlBlob=null;dlName=fname;c.toBlob(b=>{try{if(b){dlBlob=b;const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false}}}catch(e){}},'image/png');
     $('#modal').classList.add('on')}catch(e){toast(t('imgFail'))}
@@ -1623,6 +1662,66 @@ $('#bVideo').addEventListener('click',async()=>{const list=B.items.filter(it=>it
 $('#bLen').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;document.querySelectorAll('#bLen [data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('#bVidSave').addEventListener('click',()=>{if(bVidBlob){saveBlob(bVidBlob,bVidName);ev('save')}});
 $('#bVidShare').addEventListener('click',async()=>{try{await navigator.share({files:[new File([bVidBlob],bVidName,{type:bVidBlob.type})]})}catch(e){}});
+/* ===== 写真2枚で相性診断（なんでも相性）。写真は端末の外に出さない。AIに送るのは名前と数値だけ ===== */
+const P={a:null,b:null,res:null,busy:false};
+const PNICK=[[95,'pN1'],[85,'pN2'],[70,'pN3'],[55,'pN4'],[40,'pN5'],[25,'pN6'],[0,'pN7']];
+const pNick=s=>t(PNICK.find(x=>s>=x[0])[1]);
+function pHash(str){let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h>>>0}
+function pPaint(){['a','b'].forEach(k=>{const it=P[k],el=$('#pS'+k);el.classList.toggle('has',!!it);el.querySelector('img').src=it?it.full:'';el.querySelector('img').style.objectPosition=it?`${Math.round((it.fx??.5)*100)}% ${Math.round((it.fy??.3)*100)}%`:''});
+  $('#pRun').disabled=!(P.a&&P.b)||P.busy}
+$('#qPair').addEventListener('click',()=>{try{humanLoad()}catch(e){}P.res=null;$('#pOut').hidden=true;pPaint();ev('pair');go('pair')});
+$('#pBack').addEventListener('click',()=>go('home'));
+['a','b'].forEach(k=>{
+  $('#pF'+k).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+    try{const p=await bReadFile(f);P[k]={...p,name:$('#pN'+k).value.trim()};P.res=null;$('#pOut').hidden=true;pPaint()}catch(x){toast(t('imgLoad'))}});
+  $('#pN'+k).addEventListener('input',()=>{if(P[k])P[k].name=$('#pN'+k).value.trim();if(P.res){P.res=null;$('#pOut').hidden=true}})});
+async function pPrep(it,k){let cat='other',seen=[];
+  if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),20000))]);if(r){seen=r.labels||[];if(r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat;
+    if(r.focus){const iw=it.img.naturalWidth||it.img.width,ih=it.img.naturalHeight||it.img.height,kk=Math.max(1/iw,1/ih),rw=1/(iw*kk),rh=1/(ih*kk),pos=(f,q)=>q>=.999?.5:Math.min(1,Math.max(0,(f-q/2)/(1-q)));it.fx=pos(r.focus.x,rw);it.fy=pos(r.focus.y,rh)}}}catch(e){}}
+  const cl=CATS.find(c=>c[0]===cat);const name=(it.name||(cat==='other'||!cl?t('autoOther'):t('autoName',{c:L4(cl[1])}))).slice(0,16);
+  const res=analyze(it.img,cat,0,false);return{name,cat,cl,res,seen}}
+function pScore(A,B){const S=['atk','def','spd','mag'],a=A.res.stats,b=B.res.stats;
+  const diff=S.reduce((p,k)=>p+Math.abs(a[k]-b[k]),0)/4,v=Math.round(100-diff*1.35);
+  const t2=Math.round((a.spd+b.spd+a.atk+b.atk)/4);
+  const h=Math.round(S.reduce((p,k)=>p+Math.max(a[k],b[k]),0)/4);
+  const p2=Math.round((a.def+b.def)/2+(A.res.attr===B.res.attr?8:0));
+  const names=[A.name+'|'+A.res.power,B.name+'|'+B.res.power].sort().join('#'),hs=pHash(names);
+  const jit=(hs%17)-8;let sc=Math.round(v*.35+t2*.2+h*.25+p2*.2+jit);if(hs%97===0)sc=100;sc=Math.max(1,Math.min(100,sc));
+  const cl=x=>Math.max(5,Math.min(99,x));return{score:sc,sub:{v:cl(v),t:cl(t2),h:cl(h),p:cl(p2)},hs}}
+function pLocal(A,B,sc,hs){const L=t(sc>=85?'pL1':sc>=55?'pL2':sc>=30?'pL3':'pL4').split('|');return L[hs%L.length].replace(/\{a\}/g,A.name).replace(/\{b\}/g,B.name)}
+$('#pRun').addEventListener('click',async()=>{if(!(P.a&&P.b)||P.busy)return;P.busy=true;pPaint();$('#pRun').textContent=t('pRunning');
+  try{const A=await pPrep(P.a,'a'),B=await pPrep(P.b,'b');P.a.name=A.name;P.b.name=B.name;$('#pNa').value=A.name;$('#pNb').value=B.name;
+    const {score,sub,hs}=pScore(A,B),nick=pNick(score);let cm='';
+    if(!S.offline){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+      const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,body:JSON.stringify({d:dev,lang,premium:false,mode:'pair',sample:1,score,nick,sub,
+        pa:{name:A.name,cat:A.cl?A.cl[1][1]:'',attr:ATTR[A.res.attr][0][1],power:A.res.power},pb:{name:B.name,cat:B.cl?B.cl[1][1]:'',attr:ATTR[B.res.attr][0][1],power:B.res.power}})});
+      clearTimeout(to);const x=await r.json().catch(()=>({}));if(r.status===200){cm=x.comment||'';S.left=x.left}}catch(e){}}
+    if(!cm)cm=pLocal(A,B,score,hs);
+    P.res={A,B,score,sub,nick,comment:cm};pShow();ev('pres')}
+  catch(e){toast(t('imgFail'))}finally{P.busy=false;$('#pRun').textContent=t('pRun');pPaint()}});
+function pShow(){const R=P.res;$('#pOut').hidden=false;
+  $('#pScore').textContent=R.score+'%';$('#pNick').textContent=R.nick;$('#pNames').textContent=R.A.name+' × '+R.B.name;
+  $('#pBars').innerHTML=[['pV','v'],['pT','t'],['pH','h'],['pP','p']].map(([k,q])=>`<div class="pbar"><span>${esc(t(k))}</span><i><b style="width:${R.sub[q]}%"></b></i><em>${R.sub[q]}</em></div>`).join('');
+  $('#pCm').textContent=R.comment;setTimeout(()=>{try{$('#pOut').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},50)}
+async function pCanvas(H){const R=P.res,W=1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F=getComputedStyle(document.documentElement).getPropertyValue('--f'),CP='"Chakra Petch"';
+  try{await Promise.all([document.fonts.load('900 64px '+F,'あ'),document.fonts.load('700 100px '+CP,'0123456789%')])}catch(e){}
+  const main=bBase(x,W,H,true),oy=H===1920?285:0;
+  x.textAlign='center';if(H===1920){x.fillStyle=main;x.font='700 46px '+CP;x.fillText('PHOTO POWER',W/2,190)}
+  bPill(x,t('pTag'),W/2,oy+150,main,F);
+  const ia=await bLoadImg(P.a.full),ib=await bLoadImg(P.b.full),PS=400,py=oy+230;
+  bPhoto(x,ia,90,py,PS,PS,30,P.a.fx,P.a.fy);bPhoto(x,ib,W-90-PS,py,PS,PS,30,P.b.fx,P.b.fy);x.strokeStyle=main;x.lineWidth=4;[90,W-90-PS].forEach(px=>{x.beginPath();x.roundRect(px,py,PS,PS,30);x.stroke()});
+  x.beginPath();x.arc(W/2,py+PS/2,52,0,Math.PI*2);x.fillStyle=main;x.fill();x.fillStyle='#1a1426';x.font='900 56px '+F;x.fillText('×',W/2,py+PS/2+20);
+  x.fillStyle='#eaf7fb';const na=bFit(x,R.A.name,'800',34,24,400,1,F);x.fillText(na.L[0],90+PS/2,py+PS+52);const nb=bFit(x,R.B.name,'800',34,24,400,1,F);x.fillText(nb.L[0],W-90-PS/2,py+PS+52);
+  x.fillStyle=main;x.font='700 150px '+CP;x.fillText(R.score+'%',W/2,oy+860);x.fillStyle='#ffffff';const nk=bFit(x,'「'+R.nick+'」','900',54,36,900,1,F);x.fillText(nk.L[0],W/2,oy+940);
+  const bars=[['pV','v'],['pT','t'],['pH','h'],['pP','p']];bars.forEach(([k,q],i)=>{const col=i%2,row=Math.floor(i/2),bx=110+col*450,by=oy+1000+row*62;x.textAlign='left';x.fillStyle='#b9cfd8';x.font='700 26px '+F;x.fillText(t(k),bx,by);
+    x.fillStyle='rgba(255,255,255,.1)';x.fillRect(bx,by+12,330,10);x.fillStyle=main;x.fillRect(bx,by+12,330*R.sub[q]/100,10);x.textAlign='right';x.fillStyle='#eaf7fb';x.font='700 28px '+CP;x.fillText(String(R.sub[q]),bx+410,by+22)});
+  x.textAlign='center';x.fillStyle='#ffd6e8';const cm=bFit(x,R.comment,'700',34,26,920,3,F);cm.L.forEach((l,j)=>x.fillText(l,W/2,oy+1160+j*cm.size*1.45));
+  x.textAlign='right';x.fillStyle='rgba(185,207,216,.7)';x.font='700 26px '+CP;x.fillText('photopower.jp',W-70,(H===1920?oy+1350:H)-62);x.textAlign='center';
+  if(H===1920){x.fillStyle='#b9cfd8';x.font='700 38px '+F;x.fillText(t('pCta'),W/2,1720)}
+  return c}
+$('#pCard').addEventListener('click',()=>{if(P.res){openShare($('#pCard'),()=>pCanvas(1350),'photopower_pair.png');ev('pshare')}});
+$('#pStory').addEventListener('click',()=>{if(P.res){openShare($('#pStory'),()=>pCanvas(1920),'photopower_pair_story.png');ev('pshare')}});
+$('#pAgain').addEventListener('click',()=>{P.a=P.b=null;P.res=null;$('#pNa').value='';$('#pNb').value='';$('#pOut').hidden=true;pPaint();window.scrollTo({top:0,behavior:'smooth'})});
 (async()=>{await initStore();applyLang();await status(1);restoreDraft();tipPaint();if(!S.offline&&CARDS.length&&!ls.get('pp_bk'))backup()})();
 }
 </script>

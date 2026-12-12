@@ -225,7 +225,12 @@ async function comment(env, b, premium) {
   // 「勝手に恋愛相談」モード：写っている物が、このツールを使っている人に向かって、上から目線で恋愛のアドバイスをしてくる
   const loveJ = `あなたは、この写真に写っている物そのものです（人物の写真なら、人ではなく「この写真」そのもの）。今回は「勝手に恋愛相談」モードです。頼まれてもいないのに、この写真を撮ってSCANした人（読んでいる人）に向かって、上から目線で恋愛のアドバイスをします。\n${info}\n書き方: 「${clip(b.name, 16) || 'この写真'}：」で始まるひとり語りにする。読んでいる人を「キミ」と呼び、偉そうだけど、どこか愛のある口調にする。その物らしさ（犬なら散歩、ラーメンならのびる前に、など）が少しにじむと面白い。読んでいる人が「なんで分かるの」と思うような、ありがちな恋愛の悩みを勝手に決めつけて、ズバッと言い切る。最後にオチをつける。必殺技やTITLE、数値に無理に結びつけない（触れるとしても「POWER 50万のオレが言うんだから」くらいの軽さで）。\n条件: ${premium ? '3〜4文、全体で120字以内。' : '2文、全体で60字以内。'} 内容は、片思い・告白・連絡の取り方・すれ違いなど、子どもが読んでも大丈夫なものだけにする。性的な表現、体や見た目の話、実在の人の話はしない。読んでいる人を本気で傷つける言い方はしない。実在の作品・人物・用語は使わない。絵文字は使わない。前置きや見出しは書かず、本文だけを出力する。`;
   const loveE = `You ARE the thing in this photo (for a photo of a person, you are the photo itself, not the person). This is "Unsolicited Love Advice" mode: nobody asked, but you give the person who took and SCANned this photo (the reader) love advice, in a condescending, know-it-all tone.\n${infoE}\nFormat: a short monologue starting with "${clip(b.name, 16) || 'This photo'}: ". Address the reader as "you". Be bossy but secretly affectionate; let your nature as that thing show a little (a dog would mention walks, ramen would mention soggy noodles). Confidently assume a typical love worry the reader probably has, and give blunt advice. End with a punchline. Do NOT force in the special move, TITLE or numbers (at most a light "trust me, I'm 500,000 POWER").\nRules: ${premium ? '3-4 sentences, under 60 English words (or 120 characters in Chinese/Korean).' : '2 sentences, under 28 English words (or 60 characters in Chinese/Korean).'} Keep it wholesome and safe for kids: crushes, confessing, texting, missed signals. No sexual content, no talk about bodies or looks, no real people. Never truly hurt the reader. No real existing works, people or their terms. No emojis. Output only the monologue.\nIMPORTANT: Write ONLY in ${LE[lang]}.${lang === 'ja' ? '' : ' Do not use Japanese.'}`;
-  const prompt = b.mode === 'love' ? (lang === 'ja' ? loveJ : loveE) : prompt0;
+  // 「写真2枚で相性診断」：2枚の名前と数値、相性の点数から、ふたりへのひとことを作る
+  const pa = b.pa || {}, pb = b.pb || {}, sc = Math.max(0, Math.min(100, Number(b.score) || 0)), sub = b.sub || {};
+  const pairInfo = `A:「${clip(pa.name, 16)}」（ジャンル:${clip(pa.cat, 12)}/属性:${clip(pa.attr, 12)}/POWER:${Number(pa.power) || 0}）× B:「${clip(pb.name, 16)}」（ジャンル:${clip(pb.cat, 12)}/属性:${clip(pb.attr, 12)}/POWER:${Number(pb.power) || 0}）/相性:${sc}%/二つ名:${clip(b.nick, 20)}/内訳:価値観${+sub.v || 0}・テンション${+sub.t || 0}・支え合い${+sub.h || 0}・ケンカの少なさ${+sub.p || 0}`;
+  const pairJ = `あなたは「PHOTO POWER」の相性診断の司会者です。2枚の写真の相性を診断した結果に、ひとことコメントをしてください。必ず「日本語」で書く。\n${pairInfo}\n書き方:\n- AとBの名前を両方入れて、ふたり（ふたつ）の関係を楽しく言い当てる。恋人・友だち・コンビ・ライバルなど、組み合わせに合う関係にたとえてよい。\n- 相性の点数と二つ名に合った温度で言う（高ければ盛大に祝い、低ければ愛のあるツッコミ）。どちらか一方だけをけなさない。\n- 人が写っていても、顔や体つきなど見た目には一切ふれない。子どもが読んでも楽しめる内容にする。\n- 2文、全体で70字以内。最後の一文でオチをつける。前置きや説明はしない。`;
+  const pairE = `You are the host of PHOTO POWER's compatibility check. Write a one-line comment on the compatibility result of two photos, in ${({ en: 'English', zh: 'Simplified Chinese', ko: 'Korean' })[lang] || 'English'}.\n${pairInfo}\nRules: mention both A and B by name and playfully describe their relationship (lovers, friends, a duo, rivals - whatever fits). Match the mood to the score: celebrate high scores, tease low ones with love. Never put down only one side. Never mention anyone's looks. Kid-friendly. 2 short sentences (under 35 English words), ending with a punchline. No preface.`;
+  const prompt = b.mode === 'pair' ? (lang === 'ja' ? pairJ : pairE) : b.mode === 'love' ? (lang === 'ja' ? loveJ : loveE) : prompt0;
   try {
     // 混雑（429）やサーバー側の一時的なエラーなら、少し待ってもう1回だけ頼む
     let r;
@@ -370,7 +375,7 @@ async function stripeHook(req, env) {
 }
 
 // ===== 集計ページ（運営者用） =====
-const FUNNEL = ['pick', 'scan', 'try', 'res', 'story', 'line', 'save', 'batch', 'bimg', 'bvid'];
+const FUNNEL = ['pick', 'scan', 'try', 'res', 'story', 'line', 'save', 'batch', 'bimg', 'bvid', 'pair', 'pres', 'pshare'];
 const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', artguide: '読みもの：遊び方', artrank: '読みもの：ランク一覧', artcat: '読みもの：猫', artdog: '読みもの：犬', artfood: '読みもの：食べ物', artscene: '読みもの：風景', artlove: '読みもの：恋愛相談', artabout: '読みもの：運営者情報', artfaq: '読みもの：FAQ', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
 async function admin(env, url) {
   if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
@@ -394,7 +399,7 @@ async function admin(env, url) {
   const t = days[0];
   const fsum = (k, n) => days.slice(0, n).reduce((a, d) => a + (k === 'vis' ? g(d, 'vis') : g(d, k)), 0);
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
-  const FR = [['vis', 'トップを見た'], ['f_pick', '写真を選んだ'], ['f_scan', 'SCANを押した'], ['f_try', '　うちサンプルで試した'], ['f_res', '結果を見た'], ['f_story', '　ストーリーズ画像を作った'], ['f_line', '　LINEで挑戦状を送った'], ['f_save', '　画像を保存した'], ['f_batch', '　まとめて診断を始めた'], ['f_bimg', '　まとめて診断の画像を作った'], ['f_bvid', '　まとめて診断の動画を作った']];
+  const FR = [['vis', 'トップを見た'], ['f_pick', '写真を選んだ'], ['f_scan', 'SCANを押した'], ['f_try', '　うちサンプルで試した'], ['f_res', '結果を見た'], ['f_story', '　ストーリーズ画像を作った'], ['f_line', '　LINEで挑戦状を送った'], ['f_save', '　画像を保存した'], ['f_batch', '　まとめて診断を始めた'], ['f_bimg', '　まとめて診断の画像を作った'], ['f_bvid', '　まとめて診断の動画を作った'], ['f_pair', '相性診断を開いた'], ['f_pres', '　相性診断の結果を見た'], ['f_pshare', '　相性診断の画像を作った']];
   const funnel = `<table><thead><tr><th>段階</th><th>今日</th><th>割合</th><th>7日間</th><th>割合</th></tr></thead><tbody>${FR.map(([k, l]) => `<tr><td>${l}</td><td>${g(t, k)}</td><td>${pct(g(t, k), g(t, 'vis'))}</td><td>${fsum(k, 7)}</td><td>${pct(fsum(k, 7), fsum('vis', 7))}</td></tr>`).join('')}</tbody></table>`;
   const sum = (k, n) => days.slice(0, n).reduce((a, d) => a + g(d, k), 0);
   const srcRows = Object.keys(SRC_LABEL).map(k => [k, g(t, 'src:' + k), sum('src:' + k, 7), sum('src:' + k, 14)]).filter(r => r[3] > 0).sort((a, b) => b[3] - a[3] || b[1] - a[1]);
