@@ -116,8 +116,14 @@ h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:
 .info ol,.info ul{margin:0;padding-left:1.3em}.info dt{font-weight:700;margin-top:10px}.info dd{margin:2px 0 0;color:var(--mut)}
 .lnk{color:var(--mut);text-decoration:underline;font-size:12px;min-height:36px;display:block;margin:6px auto 0}
 .foot{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:6px}.foot a{color:var(--mut);font-size:12px;min-height:36px;display:flex;align-items:center}
+/* 改行：最後の行が1文字だけにならないように（短い見出し・ラベルは行の長さをそろえる） */
+.why b,.why span,.theme b,.theme span,.exmv,.pfut div,.pwhy div,.cm,.pcm{text-wrap:pretty}
+.pfut div{display:flex;gap:8px}.pfut span{flex:none}
+.cathint{margin:8px 0 0;text-align:center;font-size:13px;font-weight:700;color:#ffd35a}
 .prev{position:relative;border-radius:16px;overflow:hidden;background:var(--panel);aspect-ratio:1/1}
 .prev img{width:100%;height:100%;object-fit:cover;display:block}
+/* PC：写真を左、入力を右に並べて、開始ボタンが最初から見えるようにする */
+@media(min-width:900px){.app:has(#v-reg.on){max-width:920px}#v-reg.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;align-content:start}#v-reg>*{grid-column:2}#v-reg>.top{grid-column:1 / -1}#v-reg>.prev{grid-column:1;grid-row:2 / span 30;align-self:start}}
 .chg{position:absolute;right:10px;bottom:10px;background:rgba(10,20,32,.8);border-radius:999px;padding:8px 14px;font-size:13px;min-height:36px}
 .lbl{display:block;font-weight:700;margin:18px 0 8px}.lbl span{color:var(--mut);font-weight:400;font-size:13px}
 input[type=text]{width:100%;font:16px var(--f);color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;min-height:50px}
@@ -264,6 +270,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 .bit.love .bno{background:#ff8fc2}.bit img{flex:none;width:90px;height:62px;object-fit:cover;border-radius:10px}.bpos{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}.bpos input{flex:1;accent-color:#ff8fc2}
 .btpl{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}.btpl button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 13px var(--f)}
 .bchk{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13.5px;color:var(--mut)}.bchk input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--cy)}
+#bAddL.nomode{opacity:.45}.bmode.now{outline:2px solid #ffd35a;outline-offset:4px;border-radius:14px}
 #bVideo{margin-top:10px}.blen{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:13px;color:var(--mut)}.blen button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 13px var(--f)}.blen button[aria-pressed="true"]{border-color:var(--cy);color:var(--cy)}.bvid video{width:100%;max-height:60vh;border-radius:10px;background:#000;display:block;margin:0 0 12px}
 .bmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.bmid input,.bmid select{width:100%;min-height:36px;border-radius:9px;border:1px solid var(--line);background:#0b1724;color:inherit;font:500 14px var(--f);padding:4px 8px;box-sizing:border-box}
 .bres{font-size:12.5px;line-height:1.5;color:var(--mut);word-break:break-all}.bres b{color:var(--cy)}
@@ -383,7 +390,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <span class="lbl" data-i="modeL"></span>
   <div class="modeSel" id="modeSel"><button type="button" data-m="normal" data-i="modeN"></button><button type="button" data-m="love" data-i="modeLove"></button></div>
   <label class="pmsel" id="pmBox" hidden><input type="checkbox" id="pm"><span><span data-i="pmUse"></span><small id="pmTxt"></small></span></label>
-  <button class="btn" id="goScan" disabled data-i="start"></button>
+  <p class="cathint" id="catHint" data-i="catHint" hidden></p><button class="btn" id="goScan" disabled data-i="start"></button>
 </section>
 
 <section class="view" id="v-scan">
@@ -413,7 +420,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 </section>
 
 <section class="view" id="v-pair">
-  <div class="bhead"><button class="lnk" id="pBack">← <span data-i="back"></span></button><h2 data-i="pTitle"></h2><p class="bnote" data-i="pNote"></p></div>
+  <div class="bhead"><button class="lnk" id="pBack">‹ <span data-i="back"></span></button><h2 data-i="pTitle"></h2><p class="bnote" data-i="pNote"></p></div>
   <div class="pslots">
     <div class="pslot" id="pSa"><label for="pFa" class="pimg"><img alt=""><span data-i="pPick"></span></label><input type="file" id="pFa" accept="image/*" hidden><input class="pnm" id="pNa" maxlength="16" data-ph="pNameA"></div>
     <div class="px">×</div>
@@ -430,7 +437,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   </div>
 </section>
 <section class="view" id="v-batch">
-  <div class="bhead"><button class="lnk" id="bBack">← <span data-i="back"></span></button><h2 data-i="bTitle"></h2><div class="bprev" id="bPrevB"></div><p class="bnote" data-i="bNote"></p></div>
+  <div class="bhead"><button class="lnk" id="bBack">‹ <span data-i="back"></span></button><h2 data-i="bTitle"></h2><div class="bprev" id="bPrevB"></div><p class="bnote" data-i="bNote"></p></div>
   <ol class="bsteps" id="bSteps"><li data-s="1" data-i="bStep1"></li><li data-s="2" data-i="bStep2"></li><li data-s="3" data-i="bStep3"></li><li data-s="4" data-i="bStep4"></li></ol>
   <div class="bmode" id="bMode"><button type="button" data-m="normal" data-i="bNormal"></button><button type="button" data-m="love" data-i="modeLove"></button></div>
   <div id="bList"></div>
@@ -509,15 +516,17 @@ let lang=ls.get('pp_lang')||(()=>{
   return 'en'})();
 const D={
  tag:['あなたの写真に、力を。','Give your photos power.','让你的照片拥有力量。','당신의 사진에 힘을.'],
- scanH:['写真をSCANする','SCAN a photo','SCAN照片','사진 SCAN하기'],
+ scanH:['写真を選んで戦闘力を測る','SCAN a photo','SCAN照片','사진 SCAN하기'],
  left:['本日のAIコメント 残り {n} / 3（SCANは何回でも無料）','AI comments left today: {n} / 3 (SCANs are unlimited)','今日AI评语剩余 {n} / 3（SCAN不限次数）','오늘 남은 AI 코멘트 {n} / 3 (SCAN은 무제한)'],
- seeing:['AIが写っている物を確認中…（写真は送信されません）','AI is checking what is in the photo... (not uploaded)','AI正在识别照片内容…（照片不会上传）','AI가 사진 속 물체를 확인 중… (사진은 전송되지 않아요)'],
+ seeing:['AIが写っている物を確認中…（5秒ほど・写真は送信されません）','AI is checking what is in the photo... (not uploaded)','AI正在识别照片内容…（照片不会上传）','AI가 사진 속 물체를 확인 중… (사진은 전송되지 않아요)'],
  seen:['AIの見立て：{x}','AI sees: {x}','AI判断：{x}','AI 판단: {x}'],
+ seenOther:['ジャンルは「その他」にしました（下で変えられます）','Genre set to "Other" (you can change it below)','类别已设为「其他」（可在下方更改）','장르를 「기타」로 했어요（아래에서 바꿀 수 있어요）'],
+ catHint:['ジャンルを選ぶとSCANできます','Pick a genre to start the SCAN','选择类别后即可SCAN','장르를 고르면 SCAN할 수 있어요'],
  seenSet:['AIの見立て：{x} → ジャンルを「{c}」にしました','AI sees: {x} → genre set to "{c}"','AI判断：{x} → 已将类别设为「{c}」','AI 판단: {x} → 장르를 「{c}」(으)로 설정했어요'],
  exH:['こんな結果が出ます','EXAMPLE RESULT','结果示例','이런 결과가 나와요'],
  exMove:['必殺技：給料日前に覚醒するスーパーノヴァ','Special: Awakens Before Payday Supernova','必杀技：发薪日前觉醒的超新星','필살기: 월급날 직전에 각성하는 슈퍼노바'],
  trySample:['サンプルでお試しSCAN（写真不要）','Try a sample SCAN (no photo needed)','用示例照片试试SCAN','샘플로 SCAN 체험 (사진 불필요)'],
- qLove:['ペットに恋愛相談されてみる','Get love advice from your pet','让宠物给你恋爱建议','반려동물에게 연애 상담 받기'],
+ qLove:['勝手に恋愛相談されてみる','Get love advice from your pet','让宠物给你恋爱建议','반려동물에게 연애 상담 받기'],
  qLoveS:['写真が上から目線でアドバイスしてきます','Your photo lectures you on love','照片会居高临下地指点你','사진이 위에서 내려다보며 조언해요'],
  qBat:['写真の戦闘力を測る','Measure your photo\'s power','测量照片的战斗力','사진의 전투력 측정'],
  qBatS:['POWER値・ランク・必殺技が出ます','Get a POWER score, rank and special move','得出战斗力、等级和必杀技','POWER 값·랭크·필살기가 나와요'],
@@ -542,7 +551,7 @@ const D={
  bLenL:['動画の長さ','Length','视频长度','영상 길이'],bLenAuto:['おまかせ','Auto','自动','자동'],
  qPair:['写真2枚で相性診断','Compatibility check (2 photos)','两张照片测相性','사진 2장으로 궁합 진단'],qPairS:['ペットと自分、モノとモノ…なんでも相性がわかる','You & your pet, any two things','你和宠物、物品之间…什么都能测','반려동물과 나, 물건끼리… 뭐든지'],
  pTitle:['写真2枚で相性診断','Compatibility check','两张照片测相性','사진 2장 궁합 진단'],pNote:['2枚の写真を選ぶと、相性が何%かわかります。ペットと自分、友だちのモノ同士、ごはんと飲み物…組み合わせは自由です。写真は端末の外に送られません。','Pick two photos to see how compatible they are. Any combo works. Photos never leave your device.','选两张照片，就能知道相性百分比。组合随意。照片不会上传。','사진 두 장을 고르면 궁합이 몇 %인지 알 수 있어요. 조합은 자유. 사진은 전송되지 않아요.'],
- pPick:['＋ 写真を選ぶ','+ Pick a photo','＋ 选择照片','＋ 사진 고르기'],pNameA:['名前（例：うちの猫）','Name (e.g. my cat)','名字（例：我家的猫）','이름（예: 우리 고양이）'],pNameB:['名前（例：わたしのマフラー）','Name (e.g. my scarf)','名字（例：我的围巾）','이름（예: 내 목도리）'],
+ pPick:['＋ 写真を選ぶ','+ Pick a photo','＋ 选择照片','＋ 사진 고르기'],pNameA:['例：うちの猫','Name (e.g. my cat)','名字（例：我家的猫）','이름（예: 우리 고양이）'],pNameB:['例：マフラー','Name (e.g. my scarf)','名字（例：我的围巾）','이름（예: 내 목도리）'],
  pRun:['💞 相性を診断する','💞 Check compatibility','💞 测相性','💞 궁합 진단'],pRunning:['相性を診断中…','Checking…','诊断中…','진단 중…'],pTag:['💞 写真の相性診断','💞 Photo compatibility','💞 照片相性诊断','💞 사진 궁합 진단'],
  pV:['価値観の近さ','Shared values','价值观','가치관'],pT:['テンション','Energy','热情','텐션'],pH:['支え合い','Support','互相支持','서로 돕기'],pP:['ケンカの少なさ','Peacefulness','少吵架','싸움 적음'],
  pN0:['伝説の二人','Legendary pair','传说中的两位','전설의 둘'],pN1:['運命の二人','Meant to be','命中注定','운명의 둘'],pN2:['最強コンビ','Ultimate duo','最强组合','최강 콤비'],pN3:['名コンビ','Great pair','好搭档','명콤비'],pN4:['いい感じの二人','Pretty good match','感觉不错','괜찮은 사이'],pN5:['凸凹コンビ','Odd couple','互补组合','울퉁불퉁 콤비'],pN6:['微妙な距離感','Awkward distance','微妙的距离','미묘한 거리감'],pN7:['出会ってはいけない二人','Should never meet','不该相遇的两位','만나면 안 되는 둘'],
@@ -593,6 +602,7 @@ const D={
  pRNp:["ときどき言い合いになりそう。でも長引かないタイプです。|たまにぶつかるのは、本音で話せている証拠かも。", "You may bicker sometimes, but it never lasts long.", "偶尔会拌嘴，但不会持续太久。", "가끔 말다툼은 있겠지만 오래가지 않는 타입."],
  pCta:['あなたの「相性」も測ってみて → photopower.jp','Check your own pair → photopower.jp','也来测测你的相性 → photopower.jp','당신의 궁합도 → photopower.jp'],
  bStep1:['モード','Mode','模式','모드'],bStep2:['写真を選ぶ','Photos','选照片','사진'],bStep3:['診断','Scan','诊断','진단'],bStep4:['画像を作る','Make','制作','만들기'],
+ bPickMode:['まずモードを選んでください（戦闘力 or 恋愛相談）','First, pick a mode (Battle or Love)','请先选择模式（战斗力 或 恋爱咨询）','먼저 모드를 골라 주세요（전투력 또는 연애 상담）'],
  bPick2:['写真をあと{n}枚以上選んでください（2〜5枚）','Pick {n} more photo(s) (2–5 total)','请再选{n}张以上（共2〜5张）','사진을 {n}장 이상 더 골라 주세요（2〜5장）'],
  bTitle:['「好きな数字を選んで」画像を作る','Make a “Pick a number” carousel','制作「选一个数字」图片','「숫자를 골라」 이미지 만들기'],
  bNote:['最大5枚まで。診断したら、載せる結果と並び順を選んで、インスタ用の画像（4:5）を作れます。写真は端末の外に送られません。','Up to 5 photos. After scanning, pick and order the results to make Instagram images (4:5). Photos never leave your device.','最多5张。诊断后可选择要放的结果和顺序，制作Instagram用图片（4:5）。照片不会上传。','최대 5장. 진단 후 실을 결과와 순서를 골라 인스타용 이미지(4:5)를 만들 수 있어요. 사진은 기기 밖으로 전송되지 않아요.'],
@@ -612,10 +622,11 @@ const D={
  bSubNormal:['いちばん強いのはどれ？','Which one is the strongest?','哪张最强？','어느 게 제일 셀까?'],
  bMake:['画像を作る','Make images','制作图片','이미지 만들기'],
  bNeed2:['2枚以上の結果を「載せる」にしてください','Include at least 2 results','请至少放入2个结果','결과를 2개 이상 넣어 주세요'],
- bShareAll:['まとめて共有','Share all','全部分享','모두 공유'],
+ bShareAll:['⬇ 全部まとめて保存・共有','⬇ Save / share all','⬇ 全部保存・分享','⬇ 모두 저장・공유'],
  bSaveAll:['⬇ 全部保存（ZIP）','⬇ Save all (ZIP)','⬇ 全部保存（ZIP）','⬇ 모두 저장（ZIP）'],
  bSaveOne:['⬇ {n}枚目を保存','⬇ Save #{n}','⬇ 保存第{n}张','⬇ {n}번째 저장'],
  bImgHint:['画像は1枚ずつ長押しでも保存できます。左から順に投稿してください。','You can also long-press each image to save. Post them in order.','也可以长按逐张保存。请按顺序发布。','이미지를 길게 눌러 한 장씩 저장할 수도 있어요. 순서대로 올려 주세요.'],
+ bVidQ:['気になる番号をコメントしてね','Comment the number you like','在评论里写下你选的数字','마음에 드는 번호를 댓글로 남겨 줘'],
  bSwipe:['選んだら横にスワイプ →','Pick one, then swipe →','选好后向右滑 →','골랐으면 옆으로 넘겨 →'],
  bLoveOf:['{n}からの恋愛相談','Love advice from {n}','来自{n}的恋爱咨询','{n}의 연애 상담'],
  bCtaLove:['あなたの写真は<br>何て言う？','What would<br>your photo say?','你的照片<br>会说什么？','당신의 사진은<br>뭐라고 할까?'],
@@ -637,6 +648,7 @@ const D={
  pickSub:['約10秒・登録不要・写真は送信されません','About 10 seconds. No sign-up. Your photo never leaves your phone.','选好即可，约10秒・无需注册・照片不会上传','고르기만 하면 약 10초・가입 불필요・사진은 전송되지 않아요'],
  nmPh:['空欄なら自動で名前がつきます','Leave blank for an automatic name','留空将自动命名','비워 두면 자동으로 이름이 붙어요'],
  autoName:['名もなき{c}','Unnamed Shot','无名的{c}','이름 없는 {c}'],
+ autoTag:['写真{x}','Photo {x}','照片{x}','사진 {x}'],
  autoOther:['名もなき一枚','Unnamed Shot','无名的一张','이름 없는 한 장'],
  chalGo:['挑戦を受ける（写真を選ぶ）','Accept the challenge (choose a photo)','接受挑战（选择照片）','도전 받기 (사진 선택)'],
  start:['SCANを開始する','Start SCAN','开始SCAN','SCAN 시작'],
@@ -705,7 +717,7 @@ const D={
  busy:['混み合っています。少し時間をおいてから、もう一度お試しください','It\'s busy right now. Please try again in a moment.','当前较为拥挤，请稍后再试','지금 혼잡해요. 잠시 후 다시 시도해 주세요'],
  guideL:['遊び方','How to play','玩法','플레이 방법'], rankL:['ランク一覧','Ranks','等级一览','랭크 목록'], loveL:['恋愛相談モード','Love mode','恋爱咨询模式','연애 상담 모드'], faqL:['よくある質問','FAQ','常见问题','자주 묻는 질문'],
  contact:['お問い合わせ','Contact','联系我们','문의하기'],
- chal:['挑戦状を送る','Send a challenge','发送挑战书','도전장 보내기'],
+ chal:['ほかのアプリで挑戦状を送る','Send a challenge via other apps','用其他应用发送挑战书','다른 앱으로 도전장 보내기'],
  chalTxt:['【挑戦状】「{name}」のPOWER値は {p}（ランク{r}）！ この写真、超えられる？ #PHOTOPOWER','[CHALLENGE] "{name}" hit {p} POWER (Rank {r})! Can your photo beat it? #PHOTOPOWER','【挑战书】「{name}」的POWER值为 {p}（等级{r}）！你的照片能超越吗？ #PHOTOPOWER','[도전장] 「{name}」의 POWER는 {p} (랭크 {r})! 당신의 사진은 이길 수 있을까? #PHOTOPOWER'],
  chalIn:['⚔ 挑戦状が届きました','⚔ You have been challenged','⚔ 收到挑战书','⚔ 도전장이 도착했어요'],
  chalIn2:['相手の写真は POWER {p}（ランク{r}・{n}）。この写真を超えるSCANを目指そう！','Their photo: {p} POWER (Rank {r}, {n}). SCAN a photo that beats it!','对方的照片：POWER {p}（等级{r}・{n}）。用SCAN超越它吧！','상대의 사진은 POWER {p} (랭크 {r}・{n}). 이 사진을 넘는 SCAN에 도전하세요!'],
@@ -1013,7 +1025,7 @@ $('.drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.pre
 
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur.cat=b.dataset.c;cur.catManual=true;cur.catAuto=false;
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));chk();saveDraft()});
-const chk=()=>{$('#goScan').disabled=!(cur.img&&cur.cat)};
+const chk=()=>{$('#goScan').disabled=!(cur.img&&cur.cat);const h=$('#catHint');if(h)h.hidden=!(cur.img&&!cur.cat)};
 /* ===== 見本カードと、サンプル画像でのお試しSCAN（ランキングには載せない） ===== */
 const SAMPLES=[{"svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 640\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2b1b5a\"/><stop offset=\".45\" stop-color=\"#e2557a\"/><stop offset=\".7\" stop-color=\"#ffb347\"/></linearGradient><linearGradient id=\"w\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f08a5d\"/><stop offset=\"1\" stop-color=\"#1d1840\"/></linearGradient><radialGradient id=\"g\"><stop offset=\"0\" stop-color=\"#fff6c8\"/><stop offset=\".4\" stop-color=\"#ffd36b\"/><stop offset=\"1\" stop-color=\"#ffd36b\" stop-opacity=\"0\"/></radialGradient></defs><rect width=\"640\" height=\"640\" fill=\"url(#s)\"/><circle cx=\"420\" cy=\"330\" r=\"150\" fill=\"url(#g)\"/><circle cx=\"420\" cy=\"330\" r=\"58\" fill=\"#fff1b0\"/><path d=\"M0 360 120 230 210 320 320 180 430 300 520 220 640 340V430H0Z\" fill=\"#5a2a5e\"/><path d=\"M0 400 90 320 190 390 300 290 400 380 500 310 640 400V440H0Z\" fill=\"#2e1a45\"/><rect y=\"430\" width=\"640\" height=\"210\" fill=\"url(#w)\"/><g fill=\"#fff1b0\" opacity=\".75\"><rect x=\"380\" y=\"450\" width=\"80\" height=\"5\" rx=\"2\"/><rect x=\"395\" y=\"475\" width=\"50\" height=\"4\" rx=\"2\"/><rect x=\"405\" y=\"500\" width=\"30\" height=\"4\" rx=\"2\"/></g></svg>", "cat": "scene", "name": ["夕焼けの山", "Sunset Peaks", "夕阳山峰", "노을 진 산"]}, {"svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 640\"><defs><linearGradient id=\"n\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#070b22\"/><stop offset=\"1\" stop-color=\"#1f2d6b\"/></linearGradient></defs><rect width=\"640\" height=\"640\" fill=\"url(#n)\"/><g fill=\"#fff\"><circle cx=\"60\" cy=\"60\" r=\"2\"/><circle cx=\"150\" cy=\"110\" r=\"1.6\"/><circle cx=\"250\" cy=\"50\" r=\"2\"/><circle cx=\"330\" cy=\"130\" r=\"1.4\"/><circle cx=\"560\" cy=\"80\" r=\"2\"/><circle cx=\"600\" cy=\"170\" r=\"1.5\"/><circle cx=\"90\" cy=\"190\" r=\"1.4\"/></g><circle cx=\"480\" cy=\"120\" r=\"46\" fill=\"#f4f1d0\"/><circle cx=\"500\" cy=\"108\" r=\"44\" fill=\"#0b1230\"/><g fill=\"#101735\"><rect x=\"0\" y=\"300\" width=\"110\" height=\"340\"/><rect x=\"100\" y=\"220\" width=\"90\" height=\"420\"/><rect x=\"185\" y=\"330\" width=\"80\" height=\"310\"/><rect x=\"260\" y=\"170\" width=\"110\" height=\"470\"/><rect x=\"365\" y=\"270\" width=\"85\" height=\"370\"/><rect x=\"445\" y=\"200\" width=\"100\" height=\"440\"/><rect x=\"540\" y=\"310\" width=\"100\" height=\"330\"/></g><g fill=\"#ffd36b\"><rect x=\"120\" y=\"250\" width=\"14\" height=\"18\"/><rect x=\"150\" y=\"290\" width=\"14\" height=\"18\"/><rect x=\"120\" y=\"350\" width=\"14\" height=\"18\"/><rect x=\"280\" y=\"200\" width=\"14\" height=\"18\"/><rect x=\"310\" y=\"240\" width=\"14\" height=\"18\"/><rect x=\"340\" y=\"200\" width=\"14\" height=\"18\"/><rect x=\"280\" y=\"320\" width=\"14\" height=\"18\"/><rect x=\"340\" y=\"390\" width=\"14\" height=\"18\"/><rect x=\"465\" y=\"230\" width=\"14\" height=\"18\"/><rect x=\"495\" y=\"290\" width=\"14\" height=\"18\"/><rect x=\"525\" y=\"230\" width=\"14\" height=\"18\"/><rect x=\"465\" y=\"380\" width=\"14\" height=\"18\"/><rect x=\"20\" y=\"340\" width=\"14\" height=\"18\"/><rect x=\"60\" y=\"400\" width=\"14\" height=\"18\"/><rect x=\"560\" y=\"350\" width=\"14\" height=\"18\"/><rect x=\"600\" y=\"420\" width=\"14\" height=\"18\"/></g><g fill=\"#5fd3c4\"><rect x=\"200\" y=\"360\" width=\"12\" height=\"16\"/><rect x=\"380\" y=\"300\" width=\"12\" height=\"16\"/><rect x=\"410\" y=\"360\" width=\"12\" height=\"16\"/><rect x=\"230\" y=\"430\" width=\"12\" height=\"16\"/></g><rect y=\"590\" width=\"640\" height=\"50\" fill=\"#0a0f26\"/><g fill=\"#ff5fa2\" opacity=\".8\"><rect x=\"40\" y=\"606\" width=\"60\" height=\"5\" rx=\"2\"/><rect x=\"300\" y=\"616\" width=\"90\" height=\"5\" rx=\"2\"/></g><g fill=\"#5fd3c4\" opacity=\".8\"><rect x=\"160\" y=\"620\" width=\"70\" height=\"5\" rx=\"2\"/><rect x=\"470\" y=\"608\" width=\"80\" height=\"5\" rx=\"2\"/></g></svg>", "cat": "building", "name": ["眠らない街", "City That Never Sleeps", "不夜城", "잠들지 않는 도시"]}, {"svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 640\"><defs><linearGradient id=\"k\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f8fe0\"/><stop offset=\"1\" stop-color=\"#9fe0ff\"/></linearGradient><linearGradient id=\"o\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#0aa5b8\"/><stop offset=\"1\" stop-color=\"#05506e\"/></linearGradient></defs><rect width=\"640\" height=\"640\" fill=\"url(#k)\"/><circle cx=\"510\" cy=\"120\" r=\"56\" fill=\"#fff6c0\"/><circle cx=\"510\" cy=\"120\" r=\"90\" fill=\"#fff6c0\" opacity=\".25\"/><g fill=\"#fff\" opacity=\".95\"><ellipse cx=\"150\" cy=\"140\" rx=\"80\" ry=\"26\"/><ellipse cx=\"200\" cy=\"120\" rx=\"50\" ry=\"30\"/><ellipse cx=\"380\" cy=\"210\" rx=\"70\" ry=\"20\"/></g><rect y=\"330\" width=\"640\" height=\"310\" fill=\"url(#o)\"/><g fill=\"none\" stroke=\"#e8fbff\" stroke-width=\"6\" stroke-linecap=\"round\" opacity=\".85\"><path d=\"M30 380q30-18 60 0t60 0\"/><path d=\"M260 420q30-18 60 0t60 0\"/><path d=\"M470 370q30-18 60 0t60 0\"/><path d=\"M120 480q30-18 60 0t60 0\"/><path d=\"M380 520q30-18 60 0t60 0\"/></g><path d=\"M0 560q160-60 320 0t320 0V640H0Z\" fill=\"#f4d9a0\"/><path d=\"M0 560q160-60 320 0t320 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" opacity=\".9\"/></svg>", "cat": "scene", "name": ["真夏の海", "Midsummer Sea", "盛夏之海", "한여름 바다"]}];
 const svgUrl=x=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
@@ -1029,6 +1041,8 @@ let MODE='normal';try{MODE=localStorage.getItem('pp_mode')==='love'?'love':'norm
 const modePaint=()=>document.querySelectorAll('#modeSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));
 const setMode=m=>{MODE=m==='love'?'love':'normal';try{localStorage.setItem('pp_mode',MODE)}catch(x){}modePaint()};
 $('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l)setMode(l.dataset.qm)});
+/* 下の「写真を選んで戦闘力を測る」枠は戦闘力モードの入口 */
+try{document.querySelector('.box .drop').addEventListener('click',()=>setMode('normal'))}catch(e){}
 $('#qSample').addEventListener('click',()=>$('#trySample').click());
 /* 宣伝リンク用：?m=love で恋愛相談モードを選んだ状態で開く */
 try{const qm=new URLSearchParams(location.search).get('m');if(qm==='love'||qm==='normal'){MODE=qm;localStorage.setItem('pp_mode',MODE)}}catch(e){}
@@ -1086,10 +1100,16 @@ async function seeImage(im){
   const labels=Object.keys(best).sort((a,b)=>best[b]-best[a]).slice(0,2);
   /* ジャンルの自動選択は、はっきりした手がかりがあるときだけ（人物は大きく写っていて自信50%以上） */
   const cs={};for(const o of os){const g=OBJ_CAT[o.label];if(!g)continue;if(g==='person'&&(o.score<.5||area(o)<.06))continue;
+    /* 写真の一部に小さく写っただけの物（湖に浮かぶボートなど）ではジャンルを決めない */
+    if(g!=='person'&&area(o)<.05)continue;
     const v=o.score*(WEAK[o.label]||1);if(!cs[g]||cs[g]<v)cs[g]=v}
-  const top=Object.keys(cs).sort((a,b)=>cs[b]-cs[a])[0],cat=top&&cs[top]>=.35?top:null;
-  /* 切り取りの目安：いちばん大きく写っている物の、上寄り（顔がありやすい位置） */
-  let focus=null;{const cand=os.filter(o=>OBJ_CAT[o.label]).sort((a,b)=>area(b)*b.score-area(a)*a.score)[0];if(cand&&cand.boxRaw){const[bx,by,bw,bh]=cand.boxRaw;focus={x:Math.min(1,Math.max(0,bx+bw/2)),y:Math.min(1,Math.max(0,by+bh*.2))}}}
+  const top=Object.keys(cs).sort((a,b)=>cs[b]-cs[a])[0];let cat=top&&cs[top]>=.35?top:null;
+  /* 大きく写った物がなく、上の方が空っぽい（明るい・青っぽい・のっぺり）横長の写真は「風景」とみなす */
+  if(!cat&&!os.some(o=>area(o)>=.12)&&c.width>=c.height*1.05){const sk=g.getImageData(0,0,c.width,Math.max(1,Math.round(c.height/3))).data;let L=0,B2=0,E=0,pl=-1;const n=sk.length/4;
+    for(let i=0;i<sk.length;i+=4){const l=.299*sk[i]+.587*sk[i+1]+.114*sk[i+2];L+=l;B2+=sk[i+2]-sk[i];if(pl>=0)E+=Math.abs(l-pl);pl=l}
+    L/=n;B2/=n;E/=n;if(E<14&&(L>150||(B2>8&&L>90)))cat='scene'}
+  /* 切り取りの目安：いちばん大きく写っている物の、少し上寄り（大きく写っているほど中央寄りにして、顔のアップで口元が切れないようにする） */
+  let focus=null;{const cand=os.filter(o=>OBJ_CAT[o.label]).sort((a,b)=>area(b)*b.score-area(a)*a.score)[0];if(cand&&cand.boxRaw){const[bx,by,bw,bh]=cand.boxRaw;focus={x:Math.min(1,Math.max(0,bx+bw/2)),y:Math.min(1,Math.max(0,by+bh*(bh>.6?.42:.3)))}}}
   return{labels,cat,focus};
 }
 function startSeeing(){
@@ -1098,9 +1118,13 @@ function startSeeing(){
     let auto=false;
     if(r.cat&&!cur.catManual&&CATS.some(c=>c[0]===r.cat)){cur.cat=r.cat;cur.catAuto=true;auto=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c===r.cat));chk();saveDraft()}
     const nm=r.labels.length?seenName(r.labels[0]):'',cn=r.cat?L4(CATS.find(c=>c[0]===r.cat)[1]):'';
-    if(auto)el.textContent=t('seenSet',{x:nm||cn,c:cn});else if(nm)el.textContent=t('seen',{x:nm});else el.hidden=true;
-    return r}).catch(()=>{if(cur.img===im)el.hidden=true;return null});
+    if(auto)el.textContent=t('seenSet',{x:nm||cn,c:cn});else if(!cur.cat){catOther();el.textContent=(nm?t('seen',{x:nm})+' → ':'')+t('seenOther')}else if(nm)el.textContent=t('seen',{x:nm});else el.hidden=true;
+    return r}).catch(()=>{if(cur.img===im){if(!cur.cat){catOther();el.textContent=t('seenOther')}else el.hidden=true}return null});
 }
+/* ジャンルが決まらなかったときの受け皿：「その他」を選んだ状態にする（あとから変えられる） */
+function autoNm(seen,cat,tag){const cl=CATS.find(c=>c[0]===cat);if(seen&&seen.length)return t('autoName',{c:seenName(seen[0])}).slice(0,16);
+  if(cat&&cat!=='other'&&cl)return t('autoName',{c:L4(cl[1])}).slice(0,16);return tag?t('autoTag',{x:tag}):t('autoOther')}
+function catOther(){cur.cat='other';cur.catAuto=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c==='other'));chk();saveDraft()}
 const seenName=l=>{const li=LI[lang];return li===1?l:(COCO[l]||[l,l,l])[li===0?0:li-1]};
 function seenWait(ms){const p=cur.seeP;if(!p)return Promise.resolve([]);
   return Promise.race([p.then(r=>r?r.labels:[]).catch(()=>[]),new Promise(ok=>setTimeout(()=>ok(cur.seen?cur.seen.labels:[]),ms))])}
@@ -1182,13 +1206,14 @@ function analyze(im,cat,best,pm){
   const u=R(),th=pm?[.015,.09,.25,1,1]:[.005,.03,.10,.25,.50];
   const roll=u<th[0]?5:u<th[1]?4:u<th[2]?3:u<th[3]?2:u<th[4]?1:0;
   const floor=Math.max(bt?2:0,od?3:0,(power>=1000000||rk[1]==='OMEGA')?4:0);
-  const ti=Math.max(roll,floor),tr=RORD[ti];
+  /* ランクの低い結果には高すぎる称号を付けない（D→UNCOMMONまで、C→RAREまで） */
+  const cap=rk[1]==='D'?1:rk[1]==='C'?2:5,ti=Math.max(Math.min(roll,cap),floor),tr=RORD[ti];
   const pool=TITLES.filter(x=>x[2]===tr&&(!x[3]||x[3](ctx))),spec=pool.filter(x=>x[3]);
   const from=spec.length&&(floor>roll||R()<.6)?spec:pool,tk=from[Math.floor(R()*from.length)][0];
   const who=Math.floor(R()*WHO.length);
   /* 判定の根拠（写真の特徴から上位2つ。全部ひかえめなら「伸びしろ」） */
   const fs=[['ct',Math.min(1,sd/75)],['ed',Math.min(1,ed/38)],['co',Math.min(1,colorful/85*.8+sat*.25)],['ba',1-Math.abs(m-128)/128]].sort((a,b)=>b[1]-a[1]);
-  let why=fs.filter(f=>f[1]>=.35).slice(0,2).map(f=>f[0]);if(nb>.35)why=['dk',...why].slice(0,2);if(!why.length)why=['lo'];
+  let why=fs.filter(f=>f[1]>=.35).map(f=>f[0]);if(why.includes('ct')&&why.includes('ba'))why=why.filter(k=>k!==(why.indexOf('ct')<why.indexOf('ba')?'ba':'ct'));why=why.slice(0,2);if(nb>.35)why=['dk',...why].slice(0,2);if(!why.length)why=['lo'];
   return{_s:score,power,rank:rk[1],rc:rk[2],attr,ac:ATTR[attr][1],stats:st,tt,od,bt,pm,tk,tr,who,why};
 }
 
@@ -1196,7 +1221,7 @@ function analyze(im,cat,best,pm){
 $('#goScan').addEventListener('click',()=>{ev('scan');if(cur.sample)ev('try');
   const pm=S.credits>0&&$('#pm').checked;
   const cat=cur.cat,a=load(),cl=CATS.find(c=>c[0]===cat);
-  const name=($('#nm').value.trim()||(cat==='other'||!cl?t('autoOther'):t('autoName',{c:L4(cl[1])}))).slice(0,16);
+  const name=($('#nm').value.trim()||autoNm(cur.seen&&cur.seen.labels,cat,'')).slice(0,16);
   const best=a.reduce((p,q)=>Math.max(p,q.power),0);
   const res=analyze(cur.img,cat,best,pm);
   $('#goScan').disabled=true;
@@ -1341,7 +1366,7 @@ let shareFile=null,shareTxt='';
 $('#snsBtn').addEventListener('click',()=>{if(!shareFile)return;
   navigator.share(shareTxt?{files:[shareFile],text:shareTxt}:{files:[shareFile]}).catch(e=>{if(!e||e.name!=='AbortError')toast(t('shareFail'))})});
 function fitFont(x,s,w,sz,maxW,min,F){x.font=w+' '+sz+'px '+F;while(sz>min&&x.measureText(s).width>maxW){sz-=1;x.font=w+' '+sz+'px '+F}}
-function wrapText(x,s,X,Y,maxW,lh){let line='',y=Y;for(const ch of s){if(x.measureText(line+ch).width>maxW){x.fillText(line,X,y);line=ch;y+=lh}else line+=ch}x.fillText(line,X,y);return y}
+function wrapText(x,s,X,Y,maxW,lh){const L=bLines(x,s,maxW,99);let y=Y;L.forEach((l,i)=>{if(i)y+=lh;x.fillText(l,X,y)});return y}
 /* インスタのストーリーズ用（縦 1080×1920）。上下250pxはアプリの表示に隠れやすいので、大事なものは内側に置く */
 async function storyImg(r){
   const F=getComputedStyle(document.documentElement).getPropertyValue('--f');
@@ -1539,7 +1564,7 @@ function bPrevHtml(th){const img=th?`<img src="${th}" alt="">`:'';
 function bPrevPaint(r){try{$('#bPrevR').innerHTML=bPrevHtml(r?thumbOf(r):'');$('#bPrevB').innerHTML=bPrevHtml(r?thumbOf(r):'')}catch(e){}}
 $('#bEntry').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#bEntry').click()}});
 function bOpen(mode,items,from){B.mode=mode;B.from=from||'home';bTplPaint();B.items=items||[];$('#bHead').value=t('bHead');$('#bSub').value=t(B.mode==='love'?'bSubLove':'bSubNormal');$('#bOut').hidden=true;bPrevPaint(result);ev('batch');bPaint();go('batch')}
-$('#qBatch').addEventListener('click',()=>{try{humanLoad()}catch(e){}bOpen('love',[])});
+$('#qBatch').addEventListener('click',()=>{try{humanLoad()}catch(e){}bOpen(null,[])});
 $('#bEntry').addEventListener('click',async()=>{if(!result)return;const items=[];
   try{const same=LAST&&LAST.id===result.id&&LAST.img;const img=same?LAST.img:await bLoadImg(thumbOf(result));
     items.push({img,full:same?LAST.full:thumbOf(result),name:result.name,cat:result.cat,catSet:true,res:result,inc:true})}catch(e){}
@@ -1551,7 +1576,7 @@ function bPaint(){
   document.querySelectorAll('#bMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===B.mode));
   let no=0;
   $('#bList').innerHTML=B.items.map((it,i)=>{const ok=bOk(it),r=it.res;if(it.inc&&ok)no++;
-    const st=ok?`<b>RANK ${esc(r.rank)}</b>・${nf(r.power)}<br>${esc((r.comment||'').slice(0,60))}`:esc(t('bPending'));
+    const st=ok?`<b>RANK ${esc(r.rank)}</b>・${nf(r.power)}<br>${esc(r.comment||'')}`:esc(t('bPending'));
     return `<div class="bit${it.inc?'':' off'}${B.mode==='love'?' love':''}" data-i2="${i}"><div class="bno">${it.inc&&ok?no:'–'}</div><img src="${it.full}" alt="" class="bth" style="object-position:${Math.round((it.fx??.5)*100)}% ${Math.round((it.fy??.3)*100)}%">
     <div class="bmid"><input class="bnm" maxlength="16" placeholder="${esc(t('bName'))}" value="${esc(it.name||'')}"><select class="bcat"><option value=""${it.cat?'':' selected'}>${esc(t('bAuto'))}</option>${CATS.map(c=>`<option value="${c[0]}"${c[0]===it.cat?' selected':''}>${esc(L4(c[1]))}</option>`).join('')}</select>
     <div class="bres">${st}</div>${ok?`<label class="bpos"><span>${esc(t('bPos'))}</span><input type="range" class="bposr" min="0" max="100" value="${Math.round((it.fy??.3)*100)}"></label>`:''}<div class="bctl">${ok?`<label><input type="checkbox" class="binc"${it.inc?' checked':''}>${esc(t('bInc'))}</label><button type="button" class="bup" aria-label="up">↑</button><button type="button" class="bdn" aria-label="down">↓</button><button type="button" class="bre">${esc(t('bRetake'))}</button>`:''}<button type="button" class="bdel">${esc(t('bDel'))}</button></div></div></div>`}).join('');
@@ -1559,11 +1584,12 @@ function bPaint(){
   const pend=B.items.some(it=>!bOk(it));$('#bRun').hidden=!pend;$('#bRun').disabled=B.busy;if(!B.busy)$('#bRun').textContent=t('bRun');
   $('#bOut').hidden=B.busy||!B.items.some(bOk);
   /* ステップ表示：2=写真を選ぶ 3=診断 4=画像を作る。今のステップのボタンだけ目立たせる */
-  const n=B.items.length,step=n<2?2:pend?3:4;
+  const n=B.items.length,step=!B.mode?1:n<2?2:pend?3:4;
   document.querySelectorAll('#bSteps li').forEach(li=>{const k=+li.dataset.s;li.className=k===step?'now':k<step?'done':''});
   $('#v-batch').classList.toggle('love',B.mode==='love');
   $('#bAddL').classList.toggle('ghost',step!==2);$('#bRun').classList.toggle('ghost',step!==3);
-  $('#bPickHint').hidden=!(n<2);$('#bPickHint').textContent=t('bPick2',{n:2-n});if(n<2)$('#bRun').disabled=true;
+  $('#bPickHint').hidden=!(n<2)&&!!B.mode;$('#bPickHint').textContent=B.mode?t('bPick2',{n:2-n}):t('bPickMode');if(n<2)$('#bRun').disabled=true;
+  $('#bAddL').classList.toggle('nomode',!B.mode);$('#bMode').classList.toggle('now',!B.mode);
 }
 $('#bList').addEventListener('input',e=>{const el=e.target.closest('[data-i2]');if(!el)return;const it=B.items[+el.dataset.i2];
   if(e.target.classList.contains('bposr')){it.fy=+e.target.value/100;it.posSet=true;el.querySelector('.bth').style.objectPosition=`${Math.round((it.fx??.5)*100)}% ${e.target.value}%`;return}
@@ -1576,8 +1602,8 @@ $('#bList').addEventListener('click',e=>{if(B.busy)return;const el=e.target.clos
   else if(e.target.closest('.bdn')&&i<A.length-1){[A[i+1],A[i]]=[A[i],A[i+1]];bPaint()}
   else if(e.target.closest('.bdel')){A.splice(i,1);bPaint()}
   else if(e.target.closest('.bre')){bReIdx=i;$('#bRe').click()}});
-$('#bFile').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
-$('#bFile').addEventListener('change',async e=>{const fs=[...(e.target.files||[])].slice(0,BMAX-B.items.length);e.target.value='';
+$('#bFile').addEventListener('click',e=>{if(!B.mode){e.preventDefault();toast(t('bPickMode'));$('#bMode').scrollIntoView({block:'center',behavior:'smooth'});return}try{humanLoad()}catch(x){}});
+$('#bFile').addEventListener('change',async e=>{if(!B.mode){B.mode='normal'}const fs=[...(e.target.files||[])].slice(0,BMAX-B.items.length);e.target.value='';
   for(const f of fs){try{const p=await bReadFile(f);B.items.push({...p,name:'',cat:null,res:null,inc:true})}catch(x){toast(t('imgLoad'))}}bPaint()});
 $('#bRe').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';const it=B.items[bReIdx];if(!f||!it)return;
   try{const p=await bReadFile(f);Object.assign(it,p,{res:null,cat:it.catSet?it.cat:null});bPaint()}catch(x){toast(t('imgLoad'))}});
@@ -1586,7 +1612,10 @@ async function bScanOne(it,best){
   if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),20000))]);if(r){seen=r.labels||[];if(!cat&&r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat;if(r.focus&&!it.posSet){const iw=it.img.naturalWidth||it.img.width,ih=it.img.naturalHeight||it.img.height,k=Math.max(900/iw,620/ih),rh=620/(ih*k),rw=900/(iw*k);
       const pos=(f,q)=>q>=.999?.5:Math.min(1,Math.max(0,(f-q/2)/(1-q)));it.fx=pos(r.focus.x,rw);it.fy=pos(r.focus.y,rh)}}}catch(e){}}
   cat=cat||it.cat||'other';it.cat=cat;const cl=CATS.find(c=>c[0]===cat);
-  const name=((it.name||'').trim()||(cat==='other'||!cl?t('autoOther'):t('autoName',{c:L4(cl[1])}))).slice(0,16);it.name=name;
+  let name=(it.name||'').trim().slice(0,16);
+  if(!name){const tag='ABCDE'[Math.max(0,B.items.indexOf(it))]||'';name=autoNm(seen,cat,tag);
+    if(B.items.some(x=>x!==it&&x.name===name))name=(name+' '+tag).slice(0,16)}
+  it.name=name;
   const res=analyze(it.img,cat,best,false);let j={status:0};
   if(S.offline){const noai=lUsed()>=3;lSet(lUsed()+1);S.left=Math.max(0,3-lUsed());j={status:200,comment:'',noai:noai?1:0}}
   else{try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
@@ -1600,11 +1629,16 @@ async function bScanOne(it,best){
 }
 $('#bRun').addEventListener('click',async()=>{if(B.busy)return;const todo=B.items.filter(it=>!bOk(it));if(!todo.length)return;
   B.busy=true;bPaint();ev('scan');const best=load().reduce((p,q)=>Math.max(p,q.power),0);
-  const T0=performance.now();for(let k=0;k<todo.length;k++){const per=k?(performance.now()-T0)/k:15000,left=Math.max(1,Math.round(per*(todo.length-k)/1000));$('#bRun').textContent=t('bRunning',{i:k+1,n:todo.length})+t('bLeft',{n:left});try{await bScanOne(todo[k],best)}catch(e){}}
+  const T0=performance.now();for(let k=0;k<todo.length;k++){const per=k?(performance.now()-T0)/k:8000,left=Math.max(1,Math.round(per*(todo.length-k)/1000));$('#bRun').textContent=t('bRunning',{i:k+1,n:todo.length})+t('bLeft',{n:left});try{await bScanOne(todo[k],best)}catch(e){}}
   B.busy=false;try{scheduleBackup()}catch(e){}paint();bPaint();ev('res');
   setTimeout(()=>{try{$('#bOut').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},50)});
 /* ---- 4:5の画像づくり ---- */
-function bLines(x,s,maxW,maxL){const out=[];for(const part of String(s).split('\n')){let line='';for(const ch of part){if(x.measureText(line+ch).width>maxW&&line){out.push(line);line=ch}else line+=ch}out.push(line)}
+/* 画像の文字の折り返し。句読点や小さい「っ」などは行の頭に来ないようにし（行末にぶら下げる）、最後の行が1〜2文字だけにならないよう前の行から送る */
+const KIN='、。，．,.・：；？！?!」』）)】〕〉》ー…‥ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ々';
+function bLines(x,s,maxW,maxL){const out=[];for(const part of String(s).split('\n')){let line='';const L0=out.length;
+    for(const ch of part){if(x.measureText(line+ch).width>maxW&&line&&!(KIN.includes(ch)&&x.measureText(line+ch).width<=maxW*1.06)){out.push(line);line=ch}else line+=ch}
+    out.push(line);
+    const n=out.length;if(n-L0>=2){const last=[...out[n-1]],prev=[...out[n-2]];if(last.length<=2&&prev.length>6){let k=3-last.length;while(k<prev.length-4&&KIN.includes(prev[prev.length-k]))k++;out[n-2]=prev.slice(0,-k).join('');out[n-1]=prev.slice(-k).join('')+out[n-1]}}}
   return out.length>maxL?null:out}
 function bFit(x,s,w,size,min,maxW,maxL,F){let L=null;for(;size>=min;size-=2){x.font=w+' '+size+'px '+F;L=bLines(x,s,maxW,maxL);if(L)return{size,L}}
   x.font=w+' '+min+'px '+F;L=bLines(x,s,maxW,99);const cut=L.slice(0,maxL);cut[maxL-1]=cut[maxL-1].slice(0,-1)+'…';return{size:min,L:cut}}
@@ -1615,29 +1649,30 @@ function bPill(x,s,cx,y,main,F){x.font='700 34px '+F;const w=x.measureText(s).wi
   x.beginPath();x.roundRect(cx-w/2,y-34,w,60,30);x.fill();x.stroke();x.fillStyle=main;x.textAlign='center';x.fillText(s,cx,y+8)}
 function bPhoto(x,im,PX,PY,PW,PH,R,fx,fy){x.save();x.beginPath();x.roundRect(PX,PY,PW,PH,R);x.clip();const k=Math.max(PW/im.width,PH/im.height),dw=im.width*k,dh=im.height*k;
   x.drawImage(im,PX+(PW-dw)*(fx??.5),PY+(PH-dh)*(fy??.3),dw,dh);x.restore()}
-async function bImages(list){
-  const F=getComputedStyle(document.documentElement).getPropertyValue('--f'),CP='"Chakra Petch"',W=1080,H=1350,lv=B.mode==='love',mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+/* VH=1920で縦長（動画用）。表紙などは中身を縦の真ん中に寄せ、結果は写真を大きくする */
+async function bImages(list,VH){
+  const F=getComputedStyle(document.documentElement).getPropertyValue('--f'),CP='"Chakra Petch"',W=1080,H=VH||1350,V=H>1350,oy=V?285:0,lv=B.mode==='love',mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
   try{await Promise.all([document.fonts.load('900 64px '+F,'あ'),document.fonts.load('700 100px '+CP,'0123456789')]);await document.fonts.ready}catch(e){}
   const tag=lv?t('modeLove'):t('bNormal'),out=[];
   /* 1枚目 */
-  {const c=mk(),x=c.getContext('2d'),main=bBase(x,W,H,lv);bPill(x,tag,W/2,190,main,F);x.fillStyle='#eaf7fb';x.textAlign='center';
+  {const c=mk(),x=c.getContext('2d'),main=bBase(x,W,H,lv);x.translate(0,oy);bPill(x,tag,W/2,190,main,F);x.fillStyle='#eaf7fb';x.textAlign='center';
     const hs=$('#bHead').value.trim()||t('bHead');let hd=bFit(x,hs,'900',92,64,900,1,F);if(hd.L[0].endsWith('…'))hd=bFit(x,hs,'900',84,52,880,2,F);hd.L.forEach((l,i)=>x.fillText(l,W/2,360+i*hd.size*1.3));
     const sy=360+hd.L.length*hd.size*1.3+20;x.fillStyle='#b9cfd8';const sb=bFit(x,$('#bSub').value.trim(),'700',40,28,860,2,F);sb.L.forEach((l,i)=>x.fillText(l,W/2,sy+i*sb.size*1.45));
     const n=list.length,d=140,gap=34,tw=n*d+(n-1)*gap,cy=860;for(let i=0;i<n;i++){const cx=W/2-tw/2+d/2+i*(d+gap);x.beginPath();x.arc(cx,cy,d/2,0,Math.PI*2);x.fillStyle=lv?'rgba(255,143,194,.12)':'rgba(95,211,196,.10)';x.fill();x.strokeStyle=main;x.lineWidth=5;x.stroke();
       x.fillStyle='#fff';x.font='700 70px '+CP;x.fillText(String(i+1),cx,cy+25)}
-    x.fillStyle='#b9cfd8';x.font='700 36px '+F;x.fillText(t('bSwipe'),W/2,1060);x.fillStyle=main;x.font='700 44px '+CP;x.fillText('PHOTO POWER',W/2,1220);out.push(c)}
+    x.fillStyle='#b9cfd8';x.font='700 36px '+F;x.fillText(t(V?'bVidQ':'bSwipe'),W/2,1060);x.fillStyle=main;x.font='700 44px '+CP;x.fillText('PHOTO POWER',W/2,1220);out.push(c)}
   /* 結果 */
   for(let i=0;i<list.length;i++){const r=list[i].res,c=mk(),x=c.getContext('2d'),main=bBase(x,W,H,lv);const cmt=String(r.comment||'').replace(new RegExp('^'+r.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[：:]\\s*'),'');
-    const im=await bLoadImg(list[i].full);const PX=90,PY=90,PW=900,PH=620;bPhoto(x,im,PX,PY,PW,PH,34,list[i].fx,list[i].fy);x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(PX,PY,PW,PH,34);x.stroke();
-    x.beginPath();x.arc(170,170,62,0,Math.PI*2);x.fillStyle=main;x.fill();x.fillStyle='#07131d';x.textAlign='center';x.font='700 74px '+CP;x.fillText(String(i+1),170,196);
+    const im=await bLoadImg(list[i].full);const PX=90,PY=V?200:90,PW=900,PH=V?900:620,dy=V?PY+PH-710:0;bPhoto(x,im,PX,PY,PW,PH,34,list[i].fx,list[i].fy);x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(PX,PY,PW,PH,34);x.stroke();
+    x.beginPath();x.arc(170,PY+80,62,0,Math.PI*2);x.fillStyle=main;x.fill();x.fillStyle='#07131d';x.textAlign='center';x.font='700 74px '+CP;x.fillText(String(i+1),170,PY+106);x.translate(0,dy);
     if(lv){bPill(x,t('bLoveOf',{n:r.name}),W/2,800,main,F);x.fillStyle='#ffffff';const cm=bFit(x,cmt,'900',62,40,900,4,F);const top=900+(4-cm.L.length)*cm.size*.55;
       cm.L.forEach((l,j)=>x.fillText(l,W/2,top+j*cm.size*1.42));x.fillStyle='#ffd6e8';const mv2=bFit(x,t('bMove')+'：'+lmvOf(r),'700',32,24,900,1,F);x.fillText(mv2.L[0],W/2,1235)}
     else{bPill(x,'⚔️ '+r.name,W/2,800,main,F);x.fillStyle=main;x.font='700 116px '+CP;x.fillText(nf(r.power),W/2,950);x.fillStyle=r.rc||main;const tl=bFit(x,'RANK '+r.rank+'・'+titleName(r),'900',44,30,900,1,F);x.fillText(tl.L[0],W/2,1020);
       x.fillStyle='#eaf7fb';const mv=bFit(x,t('bMove')+'：'+trait(r)[0],'700',38,28,900,1,F);x.fillText(mv.L[0],W/2,1090);x.fillStyle='#b9cfd8';const cm=bFit(x,cmt,'500',34,26,900,3,F);cm.L.forEach((l,j)=>x.fillText(l,W/2,1160+j*cm.size*1.45))}
-    x.textAlign='right';x.fillStyle='rgba(185,207,216,.7)';x.font='700 26px '+CP;x.fillText('photopower.jp',W-70,H-62);x.textAlign='center';
+    x.setTransform(1,0,0,1,0,0);x.textAlign='right';x.fillStyle='rgba(185,207,216,.7)';x.font='700 26px '+CP;x.fillText('photopower.jp',W-70,V?1790:H-62);x.textAlign='center';
     out.push(c)}
   /* 答え合わせ（POWERの順位表） */
-  if($('#bRankOn').checked){const c=mk(),x=c.getContext('2d'),main=bBase(x,W,H,lv);bPill(x,t('bRankTag'),W/2,170,main,F);x.textAlign='center';x.fillStyle='#ffffff';x.font='900 72px '+F;x.fillText(t(lv?'bRankHLove':'bRankH'),W/2,300);
+  if($('#bRankOn').checked){const c=mk(),x=c.getContext('2d'),main=bBase(x,W,H,lv);x.translate(0,oy);bPill(x,t('bRankTag'),W/2,170,main,F);x.textAlign='center';x.fillStyle='#ffffff';x.font='900 72px '+F;x.fillText(t(lv?'bRankHLove':'bRankH'),W/2,300);
     const ord=list.map((it,i)=>({it,no:i+1})).sort((a,b)=>b.it.res.power-a.it.res.power),n=ord.length,rh=Math.min(170,800/n),y0=380+(800-n*rh)/2;
     for(let j=0;j<n;j++){const{it,no}=ord[j],r=it.res,y=y0+j*rh,cy=y+rh/2;x.fillStyle=j===0?(lv?'rgba(255,143,194,.16)':'rgba(95,211,196,.14)'):'rgba(255,255,255,.04)';x.beginPath();x.roundRect(80,y+8,W-160,rh-16,24);x.fill();
       x.textAlign='left';x.fillStyle=j===0?main:'#b9cfd8';x.font='700 54px '+CP;x.fillText(String(j+1),112,cy+19);
@@ -1646,7 +1681,7 @@ async function bImages(list){
       x.textAlign='right';x.fillStyle=j===0?main:'#eaf7fb';x.font='700 50px '+CP;x.fillText(nf(r.power),W-112,cy+18)}
     x.textAlign='center';x.fillStyle='#b9cfd8';x.font='700 34px '+F;x.fillText(t('bRankQ'),W/2,1250);out.push(c)}
   /* 最後 */
-  {const c=mk(),x=c.getContext('2d'),main=bBase(x,W,H,lv);bPill(x,tag,W/2,200,main,F);x.textAlign='center';x.fillStyle='#ffffff';x.font='900 86px '+F;
+  {const c=mk(),x=c.getContext('2d'),main=bBase(x,W,H,lv);x.translate(0,oy);bPill(x,tag,W/2,200,main,F);x.textAlign='center';x.fillStyle='#ffffff';x.font='900 86px '+F;
     t(lv?'bCtaLove':'bCtaNormal').split('<br>').forEach((l,i)=>x.fillText(l,W/2,400+i*116));x.fillStyle='#b9cfd8';const q=bFit(x,t('bCtaQ'),'700',40,28,880,2,F);q.L.forEach((l,i)=>x.fillText(l,W/2,690+i*56));
     x.fillStyle=main;x.font='700 96px '+CP;x.fillText('photopower.jp',W/2,920);x.fillStyle='#b9cfd8';const s2=bFit(x,t('bCtaS'),'500',32,24,880,2,F);s2.L.forEach((l,i)=>x.fillText(l,W/2,1030+i*46));
     x.fillStyle=main;x.font='700 44px '+CP;x.fillText('PHOTO POWER',W/2,1220);out.push(c)}
@@ -1656,7 +1691,8 @@ $('#bMake').addEventListener('click',async()=>{const list=B.items.filter(it=>it.
     bBlobs=await Promise.all(cs.map(c=>new Promise(ok=>c.toBlob(b=>ok(b),'image/png'))));
     $('#bImgs').innerHTML='';cs.forEach((c,i)=>{const w=document.createElement('div');w.className='bone';const im=new Image();im.src=c.toDataURL('image/png');im.alt='';const bt=document.createElement('button');bt.type='button';bt.className='btn ghost';bt.dataset.dl=i;bt.textContent=t('bSaveOne',{n:i+1});w.append(im,bt);$('#bImgs').appendChild(w)});
     let can=false;try{const fs=bBlobs.map((b,i)=>new File([b],`photopower_${i+1}.png`,{type:'image/png'}));can=!!(navigator.canShare&&navigator.canShare({files:fs}))}catch(e){}
-    $('#bShareAll').hidden=!can;$('#bImgM').classList.add('on')}catch(e){toast(t('imgFail'))}finally{$('#bMake').disabled=false}});
+    /* スマホ（共有メニューで写真アプリに保存できる端末）ではZIPを出さない */
+    const phone=can&&matchMedia('(pointer:coarse)').matches;$('#bShareAll').hidden=!can;$('#bSaveAll').hidden=phone;$('#bImgM').classList.add('on')}catch(e){toast(t('imgFail'))}finally{$('#bMake').disabled=false}});
 $('#bShareAll').addEventListener('click',async()=>{try{const fs=bBlobs.map((b,i)=>new File([b],`photopower_${i+1}.png`,{type:'image/png'}));await navigator.share({files:fs})}catch(e){}});
 /* 全部保存：1つのZIPにまとめて1回でダウンロード（PCのブラウザは続けての複数ダウンロードを止めるため）。ZIPは無圧縮で自前で作る */
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -1685,16 +1721,15 @@ $('#bVideo').addEventListener('click',async()=>{const list=B.items.filter(it=>it
   const mime=bVidMime(),V=document.createElement('canvas');V.width=1080;V.height=1920;
   if(!mime||!V.captureStream){toast(t('bVidNo'));return}
   const btn=$('#bVideo');btn.disabled=true;$('#bMake').disabled=true;
-  try{const slides=await bImages(list),x=V.getContext('2d'),lv=B.mode==='love',main=lv?'#ff8fc2':'#5fd3c4',CP='"Chakra Petch"';
+  try{const slides=await bImages(list,1920),x=V.getContext('2d'),lv=B.mode==='love',main=lv?'#ff8fc2':'#5fd3c4',CP='"Chakra Petch"';
     const wt=slides.map((s,i)=>i===0||i===slides.length-1?1.1:($('#bRankOn').checked&&i===slides.length-2)?1.35:1),LEN=+((document.querySelector('#bLen [aria-pressed="true"]')||{}).dataset||{}).l||0,
       base=LEN?LEN*1000/wt.reduce((p,q)=>p+q,0):2800,dur=wt.map(w=>Math.round(w*base)),total=dur.reduce((p,q)=>p+q,0),starts=[];{let a=0;for(const d of dur){starts.push(a);a+=d}}
     const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,lv?'#3a1830':'#173247');g.addColorStop(.6,'#0b1724');g.addColorStop(1,'#08121c');
-    const SW=1000,SH=1250,SX=40,SY=290;
+    const SW=1080,SH=1920,SX=0,SY=0;
     const frame=ms=>{let i=starts.length-1;while(i>0&&ms<starts[i])i--;const u=ms-starts[i],TR=350;x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,1080,1920);
-      x.fillStyle=main;x.textAlign='center';x.font='700 46px '+CP;x.fillText('PHOTO POWER',540,190);
       const draw=(k,a,z)=>{x.globalAlpha=a;const w=SW*z,h=SH*z;x.drawImage(slides[k],SX+(SW-w)/2,SY+(SH-h)/2,w,h)};
       if(i>0&&u<TR){draw(i-1,1,1);draw(i,u/TR,.96+.04*u/TR)}else draw(i,1,1);x.globalAlpha=1;
-      /* 進み具合のバー */const pw=900*(ms/total);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(90,1600,900,6);x.fillStyle=main;x.fillRect(90,1600,pw,6)};
+      /* 進み具合のバー */const pw=900*(ms/total);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(90,150,900,6);x.fillStyle=main;x.fillRect(90,150,pw,6)};
     frame(0);const st=V.captureStream(30),rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:6000000}),chunks=[];
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     const done=new Promise(ok=>{rec.onstop=ok});rec.start(250);const t0=performance.now();
@@ -1725,7 +1760,7 @@ $('#pBack').addEventListener('click',()=>go('home'));
 async function pPrep(it,k){let cat='other',seen=[];
   if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),20000))]);if(r){seen=r.labels||[];if(r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat;
     if(r.focus){const iw=it.img.naturalWidth||it.img.width,ih=it.img.naturalHeight||it.img.height,kk=Math.max(1/iw,1/ih),rw=1/(iw*kk),rh=1/(ih*kk),pos=(f,q)=>q>=.999?.5:Math.min(1,Math.max(0,(f-q/2)/(1-q)));it.fx=pos(r.focus.x,rw);it.fy=pos(r.focus.y,rh)}}}catch(e){}}
-  const cl=CATS.find(c=>c[0]===cat);const name=(it.name||(cat==='other'||!cl?t('autoOther'):t('autoName',{c:L4(cl[1])}))).slice(0,16);
+  const cl=CATS.find(c=>c[0]===cat);const name=(it.name||autoNm(seen,cat,k==='a'?'A':'B')).slice(0,16);
   const res=analyze(it.img,cat,0,false);return{name,cat,cl,res,seen}}
 function pScore(A,B){const S=['atk','def','spd','mag'],a=A.res.stats,b=B.res.stats;
   const diff=S.reduce((p,k)=>p+Math.abs(a[k]-b[k]),0)/4,v=Math.round(100-diff*1.35);
@@ -1749,9 +1784,9 @@ function pReason(sub,hs){const K=[['v','pV'],['t','pT'],['h','pH'],['p','pP']],h
   return{hi:[hi[1],hv,ht],lo:[lo[1],lv,lt]}}
 function pLocal(A,B,sc,hs){const L=t(PNICK.find(x=>sc>=x[0])[1].replace('pN','pM')).split('|');return L[hs%L.length].replace(/\{a\}/g,A.name).replace(/\{b\}/g,B.name)}
 $('#pRun').addEventListener('click',async()=>{if(!(P.a&&P.b)||P.busy)return;P.busy=true;pPaint();/* 残り時間の目安：最初は全体20秒で見積もり、1枚目が終わったら「1枚目にかかった時間＋ひとことの分」で見積もり直す。2秒を切ったら「まもなく」 */
-  const T0=performance.now();let est=20000,stepK='pStep1';
+  const T0=performance.now();let est=13000,stepK='pStep1';
   const show=()=>{const left=(est-(performance.now()-T0))/1000;$('#pRun').textContent=t(stepK)+(left>2?t('bLeft',{n:Math.round(left)}):t('pSoon'))};const tick=setInterval(show,500);show();
-  try{const A=await pPrep(P.a,'a');const d1=performance.now()-T0;stepK='pStep2';est=d1*2+4000;show();const B=await pPrep(P.b,'b');stepK='pStep3';est=performance.now()-T0+4000;show();P.a.name=A.name;P.b.name=B.name;$('#pNa').value=A.name;$('#pNb').value=B.name;
+  try{const A=await pPrep(P.a,'a');const d1=performance.now()-T0;stepK='pStep2';est=d1*2+4000;show();const B=await pPrep(P.b,'b');if(A.name===B.name&&!P.a.name){A.name=(A.name+' A').slice(0,16);B.name=(B.name+' B').slice(0,16)}stepK='pStep3';est=performance.now()-T0+4000;show();P.a.name=A.name;P.b.name=B.name;$('#pNa').value=A.name;$('#pNb').value=B.name;
     const {score,sub,hs}=pScore(A,B),nick=pNick(score);let cm='';
     if(!S.offline){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
       const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,body:JSON.stringify({d:dev,lang,premium:false,mode:'pair',sample:1,score,nick,sub,
@@ -1759,6 +1794,9 @@ $('#pRun').addEventListener('click',async()=>{if(!(P.a&&P.b)||P.busy)return;P.bu
       clearTimeout(to);const x=await r.json().catch(()=>({}));if(r.status===200){cm=x.comment||'';S.left=x.left}}catch(e){}}
     /* AIが内訳の項目（価値観など）に触れたら、ポイント欄と食い違わないよう手元の文に差し替える */
     if(cm&&/価値観|テンション|支え合|ケンカ|喧嘩|values|energy|价值观|가치관|텐션/i.test(cm))cm='';
+    /* 二つ名と食い違う言い方（68%なのに「最高のコンビ」など）も手元の文に差し替える */
+    if(cm){const own=nick,others=PNICK.map(x=>t(x[1])).filter(n=>n!==own);
+      if(others.some(n=>cm.includes(n))||(score<85&&/最高|最強|運命|伝説|完璧|best|perfect|最佳|完美|최고|완벽/i.test(cm))||(score>=55&&/凸凹|解散|最悪|worst|最差|최악/i.test(cm)))cm=''}
     if(!cm)cm=pLocal(A,B,score,hs);
     P.res={A,B,score,sub,nick,comment:cm,fut:pFuture(score,hs),th:pTheme(score),why:pReason(sub,hs)};pShow();ev('pres')}
   catch(e){toast(t('imgFail'))}finally{clearInterval(tick);P.busy=false;$('#pRun').textContent=t('pRun');pPaint()}});
