@@ -249,6 +249,11 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 .pout{margin-top:18px;text-align:center}
 @media(min-width:900px){.app:has(#v-pair.on){max-width:920px}#v-pair.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 36px;align-items:start}#v-pair .bhead,#v-pair .pslots,#v-pair #pRun{grid-column:1}#v-pair .pout{grid-column:2;grid-row:1 / span 4;margin-top:0;padding:18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,143,194,.04)}}.pnames{margin:0;color:var(--mut);font-size:14px}.pscore{margin:4px 0 0;font:700 64px var(--f);color:#ff8fc2;line-height:1.1}.pnick{margin:4px 0 12px;font:900 20px var(--f)}
 .pbar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;color:var(--mut);text-align:left}.pbar span{width:96px;flex:none}.pbar i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.pbar b{display:block;height:100%;background:#ff8fc2}.pbar em{flex:none;min-width:2.4em;font-style:normal;color:#eaf7fb;text-align:right}.pbar span{flex:none;width:7.4em;white-space:nowrap}.pbar i{min-width:0}
+.pout{--pc:#ff8fc2}.pout.gold{--pc:#ffd35a}.pout.brk{--pc:#8fb3ff}.pout .pscore,.pout .ptag{color:var(--pc)}.pout .pbar b{background:var(--pc)}
+.ptag{margin:0 0 6px;font:900 18px var(--f)}.pout.gold .pscore{background:linear-gradient(100deg,#ffd35a 20%,#fff6c8 40%,#ffd35a 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pgl 2.4s linear infinite}
+@keyframes pgl{from{background-position:120% 0}to{background-position:-120% 0}}.pout.gold .ptag{animation:ppop .6s ease-out}@keyframes ppop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.pfut{margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px dashed var(--line);text-align:left;font-size:14px;line-height:1.7}.pfut b{display:block;margin-bottom:4px;font-size:14px}.pfut span{display:inline-block;min-width:5.2em;color:var(--mut);font-weight:700}
+.pout.brk .pcm{border-color:rgba(143,179,255,.5);background:rgba(143,179,255,.06);color:#dce6ff}.pout.gold .pcm{border-color:rgba(255,211,90,.55);background:rgba(255,211,90,.06);color:#fff1c4}
 .pcm{margin:14px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,143,194,.5);background:rgba(255,143,194,.06);color:#ffd6e8;line-height:1.7;text-align:left;white-space:pre-line}
 .bhead h2{margin:6px 0 4px;font-size:22px}.bnote{margin:0 0 14px;font-size:13px;color:var(--mut);line-height:1.6}
 .bmode{display:flex;gap:8px;margin:0 0 14px}.bmode button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font:700 15px var(--f)}
@@ -415,8 +420,8 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   </div>
   <button class="btn" id="pRun" data-i="pRun" disabled></button>
   <div class="pout" id="pOut" hidden>
-    <p class="pnames" id="pNames"></p><p class="pscore" id="pScore"></p><p class="pnick" id="pNick"></p>
-    <div id="pBars"></div><p class="pcm" id="pCm"></p>
+    <p class="ptag" id="pTagE" hidden></p><p class="pnames" id="pNames"></p><p class="pscore" id="pScore"></p><p class="pnick" id="pNick"></p>
+    <div id="pBars"></div><p class="pcm" id="pCm"></p><div class="pfut" id="pFut"></div>
     <div class="row"><button class="btn" id="pCard" data-i="pCard"></button></div>
     <div class="row"><button class="btn ghost" id="pStory" data-i="pStory"></button></div>
     <div class="row"><button class="btn ghost" id="pAgain" data-i="pAgain"></button></div>
@@ -539,18 +544,31 @@ const D={
  pPick:['＋ 写真を選ぶ','+ Pick a photo','＋ 选择照片','＋ 사진 고르기'],pNameA:['名前（例：うちの猫）','Name (e.g. my cat)','名字（例：我家的猫）','이름（예: 우리 고양이）'],pNameB:['名前（例：わたしのマフラー）','Name (e.g. my scarf)','名字（例：我的围巾）','이름（예: 내 목도리）'],
  pRun:['💞 相性を診断する','💞 Check compatibility','💞 测相性','💞 궁합 진단'],pRunning:['相性を診断中…','Checking…','诊断中…','진단 중…'],pTag:['💞 写真の相性診断','💞 Photo compatibility','💞 照片相性诊断','💞 사진 궁합 진단'],
  pV:['価値観の近さ','Shared values','价值观','가치관'],pT:['テンション','Energy','热情','텐션'],pH:['支え合い','Support','互相支持','서로 돕기'],pP:['ケンカの少なさ','Peacefulness','少吵架','싸움 적음'],
- pN1:['運命の二人','Meant to be','命中注定','운명의 둘'],pN2:['最強コンビ','Ultimate duo','最强组合','최강 콤비'],pN3:['名コンビ','Great pair','好搭档','명콤비'],pN4:['いい感じの二人','Pretty good match','感觉不错','괜찮은 사이'],pN5:['凸凹コンビ','Odd couple','互补组合','울퉁불퉁 콤비'],pN6:['微妙な距離感','Awkward distance','微妙的距离','미묘한 거리감'],pN7:['出会ってはいけない二人','Should never meet','不该相遇的两位','만나면 안 되는 둘'],
+ pN0:['伝説の二人','Legendary pair','传说中的两位','전설의 둘'],pN1:['運命の二人','Meant to be','命中注定','운명의 둘'],pN2:['最強コンビ','Ultimate duo','最强组合','최강 콤비'],pN3:['名コンビ','Great pair','好搭档','명콤비'],pN4:['いい感じの二人','Pretty good match','感觉不错','괜찮은 사이'],pN5:['凸凹コンビ','Odd couple','互补组合','울퉁불퉁 콤비'],pN6:['微妙な距離感','Awkward distance','微妙的距离','미묘한 거리감'],pN7:['出会ってはいけない二人','Should never meet','不该相遇的两位','만나면 안 되는 둘'],
+ pM0:['{a}と{b}、相性100%。解析機がはじめて満点を出しました。|{a}×{b}、奇跡の100%。今日が2人の記念日です。','{a} and {b}: 100%. The analyzer just gave its first perfect score.|{a} × {b}: a miracle 100%. Today is your anniversary.','{a}和{b}，相性100%。解析机第一次给出满分。|{a}×{b}，奇迹的100%。今天就是纪念日。','{a}와 {b}, 궁합 100%. 분석기가 처음으로 만점을 줬어요.|{a}×{b}, 기적의 100%. 오늘이 기념일이에요.'],
  pM1:['{a}と{b}、もはや運命。今すぐ記念日を決めてください。|{a}×{b}、出会うべくして出会った二人。解析機が泣いています。','{a} and {b}: practically destiny.|{a} × {b}: born to meet. The analyzer is in tears.','{a}和{b}，简直是命中注定。|{a}×{b}，注定相遇。','{a}와 {b}, 거의 운명이에요.|{a}×{b}, 만날 운명이었어요.'],
  pM2:['{a}と{b}、文句なしの最強コンビ。周りが嫉妬するレベルです。|{a}×{b}、組んだら敵なし。むしろ世界の方が心配です。','{a} and {b}: the ultimate duo.|{a} × {b}: unbeatable together.','{a}和{b}，无可挑剔的最强组合。|{a}×{b}，联手无敌。','{a}와 {b}, 흠잡을 데 없는 최강 콤비.|{a}×{b}, 함께라면 무적.'],
  pM3:['{a}と{b}、息の合った名コンビ。たまのすれ違いも味のうちです。|{a}×{b}、名コンビ認定。あとは息を合わせて決めポーズを。','{a} and {b}: a great pair, small bumps included.|{a} × {b}: certified great pair.','{a}和{b}，默契的好搭档。|{a}×{b}，认证好搭档。','{a}와 {b}, 호흡 좋은 명콤비.|{a}×{b}, 명콤비 인증.'],
  pM4:['{a}と{b}、いい感じの二人。一緒にいると落ち着くタイプです。|{a}×{b}、なかなかいい雰囲気。名コンビまで、あと少し。','{a} and {b}: a pretty good match.|{a} × {b}: nice vibe, almost a great pair.','{a}和{b}，感觉不错。|{a}×{b}，气氛很好。','{a}와 {b}, 괜찮은 사이.|{a}×{b}, 분위기 좋아요.'],
  pM5:['{a}と{b}、凸凹すぎて逆に面白い。漫才コンビを目指しましょう。|{a}×{b}、価値観はバラバラ。でも話題には困りません。','{a} and {b}: so mismatched it is fun.|{a} × {b}: different, never boring.','{a}和{b}，反差大反而有趣。|{a}×{b}，各不相同但不缺话题。','{a}와 {b}, 너무 달라서 재밌어요.|{a}×{b}, 제각각이지만 대화거리는 충분.'],
- pM6:['{a}と{b}、まだ微妙な距離感。まずは天気の話から始めましょう。|{a}×{b}、お互い様子見中。焦らずいきましょう。','{a} and {b}: still a bit awkward. Start with small talk.|{a} × {b}: sizing each other up.','{a}和{b}，距离还有点微妙。|{a}×{b}，还在互相观察。','{a}와 {b}, 아직 미묘한 거리감.|{a}×{b}, 서로 눈치 보는 중.'],
- pM7:['{a}と{b}、解析機が見なかったことにしたがっています。|{a}×{b}、出会ってはいけなかった…でも物語はここから始まる。','{a} and {b}: the analyzer wants to unsee this.|{a} × {b}: should never have met... and yet the story begins.','{a}和{b}，解析机想当没看见。|{a}×{b}，本不该相遇…但故事从这里开始。','{a}와 {b}, 분석기가 못 본 척하고 싶어 해요.|{a}×{b}, 만나면 안 됐는데… 이야기는 시작.'],
+ pM6:['【お知らせ】{a}と{b}は、しばらく距離を置くことになりました。理由は「なんとなく」です。|{a}×{b}、本日をもって活動休止。再開は天気のいい日の予定です。','Announcement: {a} and {b} are taking a little break. Reason: just vibes.|{a} × {b} are on hiatus, back on a sunny day.','【通知】{a}和{b}决定暂时保持距离。理由是“就是感觉”。|{a}×{b}今日起暂停活动，晴天再见。','【공지】{a}와 {b}는 잠시 거리를 두기로 했어요. 이유는 “그냥”.|{a}×{b}, 오늘부로 활동 휴지. 맑은 날 재개 예정.'],
+ pM7:['【解散会見】{a}と{b}は、方向性の違いにより円満解散します。今後はそれぞれの道で輝きます。|{a}×{b}、本日をもって解散。最後にかたい握手を交わしました。','Press conference: {a} and {b} split amicably over creative differences. Both will shine solo.|{a} × {b} disband today, parting with a firm handshake.','【解散发布会】{a}和{b}因方向不同和平解散，今后各自闪耀。|{a}×{b}今日解散，最后紧紧握了手。','【해체 회견】{a}와 {b}는 방향성 차이로 원만히 해체합니다. 앞으로 각자의 길에서 빛날게요.|{a}×{b}, 오늘부로 해체. 마지막엔 굳은 악수를 나눴어요.'],
  pSoon:['（まもなく）',' (almost done)','（马上就好）','（곧 끝나요）'],
  pStep1:['1枚目を解析中…','Analyzing photo 1…','正在分析第1张…','1번째 사진 분석 중…'],pStep2:['2枚目を解析中…','Analyzing photo 2…','正在分析第2张…','2번째 사진 분석 중…'],pStep3:['ひとことを作成中…','Writing the comment…','正在生成评语…','한마디 작성 중…'],
  pCard:['📷 結果カードを保存・共有','📷 Save / share the card','📷 保存・分享结果卡','📷 결과 카드 저장・공유'],pStory:['📱 ストーリーズ用（縦長）','📱 Stories (vertical)','📱 快拍用（竖版）','📱 스토리용（세로）'],pAgain:['別の写真で診断する','Try other photos','换照片再测','다른 사진으로 진단'],
  pSafe:['人が写っている写真を使うときは、その人の気持ちを考えて楽しんでください。','If a photo shows people, please be considerate of them.','使用有人物的照片时，请顾及对方的感受。','사람이 찍힌 사진을 쓸 때는 그 사람의 마음을 생각해 주세요.'],
+ pFwg:["おそろいの何かを買っている|2人の記念日が3つに増えている", "buying matching stuff|three anniversaries already", "买了同款|纪念日已经有三个了", "커플템을 사고 있다|기념일이 벌써 세 개"],
+ pFyg:["「伝説のコンビ」として語り継がれている|2人の写真がアルバム1冊分たまっている", "a legendary duo people still talk about|a whole album of photos together", "成为大家口中的传说组合|合照攒满了一整本相册", "전설의 콤비로 회자되는 중|함께 찍은 사진이 앨범 한 권"],
+ pFwa:["息ぴったりのハイタッチを決めている|2人だけの合言葉ができている", "nailing perfect high-fives|a secret password just for two", "击掌默契满分|有了两人专属暗号", "완벽한 하이파이브|둘만의 암호가 생겼다"],
+ pFya:["決めポーズで記念写真を撮っている|まわりから「セット」で呼ばれている", "striking a signature pose for photos|always mentioned as a set", "摆着招牌姿势拍合照|总被大家一起提起", "시그니처 포즈로 기념사진|늘 세트로 불리는 사이"],
+ pFwb:["同じタイミングであくびをしている|小さなケンカのあと、すぐ仲直り", "yawning at the same time|a tiny fight, made up in minutes", "同时打哈欠|小吵一架，马上和好", "동시에 하품하는 중|작은 다툼, 금방 화해"],
+ pFyb:["となりにいるのが当たり前になっている|「最初はこんなに仲良くなかったよね」と笑っている", "being side by side feels normal|laughing about how it all started", "在身边已成理所当然|笑着说“一开始可没这么好”", "옆에 있는 게 당연해졌다|“처음엔 이렇게 안 친했지” 하며 웃는 중"],
+ pFwc:["おたがいのクセにツッコミ合っている|意見が割れて、じゃんけんで決めている", "roasting each other's habits|settling arguments with rock-paper-scissors", "互相吐槽对方的习惯|意见不合，靠猜拳决定", "서로의 버릇에 태클 중|의견이 갈려 가위바위보로 결정"],
+ pFyc:["凸凹のまま、なぜか名物コンビに|ケンカの数だけ思い出が増えている", "still mismatched, somehow famous|one memory for every argument", "依旧互补，却成了名物组合|吵过的架都成了回忆", "여전히 울퉁불퉁, 그런데 명물 콤비|싸운 만큼 추억이 늘었다"],
+ pFwd:["解散ライブの準備をしている|おたがいソロ活動が絶好調", "preparing the farewell show|both thriving solo", "正在准备解散演出|各自单飞都很顺利", "해체 공연 준비 중|각자 솔로 활동 순항"],
+ pFyd:["再結成ツアーのうわさが流れている|たまに会って「元気？」と言い合う仲に", "rumors of a reunion tour|a friendly \"how are you?\" now and then", "传出重组巡演的消息|偶尔见面互道“最近好吗”", "재결성 투어 소문이 돈다|가끔 만나 “잘 지내?” 하는 사이"],
+ pFW:['1週間後','1 week later','1周后','1주 후'],pFY:['1年後','1 year later','1年后','1년 후'],pFutT:['🔮 2人の未来予報','🔮 Future forecast','🔮 两人的未来预报','🔮 둘의 미래 예보'],
+ pTagG:['✨ 奇跡の100% ✨','✨ A miracle 100% ✨','✨ 奇迹的100% ✨','✨ 기적의 100% ✨'],pTagB:['📢 緊急会見','📢 Press conference','📢 紧急发布会','📢 긴급 회견'],
  pCta:['あなたの「相性」も測ってみて → photopower.jp','Check your own pair → photopower.jp','也来测测你的相性 → photopower.jp','당신의 궁합도 → photopower.jp'],
  bStep1:['モード','Mode','模式','모드'],bStep2:['写真を選ぶ','Photos','选照片','사진'],bStep3:['診断','Scan','诊断','진단'],bStep4:['画像を作る','Make','制作','만들기'],
  bPick2:['写真をあと{n}枚以上選んでください（2〜5枚）','Pick {n} more photo(s) (2–5 total)','请再选{n}张以上（共2〜5张）','사진을 {n}장 이상 더 골라 주세요（2〜5장）'],
@@ -697,7 +715,7 @@ const D={
  xOff:['データ引き継ぎは公開版で使えます','Data transfer works in the live version','数据转移在正式版中可用','데이터 이전은 정식판에서 사용할 수 있어요'],
  bkLast:['最終バックアップ：{d}','Last backup: {d}','最后备份：{d}','마지막 백업: {d}'],
  bkNone:['まだバックアップされていません','Not backed up yet','尚未备份','아직 백업되지 않았어요'],
-  pShTxt:['{a}×{b}の相性は{s}%「{n}」でした💞 #PHOTOPOWER #相性診断','{a} × {b}: {s}% match — "{n}" 💞 #PHOTOPOWER','{a}×{b} 的相性是{s}%「{n}」💞 #PHOTOPOWER','{a}×{b}의 궁합은 {s}% 「{n}」💞 #PHOTOPOWER'],
+  pShTxt:['{a}×{b}の相性は{s}%「{n}」でした{e} #PHOTOPOWER #相性診断','{a} × {b}: {s}% match — "{n}" {e} #PHOTOPOWER','{a}×{b} 的相性是{s}%「{n}」{e} #PHOTOPOWER','{a}×{b}의 궁합은 {s}% 「{n}」{e} #PHOTOPOWER'],
   snsPost:['SNSに投稿する','Share to social media','分享到社交平台','SNS에 공유하기'],
  shareFail:['共有できませんでした。画像を長押しして保存してください','Could not share. Long-press the image to save it.','分享失败，请长按图片保存','공유하지 못했어요. 이미지를 길게 눌러 저장해 주세요'],
  tipIOS:['画面下の<b>共有ボタン</b>（□に↑）→「<b>ホーム画面に追加</b>」で、アプリのように使えて記録も消えにくくなります。','Tap the <b>Share</b> button (□↑) → <b>Add to Home Screen</b> to use it like an app and keep your records safer.','点击<b>分享</b>按钮（□↑）→「<b>添加到主屏幕</b>」，即可像应用一样使用，记录也更不易丢失。','<b>공유</b> 버튼(□↑) → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있고 기록도 잘 지워지지 않아요.'],
@@ -1568,10 +1586,10 @@ function bLines(x,s,maxW,maxL){const out=[];for(const part of String(s).split('\
   return out.length>maxL?null:out}
 function bFit(x,s,w,size,min,maxW,maxL,F){let L=null;for(;size>=min;size-=2){x.font=w+' '+size+'px '+F;L=bLines(x,s,maxW,maxL);if(L)return{size,L}}
   x.font=w+' '+min+'px '+F;L=bLines(x,s,maxW,99);const cut=L.slice(0,maxL);cut[maxL-1]=cut[maxL-1].slice(0,-1)+'…';return{size:min,L:cut}}
-function bBase(x,W,H,lv){const main=lv?'#ff8fc2':'#5fd3c4';const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,lv?'#3a1830':'#173247');g.addColorStop(.55,'#0b1724');g.addColorStop(1,'#08121c');
+function bBase(x,W,H,lv,mc,gc){const main=mc||(lv?'#ff8fc2':'#5fd3c4');const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,gc||(lv?'#3a1830':'#173247'));g.addColorStop(.55,'#0b1724');g.addColorStop(1,'#08121c');
   x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle='rgba(159,240,230,.05)';x.lineWidth=1;for(let i=60;i<W;i+=60){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=60;i<H;i+=60){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
   x.strokeStyle=main;x.lineWidth=4;x.beginPath();x.roundRect(30,30,W-60,H-60,40);x.stroke();return main}
-function bPill(x,s,cx,y,main,F){x.font='700 34px '+F;const w=x.measureText(s).width+56;x.fillStyle=main==='#ff8fc2'?'rgba(255,143,194,.14)':'rgba(95,211,196,.12)';x.strokeStyle=main;x.lineWidth=2.5;
+function bPill(x,s,cx,y,main,F){x.font='700 34px '+F;const w=x.measureText(s).width+56;x.fillStyle=main==='#ff8fc2'?'rgba(255,143,194,.14)':main==='#5fd3c4'?'rgba(95,211,196,.12)':main+'26';x.strokeStyle=main;x.lineWidth=2.5;
   x.beginPath();x.roundRect(cx-w/2,y-34,w,60,30);x.fill();x.stroke();x.fillStyle=main;x.textAlign='center';x.fillText(s,cx,y+8)}
 function bPhoto(x,im,PX,PY,PW,PH,R,fx,fy){x.save();x.beginPath();x.roundRect(PX,PY,PW,PH,R);x.clip();const k=Math.max(PW/im.width,PH/im.height),dw=im.width*k,dh=im.height*k;
   x.drawImage(im,PX+(PW-dw)*(fx??.5),PY+(PH-dh)*(fy??.3),dw,dh);x.restore()}
@@ -1671,7 +1689,7 @@ $('#bVidSave').addEventListener('click',()=>{if(bVidBlob){saveBlob(bVidBlob,bVid
 $('#bVidShare').addEventListener('click',async()=>{try{await navigator.share({files:[new File([bVidBlob],bVidName,{type:bVidBlob.type})]})}catch(e){}});
 /* ===== 写真2枚で相性診断（なんでも相性）。写真は端末の外に出さない。AIに送るのは名前と数値だけ ===== */
 const P={a:null,b:null,res:null,busy:false};
-const PNICK=[[95,'pN1'],[85,'pN2'],[70,'pN3'],[55,'pN4'],[40,'pN5'],[25,'pN6'],[0,'pN7']];
+const PNICK=[[100,'pN0'],[95,'pN1'],[85,'pN2'],[70,'pN3'],[55,'pN4'],[40,'pN5'],[25,'pN6'],[0,'pN7']];
 const pNick=s=>t(PNICK.find(x=>s>=x[0])[1]);
 function pHash(str){let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h>>>0}
 function pPaint(){['a','b'].forEach(k=>{const it=P[k],el=$('#pS'+k);el.classList.toggle('has',!!it);el.querySelector('img').src=it?it.full:'';el.querySelector('img').style.objectPosition=it?`${Math.round((it.fx??.5)*100)}% ${Math.round((it.fy??.3)*100)}%`:''});
@@ -1695,6 +1713,9 @@ function pScore(A,B){const S=['atk','def','spd','mag'],a=A.res.stats,b=B.res.sta
   const names=[A.name+'|'+A.res.power,B.name+'|'+B.res.power].sort().join('#'),hs=pHash(names);
   const jit=(hs%17)-8;let sc=Math.round(v*.35+t2*.2+h*.25+p2*.2+jit);if(hs%97===0)sc=100;sc=Math.max(1,Math.min(100,sc));
   const cl=x=>Math.max(5,Math.min(99,x));return{score:sc,sub:{v:cl(v),t:cl(t2),h:cl(h),p:cl(p2)},hs}}
+const pTheme=s=>s>=100?'gold':s<40?'brk':'';
+const PTH={gold:['#ffd35a','#3a2e10'],brk:['#8fb3ff','#18223f'],'':['#ff8fc2','#3a1830']};
+function pFuture(sc,hs){const b=sc>=100?'g':sc>=85?'a':sc>=55?'b':sc>=40?'c':'d',W=t('pFw'+b).split('|'),Y=t('pFy'+b).split('|');return{w:W[Math.abs(hs)%W.length],y:Y[Math.floor(Math.abs(hs)/8)%Y.length]}}
 function pLocal(A,B,sc,hs){const L=t(PNICK.find(x=>sc>=x[0])[1].replace('pN','pM')).split('|');return L[hs%L.length].replace(/\{a\}/g,A.name).replace(/\{b\}/g,B.name)}
 $('#pRun').addEventListener('click',async()=>{if(!(P.a&&P.b)||P.busy)return;P.busy=true;pPaint();/* 残り時間の目安：最初は全体20秒で見積もり、1枚目が終わったら「1枚目にかかった時間＋ひとことの分」で見積もり直す。2秒を切ったら「まもなく」 */
   const T0=performance.now();let est=20000,stepK='pStep1';
@@ -1706,26 +1727,30 @@ $('#pRun').addEventListener('click',async()=>{if(!(P.a&&P.b)||P.busy)return;P.bu
         pa:{name:A.name,cat:A.cl?A.cl[1][1]:'',attr:ATTR[A.res.attr][0][1],power:A.res.power},pb:{name:B.name,cat:B.cl?B.cl[1][1]:'',attr:ATTR[B.res.attr][0][1],power:B.res.power}})});
       clearTimeout(to);const x=await r.json().catch(()=>({}));if(r.status===200){cm=x.comment||'';S.left=x.left}}catch(e){}}
     if(!cm)cm=pLocal(A,B,score,hs);
-    P.res={A,B,score,sub,nick,comment:cm};pShow();ev('pres')}
+    P.res={A,B,score,sub,nick,comment:cm,fut:pFuture(score,hs),th:pTheme(score)};pShow();ev('pres')}
   catch(e){toast(t('imgFail'))}finally{clearInterval(tick);P.busy=false;$('#pRun').textContent=t('pRun');pPaint()}});
-function pShow(){const R=P.res;$('#pOut').hidden=false;
+function pShow(){const R=P.res,o=$('#pOut');o.hidden=false;o.classList.remove('gold','brk');if(R.th)o.classList.add(R.th);
+  $('#pTagE').textContent=R.th==='gold'?t('pTagG'):R.th==='brk'?t('pTagB'):'';$('#pTagE').hidden=!R.th;
+  $('#pFut').innerHTML=`<b>${esc(t('pFutT'))}</b><div><span>${esc(t('pFW'))}</span>${esc(R.fut.w)}</div><div><span>${esc(t('pFY'))}</span>${esc(R.fut.y)}</div>`;
   $('#pScore').textContent=R.score+'%';$('#pNick').textContent=R.nick;$('#pNames').textContent=R.A.name+' × '+R.B.name;
   $('#pBars').innerHTML=[['pV','v'],['pT','t'],['pH','h'],['pP','p']].map(([k,q])=>`<div class="pbar"><span>${esc(t(k))}</span><i><b style="width:${R.sub[q]}%"></b></i><em>${R.sub[q]}</em></div>`).join('');
   $('#pCm').textContent=R.comment;if(innerWidth<900)setTimeout(()=>{try{$('#pScore').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},50)}
-function pShareText(){const R=P.res;return t('pShTxt',{a:R.A.name,b:R.B.name,s:R.score,n:R.nick})+'\nhttps://photopower.jp/'}
+function pShareText(){const R=P.res;return t('pShTxt',{a:R.A.name,b:R.B.name,s:R.score,n:R.nick,e:R.th==='gold'?'✨':R.th==='brk'?'📢':'💞'})+'\nhttps://photopower.jp/'}
 async function pCanvas(H){const R=P.res,W=1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F=getComputedStyle(document.documentElement).getPropertyValue('--f'),CP='"Chakra Petch"';
   try{await Promise.all([document.fonts.load('900 64px '+F,'あ'),document.fonts.load('700 100px '+CP,'0123456789%')])}catch(e){}
-  const main=bBase(x,W,H,true),oy=H===1920?285:0;
+  const TH=PTH[R.th||''],main=bBase(x,W,H,true,TH[0],TH[1]),oy=H===1920?285:0;
   x.textAlign='center';if(H===1920){x.fillStyle=main;x.font='700 46px '+CP;x.fillText('PHOTO POWER',W/2,190)}
-  bPill(x,t('pTag'),W/2,oy+150,main,F);
-  const ia=await bLoadImg(P.a.full),ib=await bLoadImg(P.b.full),PS=400,py=oy+230;
+  bPill(x,R.th==='gold'?t('pTagG'):R.th==='brk'?t('pTagB'):t('pTag'),W/2,oy+140,main,F);
+  const ia=await bLoadImg(P.a.full),ib=await bLoadImg(P.b.full),PS=360,py=oy+210;
   bPhoto(x,ia,90,py,PS,PS,30,P.a.fx,P.a.fy);bPhoto(x,ib,W-90-PS,py,PS,PS,30,P.b.fx,P.b.fy);x.strokeStyle=main;x.lineWidth=4;[90,W-90-PS].forEach(px=>{x.beginPath();x.roundRect(px,py,PS,PS,30);x.stroke()});
   x.beginPath();x.arc(W/2,py+PS/2,52,0,Math.PI*2);x.fillStyle=main;x.fill();x.fillStyle='#1a1426';x.font='900 56px '+F;x.fillText('×',W/2,py+PS/2+20);
-  x.fillStyle='#eaf7fb';const na=bFit(x,R.A.name,'800',34,24,400,1,F);x.fillText(na.L[0],90+PS/2,py+PS+52);const nb=bFit(x,R.B.name,'800',34,24,400,1,F);x.fillText(nb.L[0],W-90-PS/2,py+PS+52);
-  x.fillStyle=main;x.font='700 150px '+CP;x.fillText(R.score+'%',W/2,oy+860);x.fillStyle='#ffffff';const nk=bFit(x,'「'+R.nick+'」','900',54,36,900,1,F);x.fillText(nk.L[0],W/2,oy+940);
-  const bars=[['pV','v'],['pT','t'],['pH','h'],['pP','p']];bars.forEach(([k,q],i)=>{const col=i%2,row=Math.floor(i/2),bx=110+col*450,by=oy+1000+row*62;x.textAlign='left';x.fillStyle='#b9cfd8';x.font='700 26px '+F;x.fillText(t(k),bx,by);
+  x.fillStyle='#eaf7fb';const na=bFit(x,R.A.name,'800',34,24,400,1,F);x.fillText(na.L[0],90+PS/2,py+PS+50);const nb=bFit(x,R.B.name,'800',34,24,400,1,F);x.fillText(nb.L[0],W-90-PS/2,py+PS+50);
+  x.fillStyle=main;x.font='700 150px '+CP;if(R.th==='gold'){const gg=x.createLinearGradient(W/2-260,0,W/2+260,0);gg.addColorStop(0,'#ffd35a');gg.addColorStop(.5,'#fff6c8');gg.addColorStop(1,'#ffd35a');x.fillStyle=gg;x.shadowColor='rgba(255,211,90,.7)';x.shadowBlur=40}x.fillText(R.score+'%',W/2,oy+795);x.shadowBlur=0;
+  if(R.th==='gold'){x.fillStyle='#ffd35a';x.font='700 48px '+F;[[-330,-80],[330,-90],[-290,-10],[300,-5]].forEach(([dx,dy])=>x.fillText('✦',W/2+dx,oy+795+dy))}x.fillStyle='#ffffff';const nk=bFit(x,'「'+R.nick+'」','900',54,36,900,1,F);x.fillText(nk.L[0],W/2,oy+872);
+  const bars=[['pV','v'],['pT','t'],['pH','h'],['pP','p']];bars.forEach(([k,q],i)=>{const col=i%2,row=Math.floor(i/2),bx=110+col*450,by=oy+930+row*62;x.textAlign='left';x.fillStyle='#b9cfd8';x.font='700 26px '+F;x.fillText(t(k),bx,by);
     x.fillStyle='rgba(255,255,255,.1)';x.fillRect(bx,by+12,330,10);x.fillStyle=main;x.fillRect(bx,by+12,330*R.sub[q]/100,10);x.textAlign='right';x.fillStyle='#eaf7fb';x.font='700 28px '+CP;x.fillText(String(R.sub[q]),bx+410,by+22)});
-  x.textAlign='center';x.fillStyle='#ffd6e8';const cm=bFit(x,R.comment,'700',34,26,920,3,F);cm.L.forEach((l,j)=>x.fillText(l,W/2,oy+1160+j*cm.size*1.45));
+  x.textAlign='center';x.fillStyle=R.th==='brk'?'#dce6ff':R.th==='gold'?'#fff1c4':'#ffd6e8';const cm=bFit(x,R.comment,'700',34,26,920,3,F);cm.L.forEach((l,j)=>x.fillText(l,W/2,oy+1075+j*cm.size*1.45));
+  if(R.fut){x.fillStyle='#b9cfd8';const fl=bFit(x,'🔮 '+t('pFY')+'：'+R.fut.y,'700',30,22,900,1,F);x.fillText(fl.L[0],W/2,oy+1240)}
   x.textAlign='right';x.fillStyle='rgba(185,207,216,.7)';x.font='700 26px '+CP;x.fillText('photopower.jp',W-70,(H===1920?oy+1350:H)-62);x.textAlign='center';
   if(H===1920){x.fillStyle='#b9cfd8';x.font='700 38px '+F;x.fillText(t('pCta'),W/2,1720)}
   return c}
