@@ -547,6 +547,7 @@ const D={
  pM5:['{a}と{b}、凸凹すぎて逆に面白い。漫才コンビを目指しましょう。|{a}×{b}、価値観はバラバラ。でも話題には困りません。','{a} and {b}: so mismatched it is fun.|{a} × {b}: different, never boring.','{a}和{b}，反差大反而有趣。|{a}×{b}，各不相同但不缺话题。','{a}와 {b}, 너무 달라서 재밌어요.|{a}×{b}, 제각각이지만 대화거리는 충분.'],
  pM6:['{a}と{b}、まだ微妙な距離感。まずは天気の話から始めましょう。|{a}×{b}、お互い様子見中。焦らずいきましょう。','{a} and {b}: still a bit awkward. Start with small talk.|{a} × {b}: sizing each other up.','{a}和{b}，距离还有点微妙。|{a}×{b}，还在互相观察。','{a}와 {b}, 아직 미묘한 거리감.|{a}×{b}, 서로 눈치 보는 중.'],
  pM7:['{a}と{b}、解析機が見なかったことにしたがっています。|{a}×{b}、出会ってはいけなかった…でも物語はここから始まる。','{a} and {b}: the analyzer wants to unsee this.|{a} × {b}: should never have met... and yet the story begins.','{a}和{b}，解析机想当没看见。|{a}×{b}，本不该相遇…但故事从这里开始。','{a}와 {b}, 분석기가 못 본 척하고 싶어 해요.|{a}×{b}, 만나면 안 됐는데… 이야기는 시작.'],
+ pSoon:['（まもなく）',' (almost done)','（马上就好）','（곧 끝나요）'],
  pStep1:['1枚目を解析中…','Analyzing photo 1…','正在分析第1张…','1번째 사진 분석 중…'],pStep2:['2枚目を解析中…','Analyzing photo 2…','正在分析第2张…','2번째 사진 분석 중…'],pStep3:['ひとことを作成中…','Writing the comment…','正在生成评语…','한마디 작성 중…'],
  pCard:['📷 結果カードを保存・共有','📷 Save / share the card','📷 保存・分享结果卡','📷 결과 카드 저장・공유'],pStory:['📱 ストーリーズ用（縦長）','📱 Stories (vertical)','📱 快拍用（竖版）','📱 스토리용（세로）'],pAgain:['別の写真で診断する','Try other photos','换照片再测','다른 사진으로 진단'],
  pSafe:['人が写っている写真を使うときは、その人の気持ちを考えて楽しんでください。','If a photo shows people, please be considerate of them.','使用有人物的照片时，请顾及对方的感受。','사람이 찍힌 사진을 쓸 때는 그 사람의 마음을 생각해 주세요.'],
@@ -1694,8 +1695,10 @@ function pScore(A,B){const S=['atk','def','spd','mag'],a=A.res.stats,b=B.res.sta
   const jit=(hs%17)-8;let sc=Math.round(v*.35+t2*.2+h*.25+p2*.2+jit);if(hs%97===0)sc=100;sc=Math.max(1,Math.min(100,sc));
   const cl=x=>Math.max(5,Math.min(99,x));return{score:sc,sub:{v:cl(v),t:cl(t2),h:cl(h),p:cl(p2)},hs}}
 function pLocal(A,B,sc,hs){const L=t(PNICK.find(x=>sc>=x[0])[1].replace('pN','pM')).split('|');return L[hs%L.length].replace(/\{a\}/g,A.name).replace(/\{b\}/g,B.name)}
-$('#pRun').addEventListener('click',async()=>{if(!(P.a&&P.b)||P.busy)return;P.busy=true;pPaint();const T0=performance.now(),EST=20000;let stepK='pStep1';const tick=setInterval(()=>{const left=Math.max(1,Math.round((EST-(performance.now()-T0))/1000));$('#pRun').textContent=t(stepK)+t('bLeft',{n:left})},500);$('#pRun').textContent=t(stepK);
-  try{const A=await pPrep(P.a,'a');stepK='pStep2';const B=await pPrep(P.b,'b');stepK='pStep3';P.a.name=A.name;P.b.name=B.name;$('#pNa').value=A.name;$('#pNb').value=B.name;
+$('#pRun').addEventListener('click',async()=>{if(!(P.a&&P.b)||P.busy)return;P.busy=true;pPaint();/* 残り時間の目安：最初は全体20秒で見積もり、1枚目が終わったら「1枚目にかかった時間＋ひとことの分」で見積もり直す。2秒を切ったら「まもなく」 */
+  const T0=performance.now();let est=20000,stepK='pStep1';
+  const show=()=>{const left=(est-(performance.now()-T0))/1000;$('#pRun').textContent=t(stepK)+(left>2?t('bLeft',{n:Math.round(left)}):t('pSoon'))};const tick=setInterval(show,500);show();
+  try{const A=await pPrep(P.a,'a');const d1=performance.now()-T0;stepK='pStep2';est=d1*2+4000;show();const B=await pPrep(P.b,'b');stepK='pStep3';est=performance.now()-T0+4000;show();P.a.name=A.name;P.b.name=B.name;$('#pNa').value=A.name;$('#pNb').value=B.name;
     const {score,sub,hs}=pScore(A,B),nick=pNick(score);let cm='';
     if(!S.offline){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
       const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,body:JSON.stringify({d:dev,lang,premium:false,mode:'pair',sample:1,score,nick,sub,
