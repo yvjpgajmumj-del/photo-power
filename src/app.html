@@ -1714,7 +1714,8 @@ function pScore(A,B){const S=['atk','def','spd','mag'],a=A.res.stats,b=B.res.sta
   /* 写真の数値（b）を標準化し、名前などから決まる揺らぎ（u）を足して広く散らす。40%未満が約2割、85%以上が約1割になる目安 */
   const bs=v*.35+t2*.2+h*.25+p2*.2,z=Math.max(-2.5,Math.min(2.5,(bs-65)/8.5)),u=(Math.abs(hs)%1000)/999;
   let sc=Math.round(60+z*15+(u-.5)*46);sc=Math.max(3,Math.min(99,sc));if(Math.abs(hs)%97===0)sc=100;
-  const cl=x=>Math.max(5,Math.min(99,Math.round(x*.45+sc*.55+(Math.floor(Math.abs(hs)/4)%9)-4)));return{score:sc,sub:{v:cl(v),t:cl(t2),h:cl(h),p:cl(p2)},hs}}
+  /* 内訳は「合計点＋各項目のちがい」。4つの平均が合計とほぼ同じになる */
+  const mv=(v+t2+h+p2)/4,cl=x=>Math.max(5,Math.min(99,Math.round(sc+(x-mv)*.6)));return{score:sc,sub:{v:cl(v),t:cl(t2),h:cl(h),p:cl(p2)},hs}}
 const pTheme=s=>s>=100?'gold':s<40?'brk':'';
 const PTH={gold:['#ffd35a','#3a2e10'],brk:['#8fb3ff','#18223f'],'':['#ff8fc2','#3a1830']};
 function pFuture(sc,hs){const b=sc>=100?'g':sc>=85?'a':sc>=55?'b':sc>=40?'c':'d',W=t('pFw'+b).split('|'),Y=t('pFy'+b).split('|');const h=Math.abs(hs);return{w:W[h%W.length],y:Y[Math.floor(h/7)%Y.length]}}
