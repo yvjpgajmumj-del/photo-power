@@ -248,7 +248,12 @@ async function comment(env, b, premium) {
     const j = await r.json();
     const t = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
     const max = (premium ? 200 : 90) * (lang === 'en' ? 2 : 1);
-    let c = t.replace(/^[「"“]+|[」"”]+$/g, '').replace(/\n{2,}/g, '\n').trim();
+    // 文全体がカギカッコや引用符で囲まれているときだけ外す（「たにし」と…のように途中で閉じるカッコは残す）
+    let c = t.trim();
+    for (const [a, z] of [['「', '」'], ['"', '"'], ['“', '”'], ['『', '』']]) {
+      if (c.startsWith(a) && c.endsWith(z) && c.length > 2 && !c.slice(1, -1).includes(z) && !c.slice(1, -1).includes(a)) { c = c.slice(1, -1).trim(); break; }
+    }
+    c = c.replace(/\n{2,}/g, '\n').trim();
     // 長すぎたら、上限の中で最後に文が終わる所で切る
     if (c.length > max) { const cut = c.slice(0, max), k = Math.max(...['。', '！', '？', '!', '?', '. ', '\n'].map(e => cut.lastIndexOf(e))); c = k > max * 0.4 ? cut.slice(0, k + 1).trim() : cut.trim() + '…'; }
     return c;
