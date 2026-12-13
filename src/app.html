@@ -74,7 +74,7 @@ h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:
 .prevtag{display:block;text-align:center;font-size:12px;color:var(--bt);margin:-6px 0 10px}
 .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--panel);border-radius:16px;padding:24px 12px;min-height:150px;text-align:center;cursor:pointer}
 .drop b{font-size:17px}.drop small{color:var(--mut);font-size:13px}
-.btn{display:grid;place-items:center;width:100%;min-height:54px;border-radius:14px;background:var(--cy);color:#06222a;font-weight:900;font-size:17px;margin-top:14px;text-decoration:none;text-align:center;padding:6px 10px}
+.btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:grid;place-items:center;width:100%;min-height:54px;border-radius:14px;background:var(--cy);color:#06222a;font-weight:900;font-size:17px;margin-top:14px;text-decoration:none;text-align:center;padding:6px 10px}
 .btn:disabled{opacity:.35;cursor:default}
 .btn.ghost{background:var(--panel2);color:var(--ink);font-weight:700;font-size:15px}
 .theme{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:0 0 14px;border:1.5px solid var(--cy);border-radius:16px;padding:12px 14px;background:rgba(95,211,196,.07)}
@@ -633,6 +633,7 @@ const D={
  bSaveOne:['⬇ {n}枚目を保存','⬇ Save #{n}','⬇ 保存第{n}张','⬇ {n}번째 저장'],
  bImgHint:['画像は1枚ずつ長押しでも保存できます。左から順に投稿してください。','You can also long-press each image to save. Post them in order.','也可以长按逐张保存。请按顺序发布。','이미지를 길게 눌러 한 장씩 저장할 수도 있어요. 순서대로 올려 주세요.'],
  bToVid:['🎬 この内容で動画も作る（9:16）','🎬 Make a video from these (9:16)','🎬 用这些内容制作视频（9:16）','🎬 이 내용으로 동영상도 만들기（9:16）'],
+ saveFail:['共有メニューを開けなかったので、ダウンロードで保存します','Could not open the share menu, downloading instead','无法打开分享菜单，改为下载保存','공유 메뉴를 열 수 없어 다운로드로 저장합니다'],
  bVidQ:['気になる番号をコメントしてね','Comment the number you like','在评论里写下你选的数字','마음에 드는 번호를 댓글로 남겨 줘'],
  bSwipe:['選んだら横にスワイプ →','Pick one, then swipe →','选好后向右滑 →','골랐으면 옆으로 넘겨 →'],
  bLoveOf:['{n}からの恋愛相談','Love advice from {n}','来自{n}的恋爱咨询','{n}의 연애 상담'],
@@ -707,7 +708,7 @@ const D={
  rankNoteOld:['いまは自分の記録内の順位です。全体ランキングは今後追加予定。','Ranks are among your own SCANs for now. A global ranking is coming.','目前为个人记录内的排名。全体排行榜即将推出。','지금은 내 기록 안의 순위입니다. 전체 랭킹은 추가 예정입니다.'],
  emptyT:['今日はまだSCANしていません。',"You haven't SCANned today.",'今天还没有SCAN。','오늘은 아직 SCAN하지 않았어요.'],
  emptyR:['SCANするとここに順位が表示されます。','Your ranking appears here after you SCAN.','SCAN后这里会显示排名。','SCAN하면 여기에 순위가 표시됩니다.'],
- saveHint:['画像を長押しして保存し、SNSに投稿できます。','Long-press the image to save it, then post it anywhere.','长按图片保存后即可发布到社交平台。','이미지를 길게 눌러 저장한 뒤 SNS에 올릴 수 있어요.'],
+ saveHint:['上の画像（ボタンではなく画像そのもの）を長押しして「"写真"に保存」でも保存できます。','Long-press the image to save it, then post it anywhere.','长按图片保存后即可发布到社交平台。','이미지를 길게 눌러 저장한 뒤 SNS에 올릴 수 있어요.'],
  close:['閉じる','Close','关闭','닫기'],
  limEnd:['本日のAIコメントは終了',"Today's AI comments are used up",'今日AI评语已用完','오늘의 AI 코멘트 종료'],
  limSub:['SCANは何回でも無料です。AIコメントは明日また3回つきます。','SCANs are unlimited. You get 3 more AI comments tomorrow.','SCAN不限次数。明天会再有3次AI评语。','SCAN은 무제한이에요. 내일 AI 코멘트가 다시 3회 붙어요.'],
@@ -1489,10 +1490,14 @@ async function shareImg(r){
 let dlBlob=null,dlName='photo-power.png';
 /* スマホで共有メニューが使える端末は、保存も共有メニューで（ダウンロードだと「ファイル」アプリに入ってしまうため） */
 function phoneShare(){try{return matchMedia('(pointer:coarse)').matches&&!!navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'t.png',{type:'image/png'})]})}catch(e){return false}}
-async function saveBlob(b,name){if(phoneShare()){try{const f=new File([b],name,{type:b.type||'application/octet-stream'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}}
+function saveBlob(b,name){if(phoneShare()){let f;try{f=new File([b],name,{type:b.type||'application/octet-stream'})}catch(e){}
+    if(f&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(b,name)}});return}}
   saveDl(b,name)}
 function saveDl(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-$('#dlBtn').addEventListener('click',()=>{if(dlBlob){saveBlob(dlBlob,dlName);ev('save')}});
+/* スマホ：「SNSに投稿する」と同じ作り済みのファイルで、押したその場で共有メニューを開く（写真アプリに保存できる） */
+$('#dlBtn').addEventListener('click',()=>{if(!dlBlob)return;ev('save');
+  if(shareFile&&phoneShare()){navigator.share({files:[shareFile]}).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(dlBlob,dlName)}});return}
+  saveDl(dlBlob,dlName)});
 async function openShare(btn,make,fname,txt){if(!make)return;btn.disabled=true;
   try{shareTxt=typeof txt==='string'?txt:(result?shareText(result):'');const c=await make(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;
     dlBlob=null;dlName=fname;c.toBlob(b=>{try{if(b){dlBlob=b;const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false}}}catch(e){}},'image/png');
