@@ -383,7 +383,7 @@ async function stripeHook(req, env) {
 }
 
 // ===== 集計ページ（運営者用） =====
-const FUNNEL = ['pick', 'scan', 'try', 'res', 'story', 'line', 'save', 'batch', 'bimg', 'bvid', 'pair', 'pres', 'pshare'];
+const FUNNEL = ['pick', 'scan', 'try', 'res', 'story', 'line', 'save', 'batch', 'bimg', 'bvid', 'pair', 'pres', 'pshare', 'sn', 'sl'];
 const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', artguide: '読みもの：遊び方', artrank: '読みもの：ランク一覧', artcat: '読みもの：猫', artdog: '読みもの：犬', artfood: '読みもの：食べ物', artscene: '読みもの：風景', artlove: '読みもの：恋愛相談', artabout: '読みもの：運営者情報', artfaq: '読みもの：FAQ', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
 async function admin(env, url) {
   if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
@@ -412,6 +412,18 @@ async function admin(env, url) {
   const sum = (k, n) => days.slice(0, n).reduce((a, d) => a + g(d, k), 0);
   const srcRows = Object.keys(SRC_LABEL).map(k => [k, g(t, 'src:' + k), sum('src:' + k, 7), sum('src:' + k, 14)]).filter(r => r[3] > 0).sort((a, b) => b[3] - a[3] || b[1] - a[1]);
   const srcTable = srcRows.length ? `<table><thead><tr><th>入口</th><th>今日</th><th>7日間</th><th>14日間</th></tr></thead><tbody>${srcRows.map(r => `<tr><td>${esc(SRC_LABEL[r[0]])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}<tr><td>うち挑戦状リンクから</td><td>${g(t, 'src_chal')}</td><td>${sum('src_chal', 7)}</td><td>${sum('src_chal', 14)}</td></tr></tbody></table>` : '<p>まだデータがありません（この機能を入れた後の訪問から数えます）。</p>';
+  // 入口ごとの遊んだ率（7日間）
+  const spRows = Object.keys(SRC_LABEL).concat(['other']).map(k => [k, sum('sv:' + k, 7), sum('sp:pick:' + k, 7) + sum('sp:try:' + k, 7), sum('sp:res:' + k, 7)]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]);
+  const spTable = spRows.length ? `<table><thead><tr><th>入口</th><th>来た人</th><th>写真を選んだ<br><small>（見本を含む）</small></th><th>割合</th><th>結果を見た</th></tr></thead><tbody>${spRows.map(r => `<tr><td>${esc(SRC_LABEL[r[0]] || 'その他')}</td><td>${r[1]}</td><td>${r[2]}</td><td>${pct(r[2], r[1])}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>` : '<p>まだデータがありません（この機能を入れた後の訪問から数えます）。</p>';
+  // 初めて来た人／2回目以降の人
+  const retRow = (l, n) => { const a = n === 1 ? g(t, 'vis_new') : sum('vis_new', n), b = n === 1 ? g(t, 'vis_ret') : sum('vis_ret', n); return `<tr><td>${l}</td><td>${a}</td><td>${b}</td><td>${pct(b, a + b)}</td></tr>`; };
+  const retTable = `<table><thead><tr><th>期間</th><th>初めて</th><th>2回目以降</th><th>2回目以降の割合</th></tr></thead><tbody>${retRow('今日', 1)}${retRow('7日間', 7)}</tbody></table>`;
+  // モード別（1日1端末1回）
+  const MD = [['f_sn', '⚔️ 戦闘力（1枚）'], ['f_sl', '🐶 勝手に恋愛相談（1枚）'], ['f_pair', '💞 相性診断（開いた）'], ['f_batch', '🔢 「好きな数字」（始めた）']];
+  const mdTable = `<table><thead><tr><th>モード</th><th>今日</th><th>7日間</th></tr></thead><tbody>${MD.map(([k, l]) => `<tr><td>${l}</td><td>${g(t, k)}</td><td>${sum(k, 7)}</td></tr>`).join('')}</tbody></table>`;
+  // 時間帯（日本時間・7日間・3時間ごと）
+  const hb = Array.from({ length: 8 }, (_, i) => [i * 3, sum('h:' + i * 3, 7) + sum('h:' + (i * 3 + 1), 7) + sum('h:' + (i * 3 + 2), 7)]), hmax = Math.max(1, ...hb.map(x => x[1]));
+  const hrTable = `<table><thead><tr><th>時間帯</th><th>来た人</th><th></th></tr></thead><tbody>${hb.map(([h, n]) => `<tr><td>${h}〜${h + 2}時</td><td>${n}</td><td style="width:50%"><i style="display:block;height:8px;border-radius:4px;background:#5fd3c4;width:${Math.round(n / hmax * 100)}%"></i></td></tr>`).join('')}</tbody></table>`;
   return new Response(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>集計｜PHOTO POWER</title><style>body{margin:0;background:#0a1420;color:#eaf7fb;font:15px/1.6 system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:20px 14px 50px}h1{font-size:22px;margin:0 0 12px}h2{font-size:17px;margin:28px 0 6px}.k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}.k div{background:#122332;border-radius:12px;padding:10px 12px}.k b{display:block;font-size:26px;color:#9ff0e6;font-variant-numeric:tabular-nums}.k span{color:#8fb0bf;font-size:13px}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:8px 4px;border-bottom:1px solid #244257;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{color:#8fb0bf;font-weight:400;font-size:12px}small{color:#ffd24a}p{color:#8fb0bf;font-size:12px}</style></head><body><main>
 <h1>PHOTO POWER 集計</h1>
 <div class="k"><div><span>今日の表示回数</span><b>${g(t, 'pv')}</b></div><div><span>今日来た人</span><b>${g(t, 'vis')}</b></div><div><span>今日のSCAN</span><b>${g(t, 'scan_free') + g(t, 'scan_pm') + g(t, 'scan_noai')}</b></div><div><span>今日の購入</span><b>${g(t, 'buy')}</b></div>
@@ -421,6 +433,14 @@ async function admin(env, url) {
 <p>1日1端末を1人として数えます。この機能を入れた後の分から数えます。</p>
 <h2>どこから来たか</h2>${srcTable}
 <p>1回の訪問を1回と数えます。LINE・Instagram・TikTokなどはアプリ内で開いたときに見分けます。Safariで開き直された場合や、元のサイトが情報を渡さない場合は「直接」になります。</p>
+<h2>入口ごとの遊んだ率（7日間）</h2>${spTable}
+<p>どのSNSから来た人が、どのくらい実際に遊んだかです。1日1端末を1人として数えます。12/13の夜から数えています。</p>
+<h2>初めて来た人／2回目以降の人</h2>${retTable}
+<p>同じ端末が別の日にもう一度来たら「2回目以降」です。12/13の夜から数え始めたため、しばらくは以前から来ていた人も「初めて」に入ります。</p>
+<h2>モード別の利用</h2>${mdTable}
+<p>1日1端末1回で数えます。戦闘力と恋愛相談は、SCANを押した数です（12/13の夜から）。</p>
+<h2>時間帯（日本時間・7日間）</h2>${hrTable}
+<p>その日に初めて来た時間で数えます（12/13の夜から）。</p>
 <h2>読み込みの内訳（今日）</h2>${loadTable(loads.results)}
 <p>トップページが読み込まれた回数を、だれが読みに来たかで分けています（ロボット判定されたものも含みます。テストモードの端末は除きます）。「iPhone・Safari」や「KDDI」「NTT DOCOMO」などは人のスマホ、「Amazon」「Google」「Microsoft」などの会社名はデータセンターからの機械的なアクセスであることが多いです。IPアドレスは保存していません。</p>
 <h2>読み込みの内訳（7日間）</h2>${loadTable(loads7.results)}
@@ -465,7 +485,12 @@ export default {
       if (p === '/api/ev' && req.method === 'POST') {
         // どこで離れたかを数える（1日1端末1回。テストモードの端末は数えない）
         const b = await req.json().catch(() => ({}));
-        if (okDev(b.d) && FUNNEL.includes(b.e) && !isBot(req) && !b.bot && !(await isTester(req, env)) && await bump(env.DB, 'e:' + b.e + ':' + b.d, jstDay(), 1) === 1) await stat(env.DB, 'f_' + b.e);
+        if (okDev(b.d) && FUNNEL.includes(b.e) && !isBot(req) && !b.bot && !(await isTester(req, env)) && await bump(env.DB, 'e:' + b.e + ':' + b.d, jstDay(), 1) === 1) {
+          await stat(env.DB, 'f_' + b.e);
+          // 入口ごとの遊んだ率（その訪問の入口を、端末から一緒に送ってもらう）
+          const sk = /^[a-z]{1,12}$/.test(b.s || '') ? (SRC_LABEL[b.s] ? b.s : 'other') : '';
+          if (sk && (b.e === 'pick' || b.e === 'res' || b.e === 'try')) await stat(env.DB, 'sp:' + b.e + ':' + sk);
+        }
         return json({ ok: 1 });
       }
       if (p === '/api/top' && req.method === 'GET') return json(await topList(env, url.searchParams.get('d')));
@@ -474,10 +499,19 @@ export default {
         // テストモードの端末（運営者の確認用）は、訪問・入口の集計に入れない
         const tst = await isTester(req, env), bt = isBot(req, url);
         if (bt) ctx && ctx.waitUntil(stat(env.DB, 'bot_vis').catch(() => {}));
-        else if (!tst) ctx && ctx.waitUntil(bump(env.DB, 'v:' + d, jstDay(), 1).catch(() => {}));
+        else if (!tst) ctx && ctx.waitUntil((async () => {
+          if (await bump(env.DB, 'v:' + d, jstDay(), 1) !== 1) return;
+          const hr = new Date(Date.now() + 9 * 3600e3).getUTCHours();
+          await stat(env.DB, 'h:' + hr);
+          // 端末ごとの通算の来訪日数（'all' の行に1日1回だけ足す）
+          const life = await bump(env.DB, 'lv:' + d, 'all', 1);
+          await stat(env.DB, life === 1 ? 'vis_new' : 'vis_ret');
+        })().catch(() => {}));
         if (!tst && !bt && url.searchParams.get('pv')) ctx && ctx.waitUntil(stat(env.DB, 'pv').catch(() => {}));
         const sm = /^([a-z]{1,12})(\.c)?$/.exec(url.searchParams.get('src') || '');
-        if (sm && ctx && !tst && !bt) { const k = SRC_LABEL[sm[1]] ? sm[1] : 'other'; ctx.waitUntil(stat(env.DB, 'src:' + k)); if (sm[2]) ctx.waitUntil(stat(env.DB, 'src_chal')); }
+        if (sm && ctx && !tst && !bt) { const k = SRC_LABEL[sm[1]] ? sm[1] : 'other'; ctx.waitUntil(stat(env.DB, 'src:' + k)); if (sm[2]) ctx.waitUntil(stat(env.DB, 'src_chal'));
+          // 入口ごとの人数（1日1端末1回）
+          ctx.waitUntil((async () => { if (await bump(env.DB, 'vs:' + k + ':' + d, jstDay(), 1) === 1) await stat(env.DB, 'sv:' + k); })().catch(() => {})); }
         return json(await status(env, d, tst));
       }
       if (p === '/admin') return await admin(env, url);
