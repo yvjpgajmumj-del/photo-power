@@ -1119,10 +1119,9 @@ async function seeImage(im){
   if(!cat&&!os.some(o=>area(o)>=.05&&OBJ_CAT[o.label]!=='thing'||area(o)>=.15)&&c.width>=c.height*1.05){
     const band=(y0,y1)=>{const d=g.getImageData(0,Math.round(c.height*y0),c.width,Math.max(1,Math.round(c.height*(y1-y0)))).data;let L=0,R2=0,G=0,B2=0,E=0,pl=-1;const n=d.length/4;
       for(let i=0;i<d.length;i+=4){const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];L+=l;R2+=d[i];G+=d[i+1];B2+=d[i+2];if(pl>=0)E+=Math.abs(l-pl);pl=l}return{L:L/n,r:R2/n,g:G/n,b:B2/n,E:E/n}};
-    const tp=band(0,.33),bt=band(.6,1);
-    /* 上：青空か、白〜灰色の雲（緑や単色の背景は除く）。下：上よりはっきり起伏がある（白い背景の物撮りを除く） */
-    const sky=(tp.b>tp.r+8&&tp.b>=tp.g-5&&tp.L>90)||(tp.L>165&&Math.abs(tp.r-tp.g)<20&&Math.abs(tp.g-tp.b)<25);
-    if(sky&&tp.E<14&&bt.E>tp.E*1.6+4)cat='scene'}
+    const tp=band(0,.3),bt=band(.7,1),dc=Math.hypot(tp.r-bt.r,tp.g-bt.g,tp.b-bt.b);
+    /* 上（空や山）と下（地面・水・雲海）で色がはっきり違えば風景。白や緑一色の背景の物撮りは、上下が同じ色なので除く */
+    if(dc>=45)cat='scene'}
   /* 切り取りの目安：いちばん大きく写っている物の、少し上寄り（大きく写っているほど中央寄りにして、顔のアップで口元が切れないようにする） */
   let focus=null;{const cand=os.filter(o=>OBJ_CAT[o.label]).sort((a,b)=>area(b)*b.score-area(a)*a.score)[0];if(cand&&cand.boxRaw){const[bx,by,bw,bh]=cand.boxRaw;focus={x:Math.min(1,Math.max(0,bx+bw/2)),y:Math.min(1,Math.max(0,by+bh*(bh>.6?.42:.3)))}}}
   return{labels,cat,focus};
