@@ -473,7 +473,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 </div>
 <div class="modal" id="bVidM"><div class="mbox bvid"><video id="bVid" controls playsinline muted loop></video><button class="btn" id="bVidShare" data-i="bVidShare" hidden></button><button class="btn ghost" id="bVidSave" data-i="bVidSave"></button><p class="bhint" id="bVidNote"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
 <div class="modal" id="bImgM"><div class="mbox bimgs"><div id="bImgs"></div><button class="btn" id="bShareAll" data-i="bShareAll" hidden></button><button class="btn ghost" id="bSaveAll" data-i="bSaveAll"></button><button class="btn ghost" id="bToVid" data-i="bToVid"></button><p class="bhint" data-i="bImgHint"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
-<div class="modal" id="modal"><div class="mbox"><img id="shareImg" alt=""><button class="btn" id="snsBtn" hidden data-i="snsPost"></button><button class="btn ghost" id="dlBtn" data-i="dlImg"></button><p data-i="saveHint"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
+<div class="modal" id="modal"><div class="mbox"><img id="shareImg" alt=""><button class="btn" id="snsBtn" hidden data-i="snsPost"></button><button class="btn ghost" id="dlBtn" data-i="dlImg"></button><p data-i="saveHint" id="saveHintE"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
 <div class="modal" id="helpM"><div class="mbox help" id="helpBox"></div></div>
 <div class="modal" id="limit"><div class="mbox">
   <h2 style="margin:0 0 4px;font-size:20px" id="limT"></h2>
@@ -761,7 +761,9 @@ const D={
  bkLast:['最終バックアップ：{d}','Last backup: {d}','最后备份：{d}','마지막 백업: {d}'],
  bkNone:['まだバックアップされていません','Not backed up yet','尚未备份','아직 백업되지 않았어요'],
   pShTxt:['{a}×{b}の相性は{s}%「{n}」でした{e} #PHOTOPOWER #相性診断','{a} × {b}: {s}% match — "{n}" {e} #PHOTOPOWER','{a}×{b} 的相性是{s}%「{n}」{e} #PHOTOPOWER','{a}×{b}의 궁합은 {s}% 「{n}」{e} #PHOTOPOWER'],
-  snsPost:['SNSに投稿する','Share to social media','分享到社交平台','SNS에 공유하기'],
+  snsSave:['📤 保存・SNSに投稿','📤 Save / share','📤 保存・分享','📤 저장・공유'],
+ saveHint1:['共有メニューの「画像を保存」で写真アプリに保存できます。そのままSNSにも投稿できます。','Choose "Save Image" in the share menu to save it to Photos, or post it directly.','在分享菜单中选择「存储图像」即可保存到照片，也可以直接发布。','공유 메뉴에서 「이미지 저장」을 누르면 사진 앱에 저장돼요. 바로 SNS에 올릴 수도 있어요.'],
+ snsPost:['SNSに投稿する','Share to social media','分享到社交平台','SNS에 공유하기'],
  shareFail:['共有できませんでした。画像を長押しして保存してください','Could not share. Long-press the image to save it.','分享失败，请长按图片保存','공유하지 못했어요. 이미지를 길게 눌러 저장해 주세요'],
  tipIOS:['画面下の<b>共有ボタン</b>（□に↑）→「<b>ホーム画面に追加</b>」で、アプリのように使えて記録も消えにくくなります。','Tap the <b>Share</b> button (□↑) → <b>Add to Home Screen</b> to use it like an app and keep your records safer.','点击<b>分享</b>按钮（□↑）→「<b>添加到主屏幕</b>」，即可像应用一样使用，记录也更不易丢失。','<b>공유</b> 버튼(□↑) → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있고 기록도 잘 지워지지 않아요.'],
  tipAnd:['ホーム画面に追加すると、アプリのように使えて記録も消えにくくなります。','Add it to your home screen to use it like an app and keep your records safer.','添加到主屏幕后，可像应用一样使用，记录也更不易丢失。','홈 화면에 추가하면 앱처럼 쓸 수 있고 기록도 잘 지워지지 않아요.'],
@@ -1499,8 +1501,10 @@ $('#dlBtn').addEventListener('click',()=>{if(!dlBlob)return;ev('save');
   if(shareFile&&phoneShare()){navigator.share({files:[shareFile]}).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(dlBlob,dlName)}});return}
   saveDl(dlBlob,dlName)});
 async function openShare(btn,make,fname,txt){if(!make)return;btn.disabled=true;
-  try{shareTxt=typeof txt==='string'?txt:(result?shareText(result):'');const c=await make(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;
-    dlBlob=null;dlName=fname;c.toBlob(b=>{try{if(b){dlBlob=b;const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false}}}catch(e){}},'image/png');
+  try{shareTxt=typeof txt==='string'?txt:(result?shareText(result):'');const c=await make(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;$('#dlBtn').hidden=false;
+    dlBlob=null;dlName=fname;c.toBlob(b=>{try{if(b){dlBlob=b;const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false;
+      /* スマホでは「SNSに投稿」と「保存」が同じ共有メニューになるので、1つのボタンにまとめる */
+      const one=phoneShare();$('#dlBtn').hidden=one;$('#snsBtn').textContent=t(one?'snsSave':'snsPost');$('#saveHintE')&&($('#saveHintE').textContent=t(one?'saveHint1':'saveHint'))}}}catch(e){}},'image/png');
     $('#modal').classList.add('on')}catch(e){toast(t('imgFail'))}
   btn.disabled=false}
 $('#share').addEventListener('click',()=>openShare($('#share'),shareImg,'photo-power.png'));
