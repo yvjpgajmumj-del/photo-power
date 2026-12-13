@@ -64,7 +64,15 @@ button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visibl
 .qs label:active{opacity:.85}
 #exCard #trySample{display:none}
 .qs .qsafe{margin:2px 0 0;font:500 12.5px var(--f);color:var(--mut);text-align:center}
-.qs .qsam{background:none;border:0;color:var(--cy2);font:700 14px var(--f);text-decoration:underline;padding:4px;min-height:40px}
+.qs .qsam{display:block;width:100%;min-height:52px;border-radius:16px;background:rgba(95,211,196,.08);border:1.5px solid rgba(95,211,196,.6);color:var(--cy);font:800 16px var(--f);cursor:pointer}
+.qs .qcam{justify-content:center;min-height:44px;padding:8px 14px;background:none;border:1.5px dashed var(--line);color:var(--tx);font:700 14px var(--f)}
+.qs .qmore{margin:6px 0 -2px;font:700 12px var(--f);color:var(--mut);text-align:center}
+/* 大きく見せる入口は1つだけ。ほかのモードは小さく並べる（SNSから来た人は、そのモードを大きく） */
+.qs .qmain{min-height:72px;font-size:19px;order:-2}.qs .qsafe{order:-1;margin:-2px 0 2px}.qs .qsub{order:1}.exmv{text-wrap:balance}
+.qs label.qsub,.qs .qbatch.qsub{min-height:50px;padding:8px 14px;font-size:15px;box-shadow:none}.qs .qsub small{display:none}.qs .qsub .em{font-size:22px}
+.qs .qlove.qsub{background:rgba(255,143,194,.1);border:1.5px solid rgba(255,143,194,.55);color:#ffd6e8}
+.qs .qbat.qsub{background:rgba(95,211,196,.08);border:1.5px solid rgba(95,211,196,.55);color:var(--cy)}
+.ex{cursor:pointer}.extap{display:block;margin-top:8px;text-align:center;font:700 12.5px var(--f);color:var(--cy)}
 h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.02em;margin:0}
 .tag{color:var(--cy);font:500 14px "Chakra Petch",sans-serif;letter-spacing:.08em;margin:8px 0 2px}
 .sub{color:var(--mut);margin:0}
@@ -320,18 +328,22 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
     <p class="sub" data-i="tag"></p>
   </div>
   <div class="chal" id="chalIn" hidden></div>
-  <div class="qs" id="qs">
-    <label for="file" class="qbat" data-qm="normal"><span class="em">⚔️</span><span><span data-i="qBat"></span><small data-i="qBatS"></small></span></label>
-    <label for="file" class="qlove" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
-    <button type="button" class="qbatch qpair" id="qPair"><span class="em">💞</span><span><span data-i="qPair"></span><small data-i="qPairS"></small></span></button>
-    <button type="button" class="qbatch" id="qBatch"><span class="em">🔢</span><span><span data-i="qBatch"></span><small data-i="qBatchS"></small></span></button>
-    <button type="button" class="qsam" id="qSample" data-i="qSam"></button>
-    <p class="qsafe" data-i="qSafe"></p>
-  </div>
-  <div class="ex" id="exCard" hidden>
+  <!-- 結果の見本（タップでサンプル診断）。まだ遊んだことのない人だけに出す -->
+  <div class="ex" id="exCard" hidden role="button" tabindex="0">
     <small data-i="exH"></small>
     <div class="exb"><img id="exImg" alt=""><div><b id="exName"></b><span class="exbd"><i id="exAttr"></i><i class="exrk">SS</i></span><span class="expw">POWER <em>523,108</em></span><span class="exmv" data-i="exMove"></span></div></div>
-    <button class="btn ghost" id="trySample" type="button" data-i="trySample"></button>
+    <span class="extap" data-i="exTap"></span>
+    <button class="btn ghost" id="trySample" type="button" data-i="trySample" hidden></button>
+  </div>
+  <div class="qs" id="qs">
+    <label for="file" class="qbat qmain" data-qm="normal"><span class="em">⚔️</span><span><span data-i="qBat"></span><small data-i="qBatS"></small></span></label>
+    <label for="file" class="qlove qsub" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
+    <button type="button" class="qsam" id="qSample" data-i="qSam"></button>
+    <label for="fileCam" class="qcam" id="qCam" data-qm="normal"><span data-i="qCam"></span></label>
+    <p class="qmore" data-i="qMore"></p>
+    <button type="button" class="qbatch qpair qsub" id="qPair"><span class="em">💞</span><span><span data-i="qPair"></span><small data-i="qPairS"></small></span></button>
+    <button type="button" class="qbatch qsub" id="qBatch"><span class="em">🔢</span><span><span data-i="qBatch"></span><small data-i="qBatchS"></small></span></button>
+    <p class="qsafe" data-i="qSafe"></p>
   </div>
   <div class="theme" id="theme"></div>
   <div class="box">
@@ -344,6 +356,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
       <small data-i="pickSub"></small>
     </label>
     <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
     <button class="btn" id="goReg" disabled data-i="start"></button>
   </div>
   <div class="grid2">
@@ -643,7 +656,10 @@ const D={
  bCtaS:['写真を選ぶだけ・登録不要・写真は端末から送信されません','Just pick a photo · No sign-up · Photos stay on your device','只需选照片・无需注册・照片不会上传','사진만 고르면 끝・가입 불필요・사진은 전송되지 않아요'],
  bMove:['必殺技','Special move','必杀技','필살기'],
  qSafe:['🔒 写真は端末から送信されません・登録不要','🔒 Your photo never leaves your device · No sign-up','🔒 照片不会上传到服务器・无需注册','🔒 사진은 기기 밖으로 전송되지 않아요・가입 불필요'],
- qSam:['写真がなくてもOK → サンプルで試す','No photo? Try a sample','没有照片？用示例试试','사진이 없어도 OK → 샘플로 체험'],
+ qCam:['📷 その場で撮って測る（マグカップでもOK）','📷 Snap something now and measure it','📷 现在拍一张来测','📷 지금 찍어서 측정하기'],
+ qMore:['ほかの遊び方','More ways to play','其他玩法','다른 놀이 방법'],
+ exTap:['▶ タップで見本を試す（写真いらない・5秒）','▶ Tap to try this sample (no photo, 5 sec)','▶ 点击试试示例（无需照片・5秒）','▶ 탭해서 샘플 체험（사진 필요 없음・5초）'],
+ qSam:['🐱 写真なしで見本を試す（5秒）','No photo? Try a sample','没有照片？用示例试试','사진이 없어도 OK → 샘플로 체험'],
  modeL:['診断モード','Scan mode','诊断模式','진단 모드'],
  modeN:['⚔️ 戦闘力','⚔️ Battle Power','⚔️ 战斗力','⚔️ 전투력'],
  modeLove:['💘 勝手に恋愛相談','💘 Unsolicited Love Advice','💘 擅自恋爱咨询','💘 멋대로 연애 상담'],
@@ -1057,6 +1073,11 @@ $('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l
 /* 下の「写真を選んで戦闘力を測る」枠は戦闘力モードの入口 */
 try{document.querySelector('.box .drop').addEventListener('click',()=>setMode('normal'))}catch(e){}
 $('#qSample').addEventListener('click',()=>$('#trySample').click());
+$('#exCard').addEventListener('click',()=>$('#trySample').click());
+$('#qCam').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
+/* SNSのモード別リンク（?m=love）で来た人には、そのモードの入口を大きく出す */
+(function(){let mm='normal';try{if(new URLSearchParams(location.search).get('m')==='love')mm='love'}catch(e){}
+  const bat=document.querySelector('#qs .qbat'),love=document.querySelector('#qs .qlove');if(mm==='love'){bat.classList.replace('qmain','qsub');love.classList.replace('qsub','qmain');$('#qCam').dataset.qm='love'}})();
 /* 宣伝リンク用：?m=love で恋愛相談モードを選んだ状態で開く */
 try{const qm=new URLSearchParams(location.search).get('m');if(qm==='love'||qm==='normal'){MODE=qm;localStorage.setItem('pp_mode',MODE)}}catch(e){}
 $('#modeSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;try{localStorage.setItem('pp_mode',MODE)}catch(x){}modePaint()});modePaint();
@@ -1159,6 +1180,7 @@ $('#file').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
 /* iPhoneは写真の選択画面を閉じるとき、縮小した画面の絵を一瞬かぶせる。直後に重い処理をすると、その絵が描き直されずに残ることがある。
    そこで選択画面が閉じきるのを待ってから処理し、終わったら画面を描き直させる。 */
 function repaint(){requestAnimationFrame(()=>{const b=document.body;b.style.opacity='.999';requestAnimationFrame(()=>{b.style.opacity='';window.scrollBy(0,1);window.scrollBy(0,-1)})})}
+$('#fileCam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)setTimeout(()=>readPhoto(f),180)});
 $('#file').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   setTimeout(()=>readPhoto(f),180);
