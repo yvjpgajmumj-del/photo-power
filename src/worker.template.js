@@ -461,8 +461,16 @@ export default {
     if (CANON_HOST && url.hostname !== CANON_HOST && (url.hostname.endsWith('.workers.dev') || url.hostname === 'www.' + CANON_HOST) && !p.startsWith('/api/') && (req.method === 'GET' || req.method === 'HEAD')) {
       return new Response(null, { status: 301, headers: { location: `https://${CANON_HOST}${p}${url.search}`, 'cache-control': 'public, max-age=86400' } });
     }
+    // 検索エンジン向けに、同じページの別のURLを1つにまとめる（http→https、/index.html→/、末尾の / を外す）
+    if (CANON_HOST && url.hostname === CANON_HOST && (req.method === 'GET' || req.method === 'HEAD') && !p.startsWith('/api/')) {
+      let np = p === '/index.html' ? '/' : (p.length > 1 && p.endsWith('/') ? p.replace(/\/+$/, '') : p);
+      const isHttp = url.protocol === 'http:' && !(req.headers.get('cf-visitor') || '').includes('https');
+      if (isHttp || np !== p) return new Response(null, { status: 301, headers: { location: `https://${CANON_HOST}${np || '/'}${url.search}`, 'cache-control': 'public, max-age=86400' } });
+    }
+    // ページ内に書くURL（正規URL・サイトマップなど）は、常に https の独自ドメインにする
+    const ORIGIN = CANON_HOST && url.hostname === CANON_HOST ? `https://${CANON_HOST}` : url.origin;
     try {
-      if (p === '/' || p === '/index.html') { if (env.DB && ctx) { const bt = isBot(req, url); if (bt || !(await isTester(req, env))) ctx.waitUntil(init(env.DB).then(() => Promise.all([stat(env.DB, bt ? 'bot_pv' : 'raw_pv'), bump(env.DB, loadKey(req), jstDay(), 1)])).catch(() => {})); } return new Response(appHtml(url.origin, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
+      if (p === '/' || p === '/index.html') { if (env.DB && ctx) { const bt = isBot(req, url); if (bt || !(await isTester(req, env))) ctx.waitUntil(init(env.DB).then(() => Promise.all([stat(env.DB, bt ? 'bot_pv' : 'raw_pv'), bump(env.DB, loadKey(req), jstDay(), 1)])).catch(() => {})); } return new Response(appHtml(ORIGIN, parseChal(url.searchParams.get('c'))), { headers: { 'content-type': 'text/html; charset=utf-8' } }); }
       if (p.startsWith('/og/')) {
         const m = /^\/og\/(ja|en|zh|ko)-(D|C|B|A|S|SS|SSS|OMEGA)-(\d{1,8})\.png$/.exec(p);
         if (!m) return new Response('Not found', { status: 404 });
@@ -470,9 +478,9 @@ export default {
       }
       // AdSense の販売者確認ファイル
       if (p === '/ads.txt') return new Response('google.com, pub-3154900927689775, DIRECT, f08c47fec0942fa0\n', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
-      if (ARTICLES[p] && (req.method === 'GET' || req.method === 'HEAD')) return artPage(p, url.origin);
-      if (p === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /tester\nDisallow: /api/\nSitemap: ${url.origin}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
-      if (p === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${url.origin}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n${ART_ORDER.map(k => `<url><loc>${url.origin}${k}</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>`).join('\n')}\n<url><loc>${url.origin}/about</loc><priority>0.4</priority></url>\n<url><loc>${url.origin}/contact</loc><priority>0.3</priority></url>\n<url><loc>${url.origin}/privacy</loc><priority>0.3</priority></url>\n</urlset>\n`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
+      if (ARTICLES[p] && (req.method === 'GET' || req.method === 'HEAD')) return artPage(p, ORIGIN);
+      if (p === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /tester\nDisallow: /api/\nSitemap: ${ORIGIN}/sitemap.xml\n`, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      if (p === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${ORIGIN}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n${ART_ORDER.map(k => `<url><loc>${ORIGIN}${k}</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>`).join('\n')}\n<url><loc>${ORIGIN}/about</loc><priority>0.4</priority></url>\n<url><loc>${ORIGIN}/contact</loc><priority>0.3</priority></url>\n<url><loc>${ORIGIN}/privacy</loc><priority>0.3</priority></url>\n</urlset>\n`, { headers: { 'content-type': 'application/xml; charset=utf-8' } });
       if (p === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=86400' } });
       if (p === '/favicon.ico') return new Response(b64bytes(ICONS['favicon-32.png']), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
       if (ICONS[p.slice(1)]) return new Response(b64bytes(ICONS[p.slice(1)]), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
