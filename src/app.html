@@ -894,8 +894,16 @@ const OBJCM={veh:['{n}、エンジン音だけで勝負が決まるタイプ。�
   drink:['{n}、ひと口目の幸せがそのまま戦闘力。','{n}、注いだ瞬間がいちばん強い。早めに飲んであげて。'],dev:['{n}、充電がある限り無敵。通知の数だけ忙しい。','{n}、毎日いちばん触られている実力者。'],
   furn:['{n}、座った人を二度と立たせない吸引力。','{n}、部屋の真ん中で動かない堂々とした守り。'],plant:['{n}、水と光だけで黙々と強くなる努力家。','{n}、毎日少しずつ伸びる、静かな成長株。'],
   sport:['{n}、試合が始まる前から気合いが入っている。','{n}、使い込むほど強くなるタイプ。'],toy:['{n}、抱きしめられた回数がそのまま戦闘力。','{n}、ふわふわの見た目で、守りは鉄壁。']};
+const OBJMV={veh:['ドリフト','ニトロ加速','フルスロットル','テールランプの残光','急ブレーキ返し','スリップストリーム','ハイウェイダッシュ'],cat:['ねこパンチ','香箱バリア','しっぽ鞭','爪とぎ連撃','液体化回避','ゴロゴロ波動'],
+  dog:['おすわりカウンター','しっぽ旋風','ボール追跡','おかわり連打','遠吠え砲','くんくん索敵'],bird:['急降下アタック','さえずり砲','羽ばたき旋風','巣作りバリア'],beast:['大地の突進','地鳴らし','百獣の咆哮','群れの陣形'],
+  food:['湯気バースト','おかわりコンボ','とろけるチーズ','大盛りプレス','食欲誘導波'],drink:['ひと口リセット','炭酸バースト','ほっと一息バリア','乾杯ストライク'],dev:['再起動リセット','通知連打','スリープ返し','急速充電'],
+  furn:['ふかふか吸収','二度寝誘導','どっしり防御','ひじ掛けガード'],plant:['光合成ビーム','根張りガード','新芽スパイク','水やりヒール'],sport:['豪速球','逆転シュート','ラストスパート','フルスイング'],toy:['もふもふバリア','添い寝ヒール','ぎゅっとガード','綿あめクッション']};
+const OBJDESC={veh:['信号が青に変わった瞬間に本気を出す。','洗車した日にかぎって雨が降る。','エンジンをかける音で家族全員が目を覚ます。'],cat:['呼んでも来ないのに、忙しいときだけ寄ってくる。','箱があれば入らずにはいられない。','キーボードの上が定位置。'],
+  dog:['インターホンが鳴ると誰より先に玄関へ。','「散歩」の一言を絶対に聞き逃さない。','おやつの袋の音に0.1秒で反応する。'],bird:['朝いちばんに鳴いて全員を起こす。','高いところから全部見ている。'],beast:['歩くだけで道があく。','群れの中でいちばん頼られている。'],
+  food:['写真を撮る前に誰かが手を伸ばしている。','冷める前に食べるのが礼儀。','最後のひと口を巡って争いが起きる。'],drink:['ひと口目がいちばんおいしい。','気づいたら空になっている。'],dev:['充電が20%を切ると不安になる。','毎日いちばん触られている。'],
+  furn:['座ったら最後、立ち上がれない。','部屋の真ん中で動かない。'],plant:['水をあげた次の日、ちょっと元気。','日当たりのいい場所は譲らない。'],sport:['使うほど手になじむ。','試合の日だけ妙に光って見える。'],toy:['抱きしめられた回数は数えきれない。','夜中にそっと見守っている。']};
 const objG=l=>l&&OBJG[l]||null;
-const jName=(attr,st,ai,ni,og)=>(og&&OBJPRE[og]?OBJPRE[og][ai%OBJPRE[og].length]:JPRE[ai%JPRE.length])+jPick(attr,st,ai,ni);
+const jName=(attr,st,ai,ni,og)=>og&&OBJPRE[og]?OBJPRE[og][ai%OBJPRE[og].length]+OBJMV[og][ni%OBJMV[og].length]:JPRE[ai%JPRE.length]+jPick(attr,st,ai,ni);
 const xName=(attr,st,ai,ni,li)=>{const p=XL.pre[ai%XL.pre.length][li-1],m=XL.mv[jPick(attr,st,ai,ni)];const n=m?m[li-1]:'';return li===2?p+n:p+' '+n};
 const tName=(tt,attr,li,og)=>JPN[attr]&&JPN[attr][tt[1]]?(li===0?jName(attr,tt[1],tt[0],tt[2],og):xName(attr,tt[1],tt[0],tt[2],li)):TJ[li](TA[attr][tt[0]%TA[attr].length][li],TN[tt[1]][tt[2]%TN[tt[1]].length][li]);
 const RANKS=[[1500000,'OMEGA','#f7e27a'],[800000,'SSS','#ff5fa2'],[400000,'SS','#ffb13d'],[150000,'S','#ffd24a'],[50000,'A','#5fd3c4'],[15000,'B','#5fb8ff'],[5000,'C','#9fb3c2'],[0,'D','#7b8d99']];
@@ -1017,7 +1025,7 @@ const nf=n=>n.toLocaleString(LANGS.find(l=>l[0]===lang)[2]);
 const fdate=r=>{try{return new Date(r.id).toLocaleDateString(LANGS.find(l=>l[0]===lang)[2])}catch(e){return r.date||''}};
 const attrName=k=>t('attrFmt',{a:L4(ATTR[k][0])});
 const titleName=r=>r.tk?L4(TI[r.tk][1]):'';
-const trait=r=>r.tt?[tName(r.tt,r.attr,LI[lang],objG(r.obj)),tDesc(r.tt[3],r.tt[4],LI[lang])]:(x=>[L4(x[0]),L4(x[1])])(ATTR[r.attr][2][r.abi||0]);
+const trait=r=>r.tt&&lang==='ja'&&OBJDESC[objG(r.obj)]?[tName(r.tt,r.attr,0,objG(r.obj)),(L=>L[(r.tt[4]||0)%L.length])(OBJDESC[objG(r.obj)])]:r.tt?[tName(r.tt,r.attr,LI[lang],objG(r.obj)),tDesc(r.tt[3],r.tt[4],LI[lang])]:(x=>[L4(x[0]),L4(x[1])])(ATTR[r.attr][2][r.abi||0]);
 
 /* ===== 画面の言語を適用 ===== */
 function applyLang(){
@@ -1190,7 +1198,8 @@ function autoNm(seen,cat,tag){const cl=CATS.find(c=>c[0]===cat);if(seen&&seen.le
 function catOther(){cur.cat='other';cur.catAuto=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c==='other'));chk();saveDraft()}
 const seenName=l=>{const li=LI[lang];return li===1?l:(COCO[l]||[l,l,l])[li===0?0:li-1]};
 function seenWait(ms){const p=cur.seeP;if(!p)return Promise.resolve([]);
-  return Promise.race([p.then(r=>r?r.labels:[]).catch(()=>[]),new Promise(ok=>setTimeout(()=>ok(cur.seen?cur.seen.labels:[]),ms))])}
+  const lab=r=>r?(r.labels&&r.labels.length?r.labels:(r.obj?[r.obj]:[])):[];
+  return Promise.race([p.then(lab).catch(()=>[]),new Promise(ok=>setTimeout(()=>ok(lab(cur.seen)),ms))])}
 
 $('#nm').addEventListener('input',chk);
 /* 写真の読み込み：大きな写真は縮小してから使い、入力中の内容は一時保存（ページが再読み込みされても復元） */
@@ -1684,7 +1693,7 @@ $('#bRe').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
   try{const p=await bReadFile(f);Object.assign(it,p,{res:null,cat:it.catSet?it.cat:null});bPaint()}catch(x){toast(t('imgLoad'))}});
 async function bScanOne(it,best){
   let seen=[],sobj='';let cat=it.catSet?it.cat:null;
-  if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),20000))]);if(r){seen=r.labels||[];sobj=r.obj||'';if(!cat&&r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat;if(r.focus&&!it.posSet){const iw=it.img.naturalWidth||it.img.width,ih=it.img.naturalHeight||it.img.height,k=Math.max(900/iw,620/ih),rh=620/(ih*k),rw=900/(iw*k);
+  if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),20000))]);if(r){seen=r.labels||[];sobj=r.obj||'';if(!seen.length&&sobj)seen=[sobj];if(!cat&&r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat;if(r.focus&&!it.posSet){const iw=it.img.naturalWidth||it.img.width,ih=it.img.naturalHeight||it.img.height,k=Math.max(900/iw,620/ih),rh=620/(ih*k),rw=900/(iw*k);
       const pos=(f,q)=>q>=.999?.5:Math.min(1,Math.max(0,(f-q/2)/(1-q)));it.fx=pos(r.focus.x,rw);it.fy=pos(r.focus.y,rh)}}}catch(e){}}
   cat=cat||it.cat||'other';it.cat=cat;const cl=CATS.find(c=>c[0]===cat);
   let name=(it.name||'').trim().slice(0,16);
