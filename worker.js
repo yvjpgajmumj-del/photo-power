@@ -579,8 +579,8 @@ async function comment(env, b, premium) {
   const GE = { Animals: 'It is an animal: riff on its personality, behavior and its relationship with its owner.', Food: 'It is food: treat appetite, temptation, calories and satisfaction like game stats.', Scenery: 'It is scenery: describe its power, mood, adventure and special abilities.', Objects: 'It is an everyday object: imagine its relationship with its owner or its feelings.', Buildings: 'It is a building: imagine its presence, history and the people around it.', People: 'It shows people: never mention looks; only riff on the mood or situation.' };
   const gj = GJ[b.cat] || '写真の名前や特徴から、ほかの写真では使えない独自のネタを考える。', ge = GE[b.cat] || 'Build a joke that only works for this specific photo, from its name and features.';
   // ボケを毎回1つ必ず入れる（3種類からランダム）
-  const BJ = ['ありえない比較を1つ入れる（例：「たぶん町内会長より発言力がある」。例はそのまま使わない）。', 'ダジャレを1つ入れる（寒くてもよい。言ったあと少し照れる）。', '写真の名前かTITLEを盛大に勘違いして、本気で心配したり張り切ったりする。'];
-  const BE = ['Include one absurd comparison (e.g. "probably has more say than the neighborhood association chair" - do not reuse the example).', 'Include one pun (a cheesy one is fine; act a little embarrassed after).', 'Hilariously misunderstand the photo name or TITLE and get seriously worried or fired up about it.'];
+  const BJ = ['ありえない比較を1つ入れる（例：「たぶん町内会長より発言力がある」。例はそのまま使わない）。', '写真の特徴（色・位置・大きさなど）を1つ、大げさな能力や性格として言い切る（例：小さく写っている→「隅っこから全体を支配する参謀タイプ」。例はそのまま使わない）。', '写真の名前かTITLEを盛大に勘違いして、本気で心配したり張り切ったりする。'];
+  const BE = ['Include one absurd comparison (e.g. "probably has more say than the neighborhood association chair" - do not reuse the example).', 'Turn one photo feature (color, position, size) into an exaggerated ability or personality (e.g. small in the corner -> "a strategist ruling everything from the corner"; do not reuse the example).', 'Hilariously misunderstand the photo name or TITLE and get seriously worried or fired up about it.'];
   const bi = Math.floor(Math.random() * BJ.length);
   // 2割は「解析官（ボケ）と助手（ツッコミ）」の掛け合い
   const duo = Math.random() < 0.2;
