@@ -1179,7 +1179,18 @@ async function seeImage(im){
   let focus=null;{const cand=os.filter(o=>OBJ_CAT[o.label]).sort((a,b)=>area(b)*b.score-area(a)*a.score)[0];if(cand&&cand.boxRaw){const[bx,by,bw,bh]=cand.boxRaw;focus={x:Math.min(1,Math.max(0,bx+bw/2)),y:Math.min(1,Math.max(0,by+bh*(bh>.6?.42:.3)))}}}
   /* いちばん目立って写っている物（人以外）。必殺技やひとことを写真の中身に寄せるのに使う */
   const main=os.filter(o=>OBJ_CAT[o.label]&&OBJ_CAT[o.label]!=='person'&&area(o)>=.05).sort((a,b)=>area(b)*b.score-area(a)*a.score)[0];
-  return{labels,cat,focus,obj:main?main.label:null};
+  /* 写真の特徴の目安（明るさ・色・主役の位置と大きさ・写っている物）。写真そのものは送らず、この目安だけをコメント用AIに渡す */
+  let feat=null;try{const d=g.getImageData(0,0,c.width,c.height).data;let L=0,n=0,col=0,sat=0;const hb=new Array(12).fill(0);
+    for(let i=0;i<d.length;i+=16){const r=d[i],gg=d[i+1],bb=d[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb),s2=mx?(mx-mn)/mx:0;L+=.299*r+.587*gg+.114*bb;n++;sat+=s2;
+      if(s2>.25&&mx>50){col++;let h=mx===r?((gg-bb)/(mx-mn))%6:mx===gg?(bb-r)/(mx-mn)+2:(r-gg)/(mx-mn)+4;h=(h*60+360)%360;hb[Math.floor(h/30)%12]++}}
+    L/=n;sat/=n;const HN=['red','orange','yellow','green','green','green','blue','blue','blue','purple','pink','red'];
+    const hc={};hb.forEach((v,i)=>hc[HN[i]]=(hc[HN[i]]||0)+v);const top2=Object.keys(hc).sort((a,b)=>hc[b]-hc[a]);
+    const color=col/n<.15?(L>170?'white':L<70?'black':'gray'):top2[0];
+    const ob=main&&main.boxRaw?main.boxRaw:null,ar=ob?ob[2]*ob[3]:0;
+    feat={br:L<85?'dark':L>170?'bright':'normal',col:color,viv:sat>.45?'vivid':sat<.15?'muted':'normal',
+      pos:ob?(ob[0]+ob[2]/2<.38?'left':ob[0]+ob[2]/2>.62?'right':'center'):'',vpos:ob?(ob[1]+ob[3]/2<.38?'top':ob[1]+ob[3]/2>.62?'bottom':'middle'):'',size:ob?(ar>.4?'big':ar<.1?'small':'medium'):'',
+      objs:[...new Set(os.filter(o=>OBJ_CAT[o.label]&&OBJ_CAT[o.label]!=='person'&&area(o)>=.02).map(o=>o.label))].slice(0,3),person:os.some(o=>o.label==='person'&&o.score>=.5)?1:0}}catch(e){}
+  return{labels,cat,focus,obj:main?main.label:null,feat};
 }
 let SEE_MS=7000;
 function startSeeing(){
@@ -1197,6 +1208,8 @@ function autoNm(seen,cat,tag){const cl=CATS.find(c=>c[0]===cat);if(seen&&seen.le
   if(cat&&cat!=='other'&&cl)return t('autoName',{c:L4(cl[1])}).slice(0,16);return tag?t('autoTag',{x:tag}):t('autoOther')}
 function catOther(){cur.cat='other';cur.catAuto=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c==='other'));chk();saveDraft()}
 const seenName=l=>{const li=LI[lang];return li===1?l:(COCO[l]||[l,l,l])[li===0?0:li-1]};
+const prevCm=()=>{try{return JSON.parse(localStorage.getItem('pp_prevcm')||'[]').slice(0,3)}catch(e){return[]}};
+const pushCm=c=>{if(!c)return;try{const a=prevCm().filter(x=>x!==c);a.unshift(String(c).slice(0,80));localStorage.setItem('pp_prevcm',JSON.stringify(a.slice(0,3)))}catch(e){}};
 function seenWait(ms){const p=cur.seeP;if(!p)return Promise.resolve([]);
   const lab=r=>r?(r.labels&&r.labels.length?r.labels:(r.obj?[r.obj]:[])):[];
   return Promise.race([p.then(lab).catch(()=>[]),new Promise(ok=>setTimeout(()=>ok(lab(cur.seen)),ms))])}
@@ -1303,7 +1316,7 @@ $('#goScan').addEventListener('click',()=>{ev('scan');ev(MODE==='love'?'sl':'sn'
   if(S.offline){const noai=lUsed()>=3;lSet(lUsed()+1);S.left=Math.max(0,3-lUsed());j={status:200,comment:'',noai:noai?1:0}}
   else{
     const ctl=typeof AbortController!=='undefined'?new AbortController():null;const to=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},20000);
-    seenWait(1800).then(seen=>fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({d:dev,lang,premium:pm,name,cat:CATS.find(c=>c[0]===cat)[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen,sample:cur.sample?1:0,mode:MODE,trait:tName(res.tt,res.attr,LI[lang])+' — '+tDesc(res.tt[3],res.tt[4],LI[lang]),od:res.od})}))
+    seenWait(1800).then(seen=>fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({d:dev,lang,premium:pm,name,cat:CATS.find(c=>c[0]===cat)[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen,feat:(cur.seen&&cur.seen.feat)||null,prev:prevCm(),sample:cur.sample?1:0,mode:MODE,trait:(res.obj=res.obj||(cur.seen&&cur.seen.obj)||'',trait(res).join(' — ')),od:res.od})}))
       .then(async r=>{let x={};try{x=await r.json()}catch(e){}j={status:r.status,...x}}).catch(()=>{j={status:0}}).finally(()=>clearTimeout(to));
   }
   const sb=$('#scBox');$('#scImg').src=cur.full;sb.className='scan';$('#phase').className='phase';$('#ctr').className='num';go('scan');
@@ -1334,7 +1347,7 @@ $('#goScan').addEventListener('click',()=>{ev('scan');ev(MODE==='love'?'sl':'sn'
     tm+=60;
     if(tm>need&&j){clearInterval(iv);sb.onclick=null;chk();
       if(!S.offline){S.left=j.left;S.credits=j.credits}paint();
-      res.obj=(cur.seen&&cur.seen.obj)||'';res.comment=j.comment||'';res.md=MODE;if(!res.comment&&(j.noai||!S.offline)){res.comment=MODE==='love'?localLove(res,name):localComment(res,name);res.cl=j.noai?1:2}finish(name,cat,res,a);
+      res.obj=res.obj||(cur.seen&&cur.seen.obj)||'';res.comment=j.comment||'';pushCm(j.comment);res.md=MODE;if(!res.comment&&(j.noai||!S.offline)){res.comment=MODE==='love'?localLove(res,name):localComment(res,name);res.cl=j.noai?1:2}finish(name,cat,res,a);
       }},60);
 });
 function openLimit(){$('#limT').textContent=S.left===0?t('limEnd'):t('premPlan');$('#limit').classList.add('on')}
@@ -1692,8 +1705,8 @@ $('#bFile').addEventListener('change',async e=>{if(!B.mode){B.mode='normal'}cons
 $('#bRe').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';const it=B.items[bReIdx];if(!f||!it)return;
   try{const p=await bReadFile(f);Object.assign(it,p,{res:null,cat:it.catSet?it.cat:null});bPaint()}catch(x){toast(t('imgLoad'))}});
 async function bScanOne(it,best){
-  let seen=[],sobj='';let cat=it.catSet?it.cat:null;
-  if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),20000))]);if(r){seen=r.labels||[];sobj=r.obj||'';if(!seen.length&&sobj)seen=[sobj];if(!cat&&r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat;if(r.focus&&!it.posSet){const iw=it.img.naturalWidth||it.img.width,ih=it.img.naturalHeight||it.img.height,k=Math.max(900/iw,620/ih),rh=620/(ih*k),rw=900/(iw*k);
+  let seen=[],sobj='',sfeat=null;let cat=it.catSet?it.cat:null;
+  if(!NOSEE){try{const r=await Promise.race([seeImage(it.img),new Promise(ok=>setTimeout(()=>ok(null),20000))]);if(r){seen=r.labels||[];sobj=r.obj||'';sfeat=r.feat||null;if(!seen.length&&sobj)seen=[sobj];if(!cat&&r.cat&&CATS.some(c=>c[0]===r.cat))cat=r.cat;if(r.focus&&!it.posSet){const iw=it.img.naturalWidth||it.img.width,ih=it.img.naturalHeight||it.img.height,k=Math.max(900/iw,620/ih),rh=620/(ih*k),rw=900/(iw*k);
       const pos=(f,q)=>q>=.999?.5:Math.min(1,Math.max(0,(f-q/2)/(1-q)));it.fx=pos(r.focus.x,rw);it.fy=pos(r.focus.y,rh)}}}catch(e){}}
   cat=cat||it.cat||'other';it.cat=cat;const cl=CATS.find(c=>c[0]===cat);
   let name=(it.name||'').trim().slice(0,16);
@@ -1703,9 +1716,9 @@ async function bScanOne(it,best){
   const res=analyze(it.img,cat,best,false);let j={status:0};
   if(S.offline){const noai=lUsed()>=3;lSet(lUsed()+1);S.left=Math.max(0,3-lUsed());j={status:200,comment:'',noai:noai?1:0}}
   else{try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
-    const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,body:JSON.stringify({d:dev,lang,premium:false,name,cat:cl[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen,sample:0,mode:B.mode,trait:tName(res.tt,res.attr,LI[lang])+' — '+tDesc(res.tt[3],res.tt[4],LI[lang]),od:res.od})});
+    const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,body:JSON.stringify({d:dev,lang,premium:false,name,cat:cl[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen,feat:sfeat,prev:prevCm(),sample:0,mode:B.mode,trait:(res.obj=sobj,trait(res).join(' — ')),od:res.od})});
     clearTimeout(to);let x={};try{x=await r.json()}catch(e){}j={status:r.status,...x};if(r.status===200){S.left=x.left;if(x.credits!=null)S.credits=x.credits}}catch(e){j={status:0}}}
-  res.obj=sobj;res.md=B.mode;res.comment=j.status===200?(j.comment||''):'';
+  res.obj=sobj;res.md=B.mode;res.comment=j.status===200?(j.comment||''):'';pushCm(res.comment);
   if(!res.comment){const used=B.items.filter(x=>x!==it&&x.res).map(x=>String(x.res.comment||'').replace(x.res.name,''));
     for(let k=0;k<12;k++){res.comment=B.mode==='love'?localLove(res,name):localComment(res,name);if(!used.includes(res.comment.replace(name,'')))break}res.cl=j.noai?1:2}
   const r={id:Date.now()+Math.floor(Math.random()*1000),name,cat,thumb:draw(it.img,480,360).toDataURL('image/jpeg',.78),day:today(),...res};
