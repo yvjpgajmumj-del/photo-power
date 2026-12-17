@@ -921,7 +921,8 @@ const objG=l=>l&&OBJG[l]||null;
 /* 端末のAIは電車とSLを区別できないので、名前にSL・蒸気・機関車などがあれば蒸気機関車の言葉にする */
 const STEAM=/SL|ＳＬ|蒸気|機関車|汽車|steam|locomotive/i;
 const ogOf=r=>{const g=objG(r.obj);return g==='train'&&STEAM.test(r.name||'')?'steam':g};
-const jName=(attr,st,ai,ni,og)=>og&&OBJPRE[og]?OBJPRE[og][ai%OBJPRE[og].length]+OBJMV[og][ni%OBJMV[og].length]:JPRE[ai%JPRE.length]+jPick(attr,st,ai,ni);
+const oMv=(og,ai,ni)=>{const p=OBJPRE[og][ai%OBJPRE[og].length],M=OBJMV[og];for(let k=0;k<M.length;k++){const m=M[(ni+k)%M.length];if(!jOv(p,m))return p+m}return p+M[ni%M.length]};
+const jName=(attr,st,ai,ni,og)=>og&&OBJPRE[og]?oMv(og,ai,ni):JPRE[ai%JPRE.length]+jPick(attr,st,ai,ni);
 const xName=(attr,st,ai,ni,li)=>{const p=XL.pre[ai%XL.pre.length][li-1],m=XL.mv[jPick(attr,st,ai,ni)];const n=m?m[li-1]:'';return li===2?p+n:p+' '+n};
 const tName=(tt,attr,li,og)=>JPN[attr]&&JPN[attr][tt[1]]?(li===0?jName(attr,tt[1],tt[0],tt[2],og):xName(attr,tt[1],tt[0],tt[2],li)):TJ[li](TA[attr][tt[0]%TA[attr].length][li],TN[tt[1]][tt[2]%TN[tt[1]].length][li]);
 const RANKS=[[1500000,'OMEGA','#f7e27a'],[800000,'SSS','#ff5fa2'],[400000,'SS','#ffb13d'],[150000,'S','#ffd24a'],[50000,'A','#5fd3c4'],[15000,'B','#5fb8ff'],[5000,'C','#9fb3c2'],[0,'D','#7b8d99']];
