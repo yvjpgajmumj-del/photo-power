@@ -256,6 +256,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 .bsteps li::before{content:counter(bs) '. '}.bsteps li.now{color:#07131d;background:var(--cy);border-color:var(--cy)}.bsteps li.done{color:var(--cy);border-color:rgba(95,211,196,.5)}
 #v-batch.love .bsteps li.now{background:#ff8fc2;border-color:#ff8fc2}
 .qs .qpair{background:rgba(255,143,194,.14)}
+.chalAsk{margin:16px 4px 4px;text-align:center;font-weight:800;font-size:15.5px;line-height:1.6;color:#ffd24a;white-space:pre-line}
 .pslots{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px}.pslot{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.px{flex:none;align-self:center;font:900 26px var(--f);color:#ff8fc2;margin-top:-30px}
 .pimg{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:16px;border:2px dashed rgba(255,143,194,.6);background:rgba(255,143,194,.06);cursor:pointer;overflow:hidden;color:#ffd6e8;font:700 14px var(--f);text-align:center;padding:6px}
 .pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}.pslot.has .pimg{border-style:solid}.pslot.has .pimg img{display:block}.pslot.has .pimg span{display:none}
@@ -422,6 +423,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div id="cardWrap"></div>
   <div class="thRes" id="thRes" hidden></div>
   <div class="chalRes" id="chalRes" hidden></div>
+  <p class="chalAsk" id="chalAsk" hidden></p>
   <div class="row"><a class="btn linebtn" id="lineChal" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8.1-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8Z"/></svg><span data-i="lineChal"></span></a></div>
   <div class="row"><button class="btn chalbtn" id="chal" data-i="chal"></button></div>
   <div class="row"><button class="btn storybtn" id="story"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="12" r="3"/></svg><span data-i="story"></span></button></div>
@@ -745,6 +747,7 @@ const D={
  busy:['混み合っています。少し時間をおいてから、もう一度お試しください','It\'s busy right now. Please try again in a moment.','当前较为拥挤，请稍后再试','지금 혼잡해요. 잠시 후 다시 시도해 주세요'],
  guideL:['遊び方','How to play','玩法','플레이 방법'], rankL:['ランク一覧','Ranks','等级一览','랭크 목록'], loveL:['恋愛相談モード','Love mode','恋爱咨询模式','연애 상담 모드'], faqL:['よくある質問','FAQ','常见问题','자주 묻는 질문'],
  contact:['お問い合わせ','Contact','联系我们','문의하기'],
+ chalAsk:['⚔️ POWER {p}\n友だちの写真で超えられる？','⚔️ {p} POWER\nCan a friend\'s photo beat it?','⚔️ POWER {p}\n朋友的照片能超越吗？','⚔️ POWER {p}\n친구 사진으로 넘을 수 있을까?'],
  chal:['ほかのアプリで挑戦状を送る','Send a challenge via other apps','用其他应用发送挑战书','다른 앱으로 도전장 보내기'],
  chalTxt:['【挑戦状】「{name}」のPOWER値は {p}（ランク{r}）！ この写真、超えられる？ #PHOTOPOWER','[CHALLENGE] "{name}" hit {p} POWER (Rank {r})! Can your photo beat it? #PHOTOPOWER','【挑战书】「{name}」的POWER值为 {p}（等级{r}）！你的照片能超越吗？ #PHOTOPOWER','[도전장] 「{name}」의 POWER는 {p} (랭크 {r})! 당신의 사진은 이길 수 있을까? #PHOTOPOWER'],
  chalIn:['⚔ 挑戦状が届きました','⚔ You have been challenged','⚔ 收到挑战书','⚔ 도전장이 도착했어요'],
@@ -1386,6 +1389,7 @@ function resMsgs(r){
 }
 function renderCard(r,anim){
   bPrevPaint(r);resMsgs(r);$('#chal').hidden=!!S.offline;
+  try{const ca=$('#chalAsk');ca.hidden=!!S.offline||r.md==='love';ca.textContent=t('chalAsk',{p:nf(r.power)})}catch(e){}
   try{$('#xPost').href=xHref(r)}catch(e){}
   try{$('#lineChal').href='https://line.me/R/share?text='+encodeURIComponent(t('lineTxt',{name:r.name,p:nf(r.power),r:rk2(r)})+'\n'+chalLink(r));$('#lineChal').hidden=!!S.offline}catch(e){}
   const fl=(r.od?'<span class="flag od">OVERDRIVE</span>':'')+(r.bt?`<span class="flag bt">${esc(t('bt'))}</span>`:'');
