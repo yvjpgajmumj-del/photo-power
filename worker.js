@@ -467,6 +467,55 @@ const ARTICLES = {
 <p>写真1枚で戦闘力を測る診断や、写真が恋愛相談に答えてくれる「勝手に恋愛相談」もあります。くわしくは<a href="/guide">遊び方</a>や<a href="/love">勝手に恋愛相談モードとは</a>をどうぞ。猫や犬の写真なら、<a href="/cat">猫の戦闘力診断</a>、<a href="/dog">犬の戦闘力診断</a>も読んでみてください。</p>
 {CTA_PAIR}`
   },
+  '/nenga': {
+    title: 'ペットの写真で年賀状ネタ｜うちの子の「戦闘力カード」で笑える年賀状を無料で作る',
+    desc: 'ペットの写真を1枚選ぶだけで、POWER値・ランク・必殺技入りの「戦闘力カード」ができます。はがきに近い縦長の画像なので、年賀状やSNSの新年のあいさつにそのまま使えます。無料・登録不要。',
+    h1: 'ペットの写真で年賀状ネタ｜うちの子の「戦闘力カード」で笑える年賀状を',
+    card: '今年の年賀状は、うちの子の戦闘力で。はがきに近い縦長カードを無料で作れます。',
+    body: `
+<p>毎年の年賀状、「うちの子の写真を入れたいけど、ありきたりになってしまう」と悩んでいませんか。PHOTO POWER（フォトパワー）なら、ペットの写真を1枚選ぶだけで、POWER値・ランク・必殺技が入った「戦闘力カード」ができます。</p>
+<p>「うちの猫、POWER 52万。市内最強でした」。そんな一言を添えるだけで、受け取った人が思わず笑ってしまう年賀状になります。カードづくりは無料で、会員登録もいりません。</p>
+{CTA}
+<h2>戦闘力カードが年賀状に向いている理由</h2>
+<ul>
+<li><b>はがきに近い縦長</b>：保存できるカード画像は縦長で、年賀はがきに近い形です。年賀状アプリや印刷サービスに取りこめば、ほぼそのまま使えます。</li>
+<li><b>ひと目でおもしろい</b>：大きなPOWER値と、「日なたで覚醒したゴロゴロ波動」のような必殺技が入るので、写真だけの年賀状より話のネタになります。</li>
+<li><b>ペット以外でもOK</b>：家族で食べたおせち、初日の出、旅先の景色など、どんな写真でもカードにできます。</li>
+<li><b>写真はスマホの外に出ない</b>：写真の解析は端末の中で行うので、家族やペットの写真がどこかに送られる心配がありません。</li>
+</ul>
+<h2>戦闘力年賀状の作り方</h2>
+<ol>
+<li>PHOTO POWERを開いて、年賀状に使いたい写真を1枚選びます。</li>
+<li>名前の欄に、ペットの名前を入れます。「2027年のモモ」のように年を入れても楽しいです。</li>
+<li>SCANを押して結果が出たら、カード画像を保存します。スマホでは「保存・SNSに投稿」から画像を保存できます。</li>
+<li>保存した画像を、年賀状アプリやコンビニの印刷サービスに取りこみ、あいさつの言葉を添えて完成です。</li>
+</ol>
+<p>ランクが低くても大丈夫。「雑魚界のボス」と判定された年賀状は、それはそれで強いインパクトがあります。何枚か測って、いちばん笑える1枚を選んでください。</p>
+{CTA}
+<h2>年賀状に添えたいひとことの例</h2>
+<ul>
+<li>「今年のうちの子、POWER〇〇でした。本年もよろしくお願いします」</li>
+<li>「必殺技を習得しました。今年も全力でごろごろします」</li>
+<li>「昨年より戦闘力アップ。今年もどうぞよろしく」</li>
+<li>「目標は世界最強。今年も見守ってください」</li>
+</ul>
+<h2>もっと楽しむアイデア</h2>
+<ul>
+<li><b>家族やペット全員の戦闘力を並べる</b>：「好きな数字を選んで」で2〜5枚まとめて診断すると、番号選びの画像ができます。多頭飼いの家にぴったりです。</li>
+<li><b>ペットと家族の相性を入れる</b>：写真2枚で測る<a href="/pair">相性診断</a>の結果カードを使えば、「今年の相性 94%」のような年賀状になります。</li>
+<li><b>SNSの新年のあいさつに</b>：ストーリーズ用の縦長画像も作れます。年賀状を送らない人へのあいさつにも使えます。</li>
+</ul>
+<h2>ペットの写真で年賀状のよくある質問</h2>
+<h3>無料で作れますか？</h3>
+<p>はい。戦闘力カードは無料で作れて、会員登録もいりません。印刷するときの費用は、使う印刷サービスによります。</p>
+<h3>カードの画像を年賀状に印刷してもいいですか？</h3>
+<p>自分や家族の写真、自分のペットの写真で作ったカードなら、個人の年賀状に使って大丈夫です。ほかの人のペットや、人が写っている写真を使うときは、写っている人や飼い主さんに一言ことわってください。</p>
+<h3>写真はどこかに送られますか？</h3>
+<p>送られません。写真の解析はスマホやパソコンの中で行います。AIのコメントを作るときも、「猫」「明るい」などの文字の情報だけを使い、写真そのものは送りません。</p>
+<h3>猫や犬の写真で、専用の必殺技は出ますか？</h3>
+<p>猫や犬がはっきり写っていると、AIが見分けて専用の必殺技が出ます。くわしくは<a href="/cat">猫の戦闘力診断</a>、<a href="/dog">犬の戦闘力診断</a>をどうぞ。</p>
+{CTA}`
+  },
   '/love': {
     title: '勝手に恋愛相談モードとは？ペットの写真が恋愛アドバイスしてくる｜PHOTO POWER',
     desc: '写真を選ぶと、その写真があなたに上から目線で恋愛アドバイスしてくる「勝手に恋愛相談」モード。告白力・沼らせ力などの恋愛ステータスと、恋愛版の必殺技50種。',
@@ -582,11 +631,11 @@ const ARTICLES = {
 {CTA}`
   }
 };
-const ART_ORDER = ['/guide', '/rank', '/pair', '/cat', '/dog', '/food', '/scene', '/love', '/faq'];
-const ART_NAV = { '/guide': '遊び方', '/rank': 'ランク一覧', '/pair': '写真で相性診断', '/cat': '猫の戦闘力診断', '/dog': '犬の戦闘力診断', '/food': '食べ物の戦闘力診断', '/scene': '風景の戦闘力診断', '/love': '恋愛相談モード', '/faq': 'よくある質問' };
+const ART_ORDER = ['/guide', '/rank', '/pair', '/nenga', '/cat', '/dog', '/food', '/scene', '/love', '/faq'];
+const ART_NAV = { '/guide': '遊び方', '/rank': 'ランク一覧', '/pair': '写真で相性診断', '/nenga': 'ペットで年賀状', '/cat': '猫の戦闘力診断', '/dog': '犬の戦闘力診断', '/food': '食べ物の戦闘力診断', '/scene': '風景の戦闘力診断', '/love': '恋愛相談モード', '/faq': 'よくある質問' };
 
 // 読み物ページ。検索から来た人に読んでもらい、そのまま遊ぶ画面へ案内する
-const ART_REL = { '/pair': ['/cat', '/dog', '/love'], '/guide': ['/rank', '/pair', '/faq'], '/rank': ['/guide', '/cat', '/scene'], '/cat': ['/dog', '/pair', '/love'], '/dog': ['/cat', '/pair', '/love'], '/food': ['/scene', '/rank', '/guide'], '/scene': ['/food', '/rank', '/guide'], '/love': ['/cat', '/dog', '/faq'], '/faq': ['/guide', '/rank', '/about'], '/about': ['/guide', '/faq', '/love'] };
+const ART_REL = { '/nenga': ['/cat', '/dog', '/pair'], '/pair': ['/cat', '/dog', '/love'], '/guide': ['/rank', '/pair', '/faq'], '/rank': ['/guide', '/cat', '/scene'], '/cat': ['/dog', '/pair', '/love'], '/dog': ['/cat', '/pair', '/love'], '/food': ['/scene', '/rank', '/guide'], '/scene': ['/food', '/rank', '/guide'], '/love': ['/cat', '/dog', '/faq'], '/faq': ['/guide', '/rank', '/about'], '/about': ['/guide', '/faq', '/love'] };
 const ldJson = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const plain = h => String(h).replace(/<[^>]+>/g, '').replace(/\{CTA(_LOVE)?\}/g, '').replace(/\s+/g, ' ').trim();
 const artPage = (p, origin) => {
@@ -950,7 +999,7 @@ async function stripeHook(req, env) {
 
 // ===== 集計ページ（運営者用） =====
 const FUNNEL = ['pick', 'scan', 'try', 'res', 'story', 'line', 'save', 'batch', 'bimg', 'bvid', 'pair', 'pres', 'pshare', 'sn', 'sl'];
-const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', aipicks: 'AI PICKS', aibest: 'AI BEST SEARCH', itch: 'itch.io', zenn: 'Zenn', artguide: '読みもの：遊び方', artrank: '読みもの：ランク一覧', artcat: '読みもの：猫', artpair: '読みもの：相性診断', artdog: '読みもの：犬', artfood: '読みもの：食べ物', artscene: '読みもの：風景', artlove: '読みもの：恋愛相談', artabout: '読みもの：運営者情報', artfaq: '読みもの：FAQ', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
+const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', aipicks: 'AI PICKS', aibest: 'AI BEST SEARCH', itch: 'itch.io', zenn: 'Zenn', artguide: '読みもの：遊び方', artrank: '読みもの：ランク一覧', artcat: '読みもの：猫', artpair: '読みもの：相性診断', artnenga: '読みもの：年賀状', artdog: '読みもの：犬', artfood: '読みもの：食べ物', artscene: '読みもの：風景', artlove: '読みもの：恋愛相談', artabout: '読みもの：運営者情報', artfaq: '読みもの：FAQ', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
 async function admin(env, url) {
   if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
   const db = env.DB, days = [];

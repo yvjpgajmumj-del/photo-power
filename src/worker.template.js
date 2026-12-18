@@ -41,7 +41,7 @@ const b64bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 /*__ARTICLES__*/
 // 読み物ページ。検索から来た人に読んでもらい、そのまま遊ぶ画面へ案内する
-const ART_REL = { '/pair': ['/cat', '/dog', '/love'], '/guide': ['/rank', '/pair', '/faq'], '/rank': ['/guide', '/cat', '/scene'], '/cat': ['/dog', '/pair', '/love'], '/dog': ['/cat', '/pair', '/love'], '/food': ['/scene', '/rank', '/guide'], '/scene': ['/food', '/rank', '/guide'], '/love': ['/cat', '/dog', '/faq'], '/faq': ['/guide', '/rank', '/about'], '/about': ['/guide', '/faq', '/love'] };
+const ART_REL = { '/nenga': ['/cat', '/dog', '/pair'], '/pair': ['/cat', '/dog', '/love'], '/guide': ['/rank', '/pair', '/faq'], '/rank': ['/guide', '/cat', '/scene'], '/cat': ['/dog', '/pair', '/love'], '/dog': ['/cat', '/pair', '/love'], '/food': ['/scene', '/rank', '/guide'], '/scene': ['/food', '/rank', '/guide'], '/love': ['/cat', '/dog', '/faq'], '/faq': ['/guide', '/rank', '/about'], '/about': ['/guide', '/faq', '/love'] };
 const ldJson = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const plain = h => String(h).replace(/<[^>]+>/g, '').replace(/\{CTA(_LOVE)?\}/g, '').replace(/\s+/g, ' ').trim();
 const artPage = (p, origin) => {
@@ -405,7 +405,7 @@ async function stripeHook(req, env) {
 
 // ===== 集計ページ（運営者用） =====
 const FUNNEL = ['pick', 'scan', 'try', 'res', 'story', 'line', 'save', 'batch', 'bimg', 'bvid', 'pair', 'pres', 'pshare', 'sn', 'sl'];
-const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', aipicks: 'AI PICKS', aibest: 'AI BEST SEARCH', itch: 'itch.io', zenn: 'Zenn', artguide: '読みもの：遊び方', artrank: '読みもの：ランク一覧', artcat: '読みもの：猫', artpair: '読みもの：相性診断', artdog: '読みもの：犬', artfood: '読みもの：食べ物', artscene: '読みもの：風景', artlove: '読みもの：恋愛相談', artabout: '読みもの：運営者情報', artfaq: '読みもの：FAQ', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
+const SRC_LABEL = { x: 'X（旧Twitter）', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', facebook: 'Facebook', youtube: 'YouTube', note: 'note', google: 'Google検索', yahoo: 'Yahoo!検索', bing: 'Bing検索', tsukutta: 'Tsukutta', aipicks: 'AI PICKS', aibest: 'AI BEST SEARCH', itch: 'itch.io', zenn: 'Zenn', artguide: '読みもの：遊び方', artrank: '読みもの：ランク一覧', artcat: '読みもの：猫', artpair: '読みもの：相性診断', artnenga: '読みもの：年賀状', artdog: '読みもの：犬', artfood: '読みもの：食べ物', artscene: '読みもの：風景', artlove: '読みもの：恋愛相談', artabout: '読みもの：運営者情報', artfaq: '読みもの：FAQ', qr: 'QRコード', other: 'その他のサイト', home: 'ホーム画面のアイコン', direct: '直接（ブックマークなど）' };
 async function admin(env, url) {
   if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return new Response('Not found', { status: 404 });
   const db = env.DB, days = [];
