@@ -1124,6 +1124,7 @@ $('#qSample').addEventListener('click',()=>$('#trySample').click());
 $('#exCard').addEventListener('click',()=>$('#trySample').click());
 $('#qCam').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
 /* SNSのモード別リンク（?m=love）で来た人には、そのモードの入口を大きく出す */
+const START_M=(()=>{try{return new URLSearchParams(location.search).get('m')||''}catch(e){return ''}})();
 (function(){let mm='normal';try{if(new URLSearchParams(location.search).get('m')==='love')mm='love'}catch(e){}
   const bat=document.querySelector('#qs .qbat'),love=document.querySelector('#qs .qlove');if(mm==='love'){bat.classList.replace('qmain','qsub');love.classList.replace('qsub','qmain');$('#qCam').dataset.qm='love'}})();
 /* 宣伝リンク用：?m=love で恋愛相談モードを選んだ状態で開く */
@@ -1869,6 +1870,8 @@ function pHash(str){let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h
 function pPaint(){['a','b'].forEach(k=>{const it=P[k],el=$('#pS'+k);el.classList.toggle('has',!!it);el.querySelector('img').src=it?it.full:'';el.querySelector('img').style.objectPosition=it?`${Math.round((it.fx??.5)*100)}% ${Math.round((it.fy??.3)*100)}%`:''});
   $('#pRun').disabled=!(P.a&&P.b)||P.busy}
 $('#qPair').addEventListener('click',()=>{try{humanLoad()}catch(e){}P.res=null;$('#pOut').hidden=true;pPaint();ev('pair');go('pair')});
+/* ?m=pair（相性診断の読みものから）で来た人には、相性診断の画面をすぐ開く */
+if(START_M==='pair')setTimeout(()=>$('#qPair').click(),300);
 $('#pBack').addEventListener('click',()=>go('home'));
 ['a','b'].forEach(k=>{
   $('#pF'+k).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
