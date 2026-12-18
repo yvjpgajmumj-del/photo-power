@@ -1431,7 +1431,7 @@ try{if(!sessionStorage.getItem('pp_src')){
   const R=re=>re.test(rf);
   let v=/\bLine\//i.test(ua)?'line':/Instagram/i.test(ua)?'instagram':/musical_ly|BytedanceWebview|TikTok/i.test(ua)?'tiktok':/Barcelona/i.test(ua)?'threads':/FBAN|FBAV|FB_IAB/i.test(ua)?'facebook':
     R(/(^|\.)(t\.co|x\.com|twitter\.com)$/)?'x':R(/(^|\.)line\.me$/)?'line':R(/(^|\.)instagram\.com$/)?'instagram':R(/(^|\.)tiktok\.com$/)?'tiktok':R(/(^|\.)threads\.(net|com)$/)?'threads':
-    R(/(^|\.)facebook\.com$/)?'facebook':R(/(^|\.)(youtube\.com|youtu\.be)$/)?'youtube':R(/(^|\.)note\.com$/)?'note':R(/(^|\.)google\./)?'google':R(/(^|\.)yahoo\./)?'yahoo':R(/(^|\.)bing\.com$/)?'bing':R(/tsukutta/)?'tsukutta':
+    R(/(^|\.)facebook\.com$/)?'facebook':R(/(^|\.)(youtube\.com|youtu\.be)$/)?'youtube':R(/(^|\.)note\.com$/)?'note':R(/(^|\.)google\./)?'google':R(/(^|\.)yahoo\./)?'yahoo':R(/(^|\.)bing\.com$/)?'bing':R(/tsukutta/)?'tsukutta':R(/(^|\.)aipicks\.jp$/)?'aipicks':R(/(^|\.)ai-best-search\.com$/)?'aibest':R(/(^|\.)itch\.io$/)?'itch':R(/(^|\.)zenn\.dev$/)?'zenn':
     rf&&rf!==location.hostname?'other':(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'home':'direct';
   const qs=q.get('src');if(qs&&/^[a-z]{1,12}$/.test(qs))v=qs;
   SRC=v+(q.get('c')?'.c':'');sessionStorage.setItem('pp_src','1');sessionStorage.setItem('pp_srck',v)}}catch(e){}
