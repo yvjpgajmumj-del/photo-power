@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visibl
 .qs .qmore{margin:6px 0 -2px;font:700 12px var(--f);color:var(--mut);text-align:center}
 /* 大きく見せる入口は1つだけ。ほかのモードは小さく並べる（SNSから来た人は、そのモードを大きく） */
 .qs .qmain{min-height:72px;font-size:19px;order:-2}.qs .qsafe{order:-1;margin:-2px 0 2px}.qs .qsub{order:1}.exmv{text-wrap:balance}
-.qs label.qsub,.qs .qbatch.qsub{min-height:50px;padding:8px 14px;font-size:15px;box-shadow:none}.qs .qsub small{display:none}.qs .qsub .em{font-size:22px}
+.qs label.qsub,.qs .qbatch.qsub{min-height:50px;padding:8px 14px;font-size:15px;box-shadow:none}.qs .qsub small{display:none}.qs .qomi small,.qs .qxmas small,.qs .qnenga small{display:block}.qs .qsub .em{font-size:22px}
 .qs .qlove.qsub{background:rgba(255,143,194,.1);border:1.5px solid rgba(255,143,194,.55);color:#ffd6e8}
 .qs .qbat.qsub{background:rgba(95,211,196,.08);border:1.5px solid rgba(95,211,196,.55);color:var(--cy)}
 .ex{cursor:pointer}.extap{display:block;margin-top:8px;text-align:center;font:700 12.5px var(--f);color:var(--cy)}
@@ -1325,11 +1325,11 @@ async function seeImage(im){
       objs:[...new Set(os.filter(o=>OBJ_CAT[o.label]&&OBJ_CAT[o.label]!=='person'&&area(o)>=.02).map(o=>o.label))].slice(0,3),person:os.some(o=>o.label==='person'&&o.score>=.5)?1:0}}catch(e){}
   return{labels,cat,focus,obj:main?main.label:null,feat};
 }
-let SEE_MS=7000;
+let SEE_MS=7000,SEE_SEEN=false;
 function startSeeing(){
   const im=cur.img;if(!im||NOSEE)return;cur.seen=null;const el=$('#seeTxt');el.hidden=false;
   const T0=performance.now(),tick=()=>{if(cur.img!==im||cur.seen)return;const left=(SEE_MS-(performance.now()-T0))/1000;el.textContent=t('seeing')+(left>1.5?t('bLeft',{n:Math.round(left)}):t('pSoon'))};tick();const iv=setInterval(tick,500);
-  cur.seeP=seeImage(im).then(r=>{clearInterval(iv);SEE_MS=Math.min(20000,Math.max(3000,performance.now()-T0+500));if(cur.img!==im)return r;cur.seen=r;
+  cur.seeP=seeImage(im).then(r=>{clearInterval(iv);SEE_SEEN=true;SEE_MS=Math.min(20000,Math.max(3000,performance.now()-T0+500));if(cur.img!==im)return r;cur.seen=r;
     let auto=false;
     if(r.cat&&!cur.catManual&&CATS.some(c=>c[0]===r.cat)){cur.cat=r.cat;cur.catAuto=true;auto=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c===r.cat));chk();saveDraft()}
     const sl=(r.labels||[]).filter(l=>!UNSURE.has(l)),nm=sl.length?seenName(sl[0]):'',cn=r.cat?L4(CATS.find(c=>c[0]===r.cat)[1]):'';
@@ -1359,6 +1359,8 @@ function setPhoto(data,nav){const im=new Image();im.onload=()=>{cur.img=im;cur.f
   saveDraft();
   if(nav&&$('#v-home').classList.contains('on'))go('reg');chk();if(nav){cur.sample=false;ev('pick');cur.catManual=false;if(cur.catAuto){cur.cat=null;cur.catAuto=false;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',false));chk()}try{startSeeing()}catch(e){}}};im.src=data}
 $('#file').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
+/* 写真を選ぶ画面をキャンセルしたら、おみくじ・季節カードの流れを解除する */
+$('#file').addEventListener('cancel',()=>{OMI_FLOW=false;NG_FLOW=false});
 /* iPhoneは写真の選択画面を閉じるとき、縮小した画面の絵を一瞬かぶせる。直後に重い処理をすると、その絵が描き直されずに残ることがある。
    そこで選択画面が閉じきるのを待ってから処理し、終わったら画面を描き直させる。 */
 function repaint(){requestAnimationFrame(()=>{const b=document.body;b.style.opacity='.999';requestAnimationFrame(()=>{b.style.opacity='';window.scrollBy(0,1);window.scrollBy(0,-1)})})}
@@ -1877,6 +1879,12 @@ const OMI_COL2=['金色','赤','白','若草色','空色','桜色','山吹色','
 function omiHash(im){/* 写真を4×4に縮めて、明るさを4段階で見る。端末や画像の大きさのわずかな差で結果が変わりにくいように、あえて粗く見る */
   const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,4,4);const d=g.getImageData(0,0,4,4).data;let h=2166136261;
   for(let i=0;i<d.length;i+=4){const v=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)>>6;h^=v+1;h=Math.imul(h,16777619)>>>0}return h>>>0}
+/* ラッキーカラーは認識を待たずに、写真の色から直接決める（色の名前の分け方はAI用と同じ） */
+function omiCol(im){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(im,0,0,32,32);const d=g.getImageData(0,0,32,32).data,hc={};
+  for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],bb=d[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb),s2=mx?(mx-mn)/mx:0;if(!(s2>.25&&mx>50))continue;
+    let h=mx===r?((gg-bb)/(mx-mn))%6:mx===gg?(bb-r)/(mx-mn)+2:(r-gg)/(mx-mn)+4;h=(h*60+360)%360;
+    const nm=(h<15||h>=345)?(s2<.45?(mx>=150?'pink':'brown'):'red'):h<50?(s2<.45?(mx>=100?'beige':'brown'):mx<150?'brown':'orange'):h<70?'yellow':h<170?'green':h<255?'blue':h<290?'purple':'pink';hc[nm]=(hc[nm]||0)+1}
+  const k=Object.keys(hc).sort((a,b)=>hc[b]-hc[a])[0];return k||''}
 function omiPick(h,obj,col,animal){const rnd=k=>{let x=(h^Math.imul(k+1,2654435761))>>>0;x^=x>>>15;x=Math.imul(x,2246822507)>>>0;x^=x>>>13;return x>>>0};
   let p=rnd(0)%100,lv=OMI_LV[0];for(const L of OMI_LV){if(p<L[1]){lv=L;break}p-=L[1]}
   const cats=OMI_CAT.slice(0,animal?4:5).concat(animal?[OMI_PET]:[]);
@@ -1912,10 +1920,10 @@ async function omRender(){if(!omSrc||!omRes)return;const my=++omSeq;$('#omSave')
   c.toBlob(b=>{if(my!==omSeq||!b)return;omBlob=b;try{omFile=new File([b],omName(),{type:'image/png'})}catch(e){}$('#omSave').disabled=false;$('#omSave').textContent=phoneShare()?'📤 おみくじを保存・共有':'⬇ おみくじを保存'},'image/png')}
 /* src: {img, seenP, name} または {img, obj, focus, col, name} */
 async function openOmi(src){omSrc=src;omRes=null;$('#omImg').hidden=true;$('#omWait').hidden=false;$('#omWaitT').textContent='おみくじを引いています…';$('#omNm').value=src.name||'';$('#omM').classList.add('on');ev('omi');
-  const t0=performance.now();let seen=null;if(src.seenP){const tt=setTimeout(()=>{try{$('#omWaitT').textContent='写真をよく見ています…'}catch(e){}},2500);try{seen=await Promise.race([src.seenP,new Promise(r=>setTimeout(()=>r(null),Math.min(12000,Math.max(6000,SEE_MS))))])}catch(e){}clearTimeout(tt)}
+  const t0=performance.now();let seen=null;if(src.seenP){const tt=setTimeout(()=>{try{$('#omWaitT').textContent='写真をよく見ています…'}catch(e){}},2500);try{seen=await Promise.race([src.seenP,new Promise(r=>setTimeout(()=>r(null),(SEE_SEEN?Math.min(12000,Math.max(6000,SEE_MS)):25000)))])}catch(e){}clearTimeout(tt)}
   /* ラッキーアイテムは、いちばん大きい物だけでなく、写っている物を順に見て一覧にあるものを使う */
   const labs=[src.obj!==undefined?src.obj:(seen&&seen.obj)||'',...((seen&&seen.labels)||[]),...((seen&&seen.feat&&seen.feat.objs)||[])].filter(l=>l&&!UNSURE.has(l));
-  const BG=new Set(['dining table','couch','bed','potted plant','tv','clock','vase']),obj=labs.find(l=>OMI_OBJ[l]&&!BG.has(l))||labs.find(l=>OMI_OBJ[l])||labs[0]||'',col=src.col||(seen&&seen.feat&&seen.feat.col)||'';omSrc.focus=src.focus||(seen&&seen.focus)||null;
+  const BG=new Set(['dining table','couch','bed','potted plant','tv','clock','vase']),obj=labs.find(l=>OMI_OBJ[l]&&!BG.has(l))||labs.find(l=>OMI_OBJ[l])||labs[0]||'',col=src.col||omiCol(src.img)||(seen&&seen.feat&&seen.feat.col)||'';omSrc.focus=src.focus||(seen&&seen.focus)||null;
   const og=OBJG[obj],animal=['cat','dog','bird','beast','rabbit','otter','panda','hamster'].includes(og);
   omRes=omiPick(omiHash(src.img),obj,col,animal);
   const wait=1600-(performance.now()-t0);if(wait>0)await new Promise(r=>setTimeout(r,wait));omRender()}
