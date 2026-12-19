@@ -1183,7 +1183,7 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if
 document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',openHelp));
 $('.drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
 
-$('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur.cat=b.dataset.c;cur.catManual=true;cur.catAuto=false;
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur.cat=b.dataset.c;cur.catManual=true;cur.catAuto=false;try{const st=$('#seeTxt');if(st&&cur.seen)st.hidden=true}catch(x){}
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));chk();saveDraft()});
 const chk=()=>{$('#goScan').disabled=!(cur.img&&cur.cat);const h=$('#catHint');if(h)h.hidden=!(cur.img&&!cur.cat)};
 /* ===== 見本カードと、サンプル画像でのお試しSCAN（ランキングには載せない） ===== */
