@@ -262,7 +262,10 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 .qs .qpair{background:rgba(255,143,194,.14)}
 .omibtn{background:linear-gradient(135deg,#d62f3a,#9b1520);color:#fff;border:2px solid #f3d77a}
 .qs .qomi{order:0;background:linear-gradient(135deg,#d62f3a,#8e1019);border:2px solid #f3d77a;color:#fff;box-shadow:0 4px 18px rgba(214,47,58,.35)}.qs .qomi small{color:#ffe3c2}.qs .qomi.qmain{order:-2}
-.omwait{text-align:center;padding:26px 0}.omwait p{margin:8px 0 0;color:#ffe9b8;font-weight:800}.omtube{font-size:64px;display:inline-block;animation:omshake .5s ease-in-out infinite alternate}@keyframes omshake{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.omwait{text-align:center;padding:26px 0}.omwait p{margin:8px 0 0;color:#ffe9b8;font-weight:800}.omtube{position:relative;display:inline-block;width:64px;height:118px;border-radius:10px;background:linear-gradient(90deg,#9b1520,#d62f3a 45%,#9b1520);border:3px solid #f3d77a;transform-origin:50% 90%;animation:omshake .42s ease-in-out infinite alternate}
+.omtube span{display:block;writing-mode:vertical-rl;margin:12px auto 0;color:#fff;font:900 20px var(--f);letter-spacing:.15em}
+.omtube:before{content:'';position:absolute;top:-22px;left:26px;width:6px;height:24px;border-radius:2px;background:#e8d3a3}
+@keyframes omshake{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
 #omImg{display:block;width:70%;margin:0 auto 8px;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .xmasbtn{background:linear-gradient(135deg,#2d9a5f,#1b6b3f);color:#fff;border:2px solid #f6c453}
 .qs .qxmas{order:0;background:linear-gradient(135deg,#2fa866,#1b6b3f);border:2px solid #f6c453;color:#fff;box-shadow:0 4px 18px rgba(40,160,100,.3)}.qs .qxmas small{color:#e6f6d8}.qs .qxmas.qmain{order:-2}
@@ -366,7 +369,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
       <button type="button" data-s="food"><img src="/s/food.jpg" alt="" width="96" height="96"><span data-i="smFood"></span></button>
       <button type="button" data-s="dog"><img src="/s/dog.jpg" alt="" width="96" height="96"><span data-i="smDog"></span></button>
     </div></div>
-    <label for="file" class="qomi qsub" id="qOmi" data-qm="normal" hidden><span class="em">⛩️</span><span><span>写真おみくじ2027</span><small>写真1枚で今年の運勢・無料</small></span></label>
+    <label for="file" class="qomi qsub" id="qOmi" data-qm="normal" hidden><span class="em">⛩️</span><span><span>写真おみくじ2027</span><small>写真1枚で今年の運勢・無料・1/31まで</small></span></label>
     <label for="file" class="qxmas qsub" id="qXmas" data-qm="normal" hidden><span class="em">🎄</span><span><span>ペットの写真でクリスマスカード</span><small>無料・12/25まで</small></span></label>
     <label for="file" class="qnenga qsub" id="qNenga" data-qm="normal" hidden><span class="em">🎍</span><span><span>ペットの写真で年賀状を作る</span><small>無料・はがきサイズ・2027年 未年</small></span></label>
     <label for="fileCam" class="qcam" id="qCam" data-qm="normal"><span data-i="qCam"></span></label>
@@ -526,11 +529,11 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 <div class="modal" id="modal"><div class="mbox"><img id="shareImg" alt=""><button class="btn" id="snsBtn" hidden data-i="snsPost"></button><button class="btn ghost" id="dlBtn" data-i="dlImg"></button><p data-i="saveHint" id="saveHintE"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
 <div class="modal" id="omM"><div class="mbox ngbox">
   <h2>⛩️ 写真おみくじ</h2>
-  <div id="omWait" class="omwait"><div class="omtube">🎋</div><p>おみくじを引いています…</p></div>
+  <div id="omWait" class="omwait"><div class="omtube"><span>御神籤</span></div><p id="omWaitT">おみくじを引いています…</p></div>
   <img id="omImg" alt="おみくじの結果" hidden>
   <label class="ngi">名前（なくてもOK）<input id="omNm" maxlength="12" placeholder="例：うちの猫"></label>
   <button class="btn omibtn" id="omSave" disabled>⏳ 準備中…</button>
-  <p class="ngnote">同じ写真なら、何度引いても同じ結果です。運勢は遊びとして楽しんでください。</p>
+  <p class="ngnote">同じ写真なら、何度引いても同じ結果です。運勢は遊びとして楽しんでください。写真おみくじは1月31日まで。</p>
   <button class="btn ghost" data-close data-i="close"></button>
 </div></div>
 <div class="modal" id="ngM"><div class="mbox ngbox">
@@ -1227,7 +1230,7 @@ let MODE='normal';try{MODE=localStorage.getItem('pp_mode')==='love'?'love':'norm
 const modePaint=()=>document.querySelectorAll('#modeSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));
 const setMode=m=>{MODE=m==='love'?'love':'normal';try{localStorage.setItem('pp_mode',MODE)}catch(x){}modePaint()};
 let NG_FLOW=false,OMI_FLOW=false;
-$('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l){setMode(l.dataset.qm);NG_FLOW=l.id==='qNenga'?'nenga':l.id==='qXmas'?'xmas':false;OMI_FLOW=l.id==='qOmi';if(NG_FLOW)ev(NG_FLOW+'q');if(OMI_FLOW)ev('omiq')}});
+$('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l){setMode(l.dataset.qm);NG_FLOW=l.id==='qNenga'?'nenga':l.id==='qXmas'?'xmas':false;OMI_FLOW=l.id==='qOmi';if(NG_FLOW)ev(NG_FLOW+'q');if(OMI_FLOW){ev('omiq');toast('⛩️ おみくじにする写真を選んでください')}}});
 /* 下の「写真を選んで戦闘力を測る」枠は戦闘力モードの入口 */
 try{document.querySelector('.box .drop').addEventListener('click',()=>setMode('normal'))}catch(e){}
 $('#exCard').addEventListener('click',()=>$('#trySample').click());
@@ -1871,8 +1874,9 @@ const OMI_OBJ={cat:'日なたの座布団',dog:'お散歩用のリード',bird:'
 const OMI_COL={red:'赤',orange:'オレンジ',yellow:'黄色',green:'緑',blue:'青',purple:'紫',pink:'ピンク',beige:'ベージュ',brown:'茶色',white:'白',black:'黒',gray:'シルバー'};
 const OMI_COL2=['金色','赤','白','若草色','空色','桜色','山吹色','紺色'];
 /* 写真を16×16に縮めて、明るさと色をざっくり数えたものから決める（細かな画質の差で結果が変わりにくいように） */
-function omiHash(im){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let h=2166136261;
-  for(let i=0;i<d.length;i+=4){const v=((d[i]>>5)<<6)|((d[i+1]>>5)<<3)|(d[i+2]>>5);h^=v;h=Math.imul(h,16777619)>>>0}return h>>>0}
+function omiHash(im){/* 写真を4×4に縮めて、明るさを4段階で見る。端末や画像の大きさのわずかな差で結果が変わりにくいように、あえて粗く見る */
+  const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,4,4);const d=g.getImageData(0,0,4,4).data;let h=2166136261;
+  for(let i=0;i<d.length;i+=4){const v=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)>>6;h^=v+1;h=Math.imul(h,16777619)>>>0}return h>>>0}
 function omiPick(h,obj,col,animal){const rnd=k=>{let x=(h^Math.imul(k+1,2654435761))>>>0;x^=x>>>15;x=Math.imul(x,2246822507)>>>0;x^=x>>>13;return x>>>0};
   let p=rnd(0)%100,lv=OMI_LV[0];for(const L of OMI_LV){if(p<L[1]){lv=L;break}p-=L[1]}
   const cats=OMI_CAT.slice(0,animal?4:5).concat(animal?[OMI_PET]:[]);
@@ -1907,8 +1911,8 @@ async function omRender(){if(!omSrc||!omRes)return;const my=++omSeq;$('#omSave')
   $('#omImg').src=c.toDataURL('image/jpeg',.85);$('#omImg').hidden=false;$('#omWait').hidden=true;
   c.toBlob(b=>{if(my!==omSeq||!b)return;omBlob=b;try{omFile=new File([b],omName(),{type:'image/png'})}catch(e){}$('#omSave').disabled=false;$('#omSave').textContent=phoneShare()?'📤 おみくじを保存・共有':'⬇ おみくじを保存'},'image/png')}
 /* src: {img, seenP, name} または {img, obj, focus, col, name} */
-async function openOmi(src){omSrc=src;omRes=null;$('#omImg').hidden=true;$('#omWait').hidden=false;$('#omNm').value=src.name||'';$('#omM').classList.add('on');ev('omi');
-  const t0=performance.now();let seen=null;if(src.seenP){try{seen=await Promise.race([src.seenP,new Promise(r=>setTimeout(()=>r(null),6000))])}catch(e){}}
+async function openOmi(src){omSrc=src;omRes=null;$('#omImg').hidden=true;$('#omWait').hidden=false;$('#omWaitT').textContent='おみくじを引いています…';$('#omNm').value=src.name||'';$('#omM').classList.add('on');ev('omi');
+  const t0=performance.now();let seen=null;if(src.seenP){const tt=setTimeout(()=>{try{$('#omWaitT').textContent='写真をよく見ています…'}catch(e){}},2500);try{seen=await Promise.race([src.seenP,new Promise(r=>setTimeout(()=>r(null),Math.min(12000,Math.max(6000,SEE_MS))))])}catch(e){}clearTimeout(tt)}
   /* ラッキーアイテムは、いちばん大きい物だけでなく、写っている物を順に見て一覧にあるものを使う */
   const labs=[src.obj!==undefined?src.obj:(seen&&seen.obj)||'',...((seen&&seen.labels)||[]),...((seen&&seen.feat&&seen.feat.objs)||[])].filter(l=>l&&!UNSURE.has(l));
   const BG=new Set(['dining table','couch','bed','potted plant','tv','clock','vase']),obj=labs.find(l=>OMI_OBJ[l]&&!BG.has(l))||labs.find(l=>OMI_OBJ[l])||labs[0]||'',col=src.col||(seen&&seen.feat&&seen.feat.col)||'';omSrc.focus=src.focus||(seen&&seen.focus)||null;
