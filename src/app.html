@@ -1229,8 +1229,8 @@ $('#qSam3').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if
 let MODE='normal';try{MODE=localStorage.getItem('pp_mode')==='love'?'love':'normal'}catch(e){}
 const modePaint=()=>document.querySelectorAll('#modeSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));
 const setMode=m=>{MODE=m==='love'?'love':'normal';try{localStorage.setItem('pp_mode',MODE)}catch(x){}modePaint()};
-let NG_FLOW=false,OMI_FLOW=false;
-$('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l){setMode(l.dataset.qm);NG_FLOW=l.id==='qNenga'?'nenga':l.id==='qXmas'?'xmas':false;OMI_FLOW=l.id==='qOmi';if(NG_FLOW)ev(NG_FLOW+'q');if(OMI_FLOW){ev('omiq');toast('⛩️ おみくじにする写真を選んでください')}}});
+let NG_FLOW=false,OMI_FLOW=false,FLOW_T=0;
+$('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l){setMode(l.dataset.qm);FLOW_T=Date.now();NG_FLOW=l.id==='qNenga'?'nenga':l.id==='qXmas'?'xmas':false;OMI_FLOW=l.id==='qOmi';if(NG_FLOW)ev(NG_FLOW+'q');if(OMI_FLOW){ev('omiq');toast('⛩️ おみくじにする写真を選んでください')}}});
 /* 下の「写真を選んで戦闘力を測る」枠は戦闘力モードの入口 */
 try{document.querySelector('.box .drop').addEventListener('click',()=>setMode('normal'))}catch(e){}
 $('#exCard').addEventListener('click',()=>$('#trySample').click());
@@ -1354,13 +1354,13 @@ const saveDraft=()=>{try{if(cur.full&&!cur.omi)sessionStorage.setItem(DR,JSON.st
 const clearDraft=()=>{try{sessionStorage.removeItem(DR)}catch(e){}};
 function setPhoto(data,nav){const im=new Image();im.onload=()=>{cur.img=im;cur.full=data;$('#regImg').src=data;$('#goReg').disabled=false;
   /* おみくじの流れでは登録画面に進まず、下書きも残さない（次に開いたとき登録画面に飛ばないように） */
+  /* ボタンを押してから2分たっても写真を選ばなかったときは、おみくじ・季節カードの流れを解除する（写真選択をキャンセルした場合など） */
+  if(nav&&Date.now()-FLOW_T>120000){OMI_FLOW=false;NG_FLOW=false}
   cur.omi=!!(nav&&OMI_FLOW);
   if(nav&&OMI_FLOW){OMI_FLOW=false;cur.sample=false;ev('pick');try{startSeeing()}catch(e){}openOmi({img:im,seenP:cur.seeP,name:''});return}
   saveDraft();
   if(nav&&$('#v-home').classList.contains('on'))go('reg');chk();if(nav){cur.sample=false;ev('pick');cur.catManual=false;if(cur.catAuto){cur.cat=null;cur.catAuto=false;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',false));chk()}try{startSeeing()}catch(e){}}};im.src=data}
 $('#file').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
-/* 写真を選ぶ画面をキャンセルしたら、おみくじ・季節カードの流れを解除する */
-$('#file').addEventListener('cancel',()=>{OMI_FLOW=false;NG_FLOW=false});
 /* iPhoneは写真の選択画面を閉じるとき、縮小した画面の絵を一瞬かぶせる。直後に重い処理をすると、その絵が描き直されずに残ることがある。
    そこで選択画面が閉じきるのを待ってから処理し、終わったら画面を描き直させる。 */
 function repaint(){requestAnimationFrame(()=>{const b=document.body;b.style.opacity='.999';requestAnimationFrame(()=>{b.style.opacity='';window.scrollBy(0,1);window.scrollBy(0,-1)})})}
