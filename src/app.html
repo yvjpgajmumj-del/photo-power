@@ -439,8 +439,8 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div id="cardWrap"></div>
   <div class="thRes" id="thRes" hidden></div>
   <div class="chalRes" id="chalRes" hidden></div>
-  <div class="row" id="nengaRow" hidden><button class="btn nengabtn" id="nenga">🎍 この結果で年賀状を作る</button></div>
   <div class="row" id="xmasRow" hidden><button class="btn xmasbtn" id="xmas">🎄 この結果でクリスマスカードを作る</button></div>
+  <div class="row" id="nengaRow" hidden><button class="btn nengabtn" id="nenga">🎍 この結果で年賀状を作る</button></div>
   <p class="chalAsk" id="chalAsk" hidden></p>
   <div class="row"><a class="btn linebtn" id="lineChal" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8.1-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8Z"/></svg><span data-i="lineChal"></span></a></div>
   <div class="row"><button class="btn chalbtn" id="chal" data-i="chal"></button></div>
@@ -464,8 +464,8 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
     <p class="ptag" id="pTagE" hidden></p><p class="pnames" id="pNames"></p><p class="pscore" id="pScore"></p><p class="pnick" id="pNick"></p>
     <div id="pBars"></div><p class="pcm" id="pCm"></p><div class="pwhy" id="pWhy" hidden></div><div class="pfut" id="pFut"></div>
     <div class="row"><button class="btn" id="pCard" data-i="pCard"></button></div>
-    <div class="row" id="pNengaRow" hidden><button class="btn nengabtn" id="pNenga">🎍 この2枚で年賀状を作る</button></div>
     <div class="row" id="pXmasRow" hidden><button class="btn xmasbtn" id="pXmas">🎄 この2枚でクリスマスカードを作る</button></div>
+    <div class="row" id="pNengaRow" hidden><button class="btn nengabtn" id="pNenga">🎍 この2枚で年賀状を作る</button></div>
     <div class="row"><button class="btn ghost" id="pStory" data-i="pStory"></button></div>
     <div class="row"><button class="btn ghost" id="pAgain" data-i="pAgain"></button></div>
     <p class="bhint" data-i="pSafe"></p>
@@ -1658,8 +1658,7 @@ const CARD={nenga:{em:'🎍',name:'年賀状',file:'nenga',btn:'nengabtn',
     g:[['mc','Merry Christmas'],['jp','メリークリスマス'],['hh','Happy Holidays']],th:[['red','赤と金'],['green','緑と金'],['snow','雪の白']],
     msg0:'すてきなクリスマスを',line2:'',pairL:'ふたりの相性',note:'SNSに投稿したり、プリントしてカードとして渡したりできます。'}};
 const CP={nenga:{g:'kinga',th:'shu',pos:'auto',pw:'off',msg:'',from:''},xmas:{g:'mc',th:'red',pos:'auto',pw:'off',msg:'',from:''}};
-try{const o=JSON.parse(localStorage.getItem('pp_ng')||'{}');['g','th','pos','msg','from'].forEach(k=>{if(o[k]!==undefined)CP.nenga[k]=o[k]})}catch(e){}
-try{const o=JSON.parse(localStorage.getItem('pp_card')||'{}');['nenga','xmas'].forEach(k=>o[k]&&Object.assign(CP[k],o[k]))}catch(e){}
+let CFROM='';try{const o=JSON.parse(localStorage.getItem('pp_card2')||'{}');['nenga','xmas'].forEach(k=>{if(o[k]){if(o[k].g)CP[k].g=o[k].g;if(o[k].th)CP[k].th=o[k].th}});CFROM=String(o.from||'').slice(0,16)}catch(e){}
 function plum(x,cx,cy,R,col){x.save();x.fillStyle=col;for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;x.beginPath();x.arc(cx+Math.cos(a)*R*.62,cy+Math.sin(a)*R*.62,R*.48,0,7);x.fill()}
   x.fillStyle='#f3d77a';x.beginPath();x.arc(cx,cy,R*.3,0,7);x.fill();x.restore()}
 /* オリジナルの、もこもこの羊 */
@@ -1762,14 +1761,15 @@ function ngPaint(){const C=CARD[ngK],o=ngO();
   document.querySelectorAll('#ngM .ngc').forEach(el=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',o[el.dataset.k]===b.dataset.v)))}
 function ngIdle(){$('#ngSave').disabled=false;$('#ngSave').textContent=(phoneShare()?'📤 ':'⬇ ')+CARD[ngK].name+(phoneShare()?'を保存・共有':'を保存')}
 async function ngRender(){if(!ngSrc)return;const my=++ngSeq;$('#ngSave').disabled=true;$('#ngSave').textContent='⏳ '+CARD[ngK].name+'を作っています…';ngFile=null;ngBlob=null;
-  try{localStorage.setItem('pp_card',JSON.stringify(CP))}catch(e){}
+  try{localStorage.setItem('pp_card2',JSON.stringify({nenga:{g:CP.nenga.g,th:CP.nenga.th},xmas:{g:CP.xmas.g,th:CP.xmas.th},from:CFROM}))}catch(e){}
   let c;try{c=await seasonImg(ngK,ngSrc,ngO())}catch(e){toast(t('imgFail'));ngIdle();return}if(my!==ngSeq)return;$('#ngImg').src=c.toDataURL('image/jpeg',.85);
   c.toBlob(b=>{if(my!==ngSeq||!b)return;ngBlob=b;try{ngFile=new File([b],ngName(),{type:'image/png'})}catch(e){}ngIdle()},'image/png')}
-function openCard(kind,src){if(!src||!(src.r||src.pair))return;ngK=kind;ngSrc=src;const o=ngO();$('#ngMsg').value=o.msg||'';$('#ngFrom').value=o.from||'';ngPaint();
+/* 開くたびに：戦闘力は「入れない」、写真の位置は「おまかせ」、ひとことは空欄から。差出人だけは年賀状とクリスマスで共通に覚えておく */
+function openCard(kind,src){if(!src||!(src.r||src.pair))return;ngK=kind;ngSrc=src;const o=ngO();o.pw='off';o.pos='auto';o.msg='';o.from=CFROM;$('#ngMsg').value='';$('#ngFrom').value=CFROM;ngPaint();
   $('#ngImg').removeAttribute('src');$('#ngM').classList.add('on');ngRender();ev(kind)}
 const openNenga=r=>openCard('nenga',{r});
 $('#ngM').addEventListener('click',e=>{const b=e.target.closest('.ngc button');if(!b)return;ngO()[b.parentElement.dataset.k]=b.dataset.v;ngPaint();ngRender()});
-['ngMsg','ngFrom'].forEach(id=>$('#'+id).addEventListener('input',()=>{ngO()[id==='ngMsg'?'msg':'from']=$('#'+id).value;clearTimeout(ngT);ngT=setTimeout(ngRender,450)}));
+['ngMsg','ngFrom'].forEach(id=>$('#'+id).addEventListener('input',()=>{const v=$('#'+id).value;if(id==='ngMsg')ngO().msg=v;else{CFROM=v;ngO().from=v}clearTimeout(ngT);ngT=setTimeout(ngRender,300)}));
 $('#ngSave').addEventListener('click',()=>{if(!ngBlob)return;ev('save');
   if(ngFile&&phoneShare()&&navigator.canShare({files:[ngFile]})){navigator.share({files:[ngFile]}).then(()=>toast(t('saved'))).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(ngBlob,ngName())}});return}
   saveDl(ngBlob,ngName());toast(t('saved'))});
