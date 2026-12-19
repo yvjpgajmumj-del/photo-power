@@ -63,7 +63,11 @@ button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visibl
 .qs .qbatch{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 16px;border-radius:16px;cursor:pointer;font:800 16px var(--f);color:#ffd6e8;text-align:left;background:rgba(255,143,194,.08);border:1.5px solid rgba(255,143,194,.55)}.qs .qbatch small{display:block;font:600 12px var(--f);color:var(--mut);margin-top:2px}.qs .qbatch .em{font-size:24px;line-height:1}.qs .qbatch:active{opacity:.85}
 .qs label:active{opacity:.85}
 #exCard #trySample{display:none}
-.qs .qsafe{margin:2px 0 0;font:500 12.5px var(--f);color:var(--mut);text-align:center}
+.qs .qsafe{margin:2px auto 0;padding:6px 12px;border-radius:999px;background:rgba(95,211,196,.1);border:1px solid rgba(95,211,196,.35);font:700 13px var(--f);color:#bfeee7;text-align:center;width:fit-content;max-width:100%;box-sizing:border-box}
+.qs .qsam3{order:0;padding:10px 10px 12px;border-radius:16px;background:rgba(95,211,196,.08);border:1.5px solid rgba(95,211,196,.6)}
+.qsam3 p{margin:0 0 8px;text-align:center;font:800 15px var(--f);color:var(--cy)}
+.qs3{display:flex;gap:8px}.qs3 button{flex:1;padding:0;border:2px solid rgba(95,211,196,.35);border-radius:12px;background:#0a1824;overflow:hidden;cursor:pointer;color:var(--fg);font:800 13.5px var(--f)}
+.qs3 button:active{transform:scale(.97)}.qs3 img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}.qs3 span{display:block;padding:5px 0 6px}
 .qs .qsam{display:block;width:100%;min-height:52px;border-radius:16px;background:rgba(95,211,196,.08);border:1.5px solid rgba(95,211,196,.6);color:var(--cy);font:800 16px var(--f);cursor:pointer}
 .qs .qcam{justify-content:center;min-height:44px;padding:8px 14px;background:none;border:1.5px dashed var(--line);color:var(--tx);font:700 14px var(--f)}
 .qs .qmore{margin:6px 0 -2px;font:700 12px var(--f);color:var(--mut);text-align:center}
@@ -353,9 +357,13 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div class="qs" id="qs">
     <label for="file" class="qbat qmain" data-qm="normal"><span class="em">⚔️</span><span><span data-i="qBat"></span><small data-i="qBatS"></small></span></label>
     <label for="file" class="qlove qsub" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
+    <div class="qsam3" id="qSam3"><p data-i="qSam3H"></p><div class="qs3">
+      <button type="button" data-s="cat"><img src="/s/cat.jpg" alt="" width="96" height="96"><span data-i="smCat"></span></button>
+      <button type="button" data-s="food"><img src="/s/food.jpg" alt="" width="96" height="96"><span data-i="smFood"></span></button>
+      <button type="button" data-s="dog"><img src="/s/dog.jpg" alt="" width="96" height="96"><span data-i="smDog"></span></button>
+    </div></div>
     <label for="file" class="qxmas qsub" id="qXmas" data-qm="normal" hidden><span class="em">🎄</span><span><span>ペットの写真でクリスマスカード</span><small>無料・12/25まで</small></span></label>
     <label for="file" class="qnenga qsub" id="qNenga" data-qm="normal" hidden><span class="em">🎍</span><span><span>ペットの写真で年賀状を作る</span><small>無料・はがきサイズ・2027年 未年</small></span></label>
-    <button type="button" class="qsam" id="qSample" data-i="qSam"></button>
     <label for="fileCam" class="qcam" id="qCam" data-qm="normal"><span data-i="qCam"></span></label>
     <p class="qmore" data-i="qMore"></p>
     <button type="button" class="qbatch qpair qsub" id="qPair"><span class="em">💞</span><span><span data-i="qPair"></span><small data-i="qPairS"></small></span></button>
@@ -444,6 +452,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <p class="chalAsk" id="chalAsk" hidden></p>
   <div class="row"><a class="btn linebtn" id="lineChal" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8.1-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8Z"/></svg><span data-i="lineChal"></span></a></div>
   <div class="row"><button class="btn chalbtn" id="chal" data-i="chal"></button></div>
+  <div class="row"><button class="btn ghost" id="copyRes" data-i="copyRes"></button></div>
   <div class="row"><button class="btn storybtn" id="story"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="12" r="3"/></svg><span data-i="story"></span></button></div>
   <div class="row"><button class="btn" id="share" data-i="share"></button></div>
   <div class="bentry" id="bEntry" role="button" tabindex="0"><div class="bprev" id="bPrevR"></div><b data-i="batchBtn"></b><small data-i="batchSub"></small></div>
@@ -696,6 +705,11 @@ const D={
  qCam:['📷 その場で撮って測る（マグカップでもOK）','📷 Snap something now and measure it','📷 现在拍一张来测','📷 지금 찍어서 측정하기'],
  qMore:['ほかの遊び方','More ways to play','其他玩法','다른 놀이 방법'],
  exTap:['▶ タップで見本を試す（写真いらない・5秒）','▶ Tap to try this sample (no photo, 5 sec)','▶ 点击试试示例（无需照片・5秒）','▶ 탭해서 샘플 체험（사진 필요 없음・5초）'],
+ copyRes:['📋 結果の文をコピー（SNSに貼れる）','📋 Copy result text (for social posts)','📋 复制结果文字（可贴到社交平台）','📋 결과 문장 복사 (SNS에 붙여넣기)'],
+ copied:['コピーしました。SNSに貼りつけてね','Copied! Paste it on social media','已复制，贴到社交平台吧','복사했어요. SNS에 붙여넣으세요'],
+ copyTxt:['「{n}」の戦闘力は {p}（ランク{r}）でした！\n必殺技は「{m}」\nあなたの写真は何POWER？','My photo "{n}" scored {p} POWER (Rank {r})!\nSpecial move: {m}\nWhat\'s your photo\'s POWER?','「{n}」的战斗力是 {p}（{r}级）！\n必杀技：{m}\n你的照片有多少POWER？','「{n}」의 전투력은 {p} (랭크 {r})!\n필살기: {m}\n당신의 사진은 몇 POWER?'],
+ qSam3H:['📸 写真がなくてもOK！タップ1回で試せます','📸 No photo? Tap one to try','📸 没有照片也OK！点一下就能试','📸 사진이 없어도 OK! 탭 한 번으로 체험'],
+ smCat:['猫','Cat','猫','고양이'],smFood:['ごはん','Food','美食','음식'],smDog:['犬','Dog','狗','강아지'],
  qSam:['🐱 写真なしで見本を試す（5秒）','No photo? Try a sample','没有照片？用示例试试','사진이 없어도 OK → 샘플로 체험'],
  modeL:['診断モード','Scan mode','诊断模式','진단 모드'],
  modeN:['⚔️ 戦闘力','⚔️ Battle Power','⚔️ 战斗力','⚔️ 전투력'],
@@ -1146,11 +1160,22 @@ const SAMPLES=[{"svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 
 const svgUrl=x=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
 function exPaint(){const el=$('#exCard');if(!el)return;el.hidden=load().length>0;if(el.hidden)return;
   if(!$('#exImg').src)$('#exImg').src=svgUrl(SAMPLES[0].svg);$('#exName').textContent=L4(SAMPLES[0].name);$('#exAttr').textContent=attrName('fire')}
-$('#trySample').addEventListener('click',()=>{const sm=SAMPLES[Math.floor(Math.random()*SAMPLES.length)],im=new Image();
+/* 見本の写真（猫・ごはん・犬）。何が写っているかは最初から決めておき、待ち時間なしで、その物に合った必殺技やコメントが出るようにする */
+const SAM3={cat:{cat:'animal',nm:['トラ','Tora','虎斑','토라'],seen:{labels:['cat'],obj:'cat',cat:'animal',focus:{x:.62,y:.5,box:[.25,.3,.75,.62]},feat:{br:'normal',col:'brown',viv:'normal',pos:'center',vpos:'middle',size:'big',objs:['cat'],person:0}}},
+  food:{cat:'food',nm:['ピザ2枚','Two Pizzas','两张披萨','피자 두 판'],seen:{labels:['pizza'],obj:'pizza',cat:'food',focus:{x:.5,y:.6,box:[0,.35,1,.6]},feat:{br:'normal',col:'orange',viv:'normal',pos:'center',vpos:'bottom',size:'big',objs:['pizza','cup','bowl'],person:0}}},
+  dog:{cat:'animal',nm:['ポチ','Pochi','小白','포치'],seen:{labels:['dog'],obj:'dog',cat:'animal',focus:{x:.55,y:.35,box:[.05,0,.95,1]},feat:{br:'bright',col:'beige',viv:'muted',pos:'center',vpos:'middle',size:'big',objs:['dog'],person:0}}}};
+function runSample(k){const sm=SAM3[k]||SAM3.cat,im=new Image();
   im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=640;c.getContext('2d').drawImage(im,0,0,640,640);const data=c.toDataURL('image/jpeg',.9),im2=new Image();
-    im2.onload=()=>{cur.img=im2;cur.full=data;cur.cat=sm.cat;cur.catAuto=false;cur.catManual=true;cur.sample=true;$('#regImg').src=data;$('#nm').value=L4(sm.name);
+    im2.onload=()=>{cur.img=im2;cur.full=data;cur.cat=sm.cat;cur.catAuto=false;cur.catManual=true;cur.sample=true;cur.seen=sm.seen;cur.seeP=Promise.resolve(sm.seen);$('#regImg').src=data;$('#nm').value=L4(sm.nm);
+      document.querySelectorAll('.chip').forEach(c2=>c2.setAttribute('aria-pressed',c2.dataset.c===sm.cat));$('#seeTxt').hidden=true;chk();$('#goScan').click()};im2.src=data};
+  im.onerror=()=>toast(t('imgFail'));im.src='/s/'+k+'.jpg'}
+/* 上の「こんな結果が出ます」カードは、カードと同じ夕焼けの絵で試す */
+$('#trySample').addEventListener('click',()=>{const sm=SAMPLES[0],im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=640;c.getContext('2d').drawImage(im,0,0,640,640);const data=c.toDataURL('image/jpeg',.9),im2=new Image();
+    im2.onload=()=>{cur.img=im2;cur.full=data;cur.cat=sm.cat;cur.catAuto=false;cur.catManual=true;cur.sample=true;cur.seen=null;cur.seeP=null;$('#regImg').src=data;$('#nm').value=L4(sm.name);
       document.querySelectorAll('.chip').forEach(c2=>c2.setAttribute('aria-pressed',c2.dataset.c===sm.cat));$('#seeTxt').hidden=true;chk();$('#goScan').click()};im2.src=data};
   im.src=svgUrl(sm.svg)});
+$('#qSam3').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){setMode('normal');NG_FLOW=false;runSample(b.dataset.s)}});
 /* コメントのモード（ふつう／勝手に恋愛相談）。端末に覚えておく */
 let MODE='normal';try{MODE=localStorage.getItem('pp_mode')==='love'?'love':'normal'}catch(e){}
 const modePaint=()=>document.querySelectorAll('#modeSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));
@@ -1159,7 +1184,6 @@ let NG_FLOW=false;
 $('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l){setMode(l.dataset.qm);NG_FLOW=l.id==='qNenga'?'nenga':l.id==='qXmas'?'xmas':false;if(NG_FLOW)ev(NG_FLOW+'q')}});
 /* 下の「写真を選んで戦闘力を測る」枠は戦闘力モードの入口 */
 try{document.querySelector('.box .drop').addEventListener('click',()=>setMode('normal'))}catch(e){}
-$('#qSample').addEventListener('click',()=>$('#trySample').click());
 $('#exCard').addEventListener('click',()=>$('#trySample').click());
 $('#qCam').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
 /* SNSのモード別リンク（?m=love）で来た人には、そのモードの入口を大きく出す */
@@ -1774,6 +1798,12 @@ $('#ngM').addEventListener('click',e=>{const b=e.target.closest('.ngc button');i
 $('#ngSave').addEventListener('click',()=>{if(!ngBlob)return;ev('save');
   if(ngFile&&phoneShare()&&navigator.canShare({files:[ngFile]})){navigator.share({files:[ngFile]}).then(()=>toast(t('saved'))).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(ngBlob,ngName())}});return}
   saveDl(ngBlob,ngName());toast(t('saved'))});
+
+/* 結果の文をコピー（XやTikTokなどに貼れる短い文）。URLの末尾に目印を付けて、ここから来た人を数える */
+$('#copyRes').addEventListener('click',async()=>{if(!result)return;const r=result,mv=isLove(r)?lmvOf(r):trait(r)[0];
+  const tx=t('copyTxt',{n:r.name,p:nf(r.power),r:r.rank,m:mv})+'\n'+location.origin+'/?src=copy';let ok=false;
+  try{await navigator.clipboard.writeText(tx);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=tx;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
+  toast(ok?t('copied'):t('saveFail'));if(ok)ev('copy')});
 $('#nenga').addEventListener('click',()=>openCard('nenga',{r:result}));
 $('#xmas').addEventListener('click',()=>openCard('xmas',{r:result}));
 $('#pNenga').addEventListener('click',()=>{if(P.res)openCard('nenga',{pair:P.res})});
