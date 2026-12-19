@@ -929,7 +929,7 @@ const KJ=/[\u4e00-\u9fff]/,KK=/^[\u30a0-\u30ff]+$/;
 const jOv=(p,s)=>{for(let L=2;L<=s.length;L++)for(let i=0;i+L<=s.length;i++){const u=s.slice(i,i+L);if((KJ.test(u)||(u.length>=3&&KK.test(u)))&&p.includes(u))return true}return false};
 const jPick=(attr,st,ai,ni)=>{const S=JPN[attr][st].s,p=JPRE[ai%JPRE.length];for(let k=0;k<S.length;k++){const s=S[(ni+k)%S.length];if(!jOv(p,s))return s}return S[ni%S.length]};
 /* 写真に写っている物のグループ（COCOの物の名前 → グループ）。必殺技の頭の言葉とひとことを、写真の中身に合わせる */
-const OBJG={car:'veh',truck:'veh',bus:'bus',motorcycle:'veh',bicycle:'bike',train:'train',airplane:'plane',boat:'boat',cat:'cat',dog:'dog',bird:'bird',horse:'beast',sheep:'beast',cow:'beast',elephant:'beast',bear:'beast',zebra:'beast',giraffe:'beast',
+const OBJG={car:'veh',truck:'veh',bus:'bus',motorcycle:'veh',bicycle:'bike',train:'train',airplane:'plane',boat:'boat',cat:'cat',dog:'dog',bird:'bird',horse:'beast',sheep:'beast',cow:'beast',elephant:'beast',bear:'beast',rabbit:'rabbit',otter:'otter',panda:'panda',hamster:'hamster',zebra:'beast',giraffe:'beast',
   banana:'food',apple:'food',sandwich:'food',orange:'food',broccoli:'food',carrot:'food','hot dog':'food',pizza:'food',donut:'food',cake:'food',bowl:'food',cup:'drink',bottle:'drink','wine glass':'drink',
   tv:'dev',laptop:'dev',mouse:'dev',remote:'dev',keyboard:'dev','cell phone':'dev',microwave:'dev',oven:'dev',toaster:'dev',refrigerator:'dev',
   chair:'furn',couch:'furn',bed:'furn','dining table':'furn',toilet:'furn',sink:'furn','potted plant':'plant',vase:'plant',
@@ -940,7 +940,11 @@ const OBJPRE={veh:['アクセル全開の','峠を攻める','ハイビーム','
   plane:['離陸直前の','雲の上の','滑走路を駆ける','翼を広げた','追い風の'],boat:['波を切る','錨を上げた','港を出た','汽笛の','追い風の'],
   bird:['早起きの','翼を広げた','さえずり','空からの','羽ばたき'],beast:['野生の','群れを率いる','大地を踏みしめる','たてがみ','草原の'],food:['できたての','湯気立つ','大盛りの','最後のひと口','食べごろの','ほかほか'],
   drink:['注ぎたての','氷たっぷりの','一気飲み','湯気の向こうの','乾杯'],dev:['フル充電の','通知100件の','再起動した','省電力','ブルーライト'],furn:['座り心地最強の','部屋の主','二度寝を誘う','脚4本の','動かざる'],
-  plant:['光合成フル稼働の','水やり直後の','根を張った','新芽の','植え替えたての'],sport:['全力投球の','試合終了直前の','練習帰りの','逆転の','汗まみれの'],toy:['ふわふわの','抱きしめられた','綿100%の','枕元の','添い寝']};
+  plant:['光合成フル稼働の','水やり直後の','根を張った','新芽の','植え替えたての'],sport:['全力投球の','試合終了直前の','練習帰りの','逆転の','汗まみれの'],toy:['ふわふわの','抱きしめられた','綿100%の','枕元の','添い寝'],
+  rabbit:['耳ピンの','もぐもぐ中の','ふわふわの','後ろ足をそろえた','月夜の'],
+  otter:['水しぶきの','貝を抱えた','川面を泳ぐ','ひなたぼっこ中の','つやつや毛並みの'],
+  panda:['笹をくわえた','白黒くっきりの','ごろんと寝転ぶ','もぐもぐ中の','木の上の'],
+  hamster:['ほお袋パンパンの','回し車を回す','ひまわりの種を抱えた','夜ふかしの','ちょこまか']};
 const OBJCM={veh:['{n}、エンジン音だけで勝負が決まるタイプ。今日は信号ぜんぶ青でいける。','{n}、止まっていてもスピード感がにじみ出ている。ガソリンより気合いで走ってそう。','{n}、駐車しているだけで周りの視線を独り占め。ワックスの効果も込みの戦闘力。'],
   bus:['{n}、時刻表どおりに来るだけで信頼が厚い。降車ボタンの音が開戦の合図。','{n}、毎日同じ道を走り続ける忍耐の戦士。'],
   train:['{n}、時刻表を味方につけた正確さの鬼。ホームに入ってくる姿だけで勝負あり。','{n}、線路の上では誰にも道を譲らない。'],
@@ -948,28 +952,55 @@ const OBJCM={veh:['{n}、エンジン音だけで勝負が決まるタイプ。�
   bike:['{n}、坂道の数だけ脚力が上がっていく。','{n}、ベルを鳴らす前に道を開けさせる存在感。'],
   plane:['{n}、雲の上から全部見下ろしている。','{n}、滑走路に立った瞬間から勝負は決まっている。'],
   boat:['{n}、波が高いほど燃えるタイプ。','{n}、港を出たら振り返らない。'],
-  cat:['{n}、寝ているように見えて全部聞いている。気まぐれこそ最強の戦術。','{n}、肉球ひとつで人間を動かす統率力。今日も家の主はこちら。','{n}、日なたを見つける能力だけで殿堂入り。'],
+  cat:['{n}、知らん顔をして、実は全部聞いている。気まぐれこそ最強の戦術。','{n}、肉球ひとつで人間を動かす統率力。今日も家の主はこちら。','{n}、日なたを見つける能力だけで殿堂入り。'],
   dog:['{n}、しっぽの振り幅がそのまま戦闘力。散歩の気配には誰より早い。','{n}、まっすぐな目で見つめられたら、おやつを出すしかない。','{n}、全力で喜ぶ才能は誰にも負けない。'],
   bird:['{n}、空から全部お見通し。早起きの分だけ強い。','{n}、さえずり一回で場の空気を持っていく。'],beast:['{n}、立っているだけで大地が味方につく。','{n}、群れの先頭に立つ風格がある。'],
   food:['{n}、見ただけでお腹が鳴る攻撃力。冷める前にいただくのが礼儀。','{n}、湯気の立ち方に本気を感じる。今日の主役はこれ。','{n}、最後のひと口を誰が取るかで、戦いが始まる。'],
   drink:['{n}、ひと口目の幸せがそのまま戦闘力。','{n}、注いだ瞬間がいちばん強い。早めに飲んであげて。'],dev:['{n}、充電がある限り無敵。通知の数だけ忙しい。','{n}、毎日いちばん触られている実力者。'],
   furn:['{n}、座った人を二度と立たせない吸引力。','{n}、部屋の真ん中で動かない堂々とした守り。'],plant:['{n}、水と光だけで黙々と強くなる努力家。','{n}、毎日少しずつ伸びる、静かな成長株。'],
-  sport:['{n}、試合が始まる前から気合いが入っている。','{n}、使い込むほど強くなるタイプ。'],toy:['{n}、抱きしめられた回数がそのまま戦闘力。','{n}、ふわふわの見た目で、守りは鉄壁。']};
+  sport:['{n}、試合が始まる前から気合いが入っている。','{n}、使い込むほど強くなるタイプ。'],toy:['{n}、抱きしめられた回数がそのまま戦闘力。','{n}、ふわふわの見た目で、守りは鉄壁。'],
+  rabbit:['{n}、耳を立てた瞬間に、周りの音をぜんぶ聞き分けている。','{n}、静かに見えて、後ろ足の一撃は誰よりも重い。'],
+  otter:['{n}、水に入った瞬間から本気モード。泳ぎで勝てる者はいない。','{n}、小さな手で貝を割る器用さが、そのまま戦闘力。'],
+  panda:['{n}、ゆるく見えて、笹を食べる時間だけは誰にもゆずらない。','{n}、白と黒のコントラストだけで、もう主役。'],
+  hamster:['{n}、ほお袋に詰めた量がそのまま戦闘力。','{n}、夜になると回し車で誰にも追いつけない速さになる。']};
 const OBJMV={veh:['ドリフト','ニトロ加速','フルスロットル','テールランプの残光','急ブレーキ返し','スリップストリーム','ハイウェイダッシュ'],cat:['ねこパンチ','香箱バリア','しっぽ鞭','爪とぎ連撃','液体化回避','ゴロゴロ波動'],
   bus:['降車ボタン連打','ワンマン突破','急停車カウンター','路線バスタックル'],train:['急行通過','連結アタック','ポイント切り替え','発車ベルの衝撃','満員ラッシュ'],
   steam:['蒸気バースト','汽笛ストライク','黒煙ブラスト','石炭チャージ','ピストン連打','白煙カーテン'],bike:['立ちこぎダッシュ','ベル一閃','急カーブ返し','チェーン連撃'],
   plane:['離陸ブースト','急上昇アタック','ジェット気流','旋回ターン'],boat:['波しぶきアタック','錨ドロップ','追い風ダッシュ','航跡ブレード'],
   dog:['おすわりカウンター','しっぽ旋風','ボール追跡','おかわり連打','遠吠え砲','くんくん索敵'],bird:['急降下アタック','さえずり砲','羽ばたき旋風','巣作りバリア'],beast:['大地の突進','地鳴らし','百獣の咆哮','群れの陣形'],
   food:['湯気バースト','おかわりコンボ','とろけるチーズ','大盛りプレス','食欲誘導波'],drink:['ひと口リセット','炭酸バースト','ほっと一息バリア','乾杯ストライク'],dev:['再起動リセット','通知連打','スリープ返し','急速充電'],
-  furn:['ふかふか吸収','二度寝誘導','どっしり防御','ひじ掛けガード'],plant:['光合成ビーム','根張りガード','新芽スパイク','水やりヒール'],sport:['豪速球','逆転シュート','ラストスパート','フルスイング'],toy:['もふもふバリア','添い寝ヒール','ぎゅっとガード','綿あめクッション']};
-const OBJDESC={veh:['信号が青に変わった瞬間に本気を出す。','洗車した日にかぎって雨が降る。','エンジンをかける音で家族全員が目を覚ます。'],cat:['呼んでも来ないのに、忙しいときだけ寄ってくる。','箱があれば入らずにはいられない。','キーボードの上が定位置。'],
+  furn:['ふかふか吸収','二度寝誘導','どっしり防御','ひじ掛けガード'],plant:['光合成ビーム','根張りガード','新芽スパイク','水やりヒール'],sport:['豪速球','逆転シュート','ラストスパート','フルスイング'],toy:['もふもふバリア','添い寝ヒール','ぎゅっとガード','綿あめクッション'],
+  rabbit:['後ろ足スタンプ','耳レーダー','三段ジャンプ','もぐもぐ連打','ダッシュ回避'],
+  otter:['貝割りスマッシュ','回転スイム','手つなぎガード','水中ダッシュ','しぶきスプラッシュ'],
+  panda:['笹ブレード','でんぐり返しアタック','白黒フラッシュ','もふもふプレス','竹林ガード'],
+  hamster:['ほお袋キャノン','回し車ダッシュ','種かくしトラップ','ちょこまか回避','もふもふローリング']};
+const OBJDESC={veh:['信号が青に変わった瞬間に本気を出す。','洗車した日にかぎって雨が降る。','エンジンをかける音で家族全員が目を覚ます。'],cat:['呼んでも来ないのに、忙しいときだけ寄ってくる。','箱があれば入らずにはいられない。','キーボードの上が定位置。','キーボードの上が定位置。','段ボールの箱を見ると入らずにいられない。','人の膝を選ぶ基準は誰にもわからない。','カーテンのすき間から外を見張っている。','ごはんの5分前から無言の圧をかけてくる。','名前を呼ぶと、しっぽだけで返事をする。','高いところに登って、みんなを見下ろすのが好き。','新しい袋は、まず中身より袋を調べる。','真夜中に急に走り出す。'],
   bus:['降車ボタンの音にだけは負けたくない。','毎日同じ時間に同じ場所へ来る。'],train:['発車ベルが鳴ると本気になる。','時刻表どおりが何よりの誇り。'],
   steam:['汽笛を鳴らすと、みんなが手を振ってくれる。','寒い日ほど煙が白くかっこよく見える。','石炭をくべてもらうと元気になる。'],bike:['坂道の手前で一瞬だけ迷う。','雨の日はちょっと機嫌が悪い。'],
   plane:['雲の上ではいつも晴れている。','離陸の瞬間がいちばん好き。'],boat:['波の音を聞くと落ち着く。','港に帰るとほっとする。'],
-  dog:['インターホンが鳴ると誰より先に玄関へ。','「散歩」の一言を絶対に聞き逃さない。','おやつの袋の音に0.1秒で反応する。'],bird:['朝いちばんに鳴いて全員を起こす。','高いところから全部見ている。'],beast:['歩くだけで道があく。','群れの中でいちばん頼られている。'],
+  dog:['インターホンが鳴ると誰より先に玄関へ。','「散歩」の一言を絶対に聞き逃さない。','おやつの袋の音に0.1秒で反応する。','「散歩」の一言を絶対に聞き逃さない。','おやつの袋の音に0.1秒で反応する。','帰ってくると、全身で喜びを表す。','ボールを投げると、何度でも持って帰ってくる。','知らない人にも、とりあえずしっぽを振る。','ソファのいちばんいい場所を知っている。','叱られると、目をそらして反省したふりをする。','雨の日の散歩は、玄関で一度考えこむ。','寝言で走っている。'],bird:['朝いちばんに鳴いて全員を起こす。','高いところから全部見ている。','朝いちばんに歌いだす。','羽を広げると、ひとまわり大きく見える。','ほかの鳥の声をよく聞いている。'],beast:['歩くだけで道があく。','群れの中でいちばん頼られている。','大地をゆっくり、でも確実に進む。','群れの中でもひときわ目立つ。','遠くからでも存在感がある。'],
   food:['写真を撮る前に誰かが手を伸ばしている。','冷める前に食べるのが礼儀。','最後のひと口を巡って争いが起きる。'],drink:['ひと口目がいちばんおいしい。','気づいたら空になっている。'],dev:['充電が20%を切ると不安になる。','毎日いちばん触られている。'],
-  furn:['座ったら最後、立ち上がれない。','部屋の真ん中で動かない。'],plant:['水をあげた次の日、ちょっと元気。','日当たりのいい場所は譲らない。'],sport:['使うほど手になじむ。','試合の日だけ妙に光って見える。'],toy:['抱きしめられた回数は数えきれない。','夜中にそっと見守っている。']};
+  furn:['座ったら最後、立ち上がれない。','部屋の真ん中で動かない。'],plant:['水をあげた次の日、ちょっと元気。','日当たりのいい場所は譲らない。'],sport:['使うほど手になじむ。','試合の日だけ妙に光って見える。'],toy:['抱きしめられた回数は数えきれない。','夜中にそっと見守っている。'],
+  rabbit:['気に入らないと後ろ足でダンと鳴らす。','耳だけで機嫌がわかる。','ごはんの音がすると、急に背筋がのびる。'],
+  otter:['お気に入りの石は誰にも渡さない。','泳いだあとの毛並みが自慢。','寝るときは仲間と手をつないで流されないようにする。'],
+  panda:['一日のほとんどを笹のことを考えて過ごす。','転がるのが得意で、転がったまま動かないのも得意。'],
+  hamster:['ほお袋に入れたものは、だいたい忘れる。','夜になると急に元気になる。','ひまわりの種を見ると目の色が変わる。']};
 const objG=l=>l&&OBJG[l]||null;
+/* 名前に動物の種類が入っていれば、それを写っている物として優先する（端末のAIは、うさぎを猫、カワウソやパンダをクマと見間違えやすい）。
+   クマ・ぬいぐるみなど見間違いの多い結果は、名前で裏づけがなければ使わない */
+const NAMEID=[[/うさぎ|ウサギ|兎|rabbit|bunny/i,'rabbit'],[/カワウソ|かわうそ|otter/i,'otter'],[/パンダ|ぱんだ|panda/i,'panda'],[/ハムスター|はむすたー|hamster/i,'hamster'],
+  [/猫|ねこ|ネコ|にゃんこ|子猫|\bcat\b|kitten/i,'cat'],[/犬|いぬ|イヌ|わんこ|ワンコ|柴犬|\bdog\b|puppy/i,'dog'],[/インコ|オウム|文鳥|スズメ|ハト|鳩|カラス|ペンギン|小鳥|\bbird\b/i,'bird'],
+  [/クマ|くま|熊|\bbear\b/i,'bear'],[/ウマ|うま|馬|\bhorse\b/i,'horse'],[/ヒツジ|ひつじ|羊|\bsheep\b/i,'sheep'],[/ゾウ|ぞう|象|elephant/i,'elephant'],[/キリン|きりん|giraffe/i,'giraffe']];
+const UNSURE=new Set(['bear','teddy bear']);
+const nameId=n=>{n=String(n||'');for(const[re,id]of NAMEID)if(re.test(n))return id;return ''};
+/* ジャンルが「動物」なのに、いちばん大きい物が家具などだったときは、写っている動物のほうを使う */
+const ANIG=new Set(['cat','dog','bird','beast','rabbit','otter','panda','hamster']);
+const effObj=(name,obj,cat,labs)=>{const id=nameId(name);if(id)return id;let o=UNSURE.has(obj)?'':(obj||'');
+  if(cat==='animal'&&!ANIG.has(OBJG[o])){const a=[obj,...(labs||[])].find(l=>l&&!UNSURE.has(l)&&ANIG.has(OBJG[l]));o=a||''}return o};
+const fixFeat=(name,f)=>{if(!f)return f;const id=nameId(name),o=(f.objs||[]).filter(l=>!UNSURE.has(l));return {...f,objs:id?[id]:o}};
+/* コメント用AIに渡す「写っていそうな物」も、必殺技と同じ判断にそろえる */
+const sendSeen=(name,labels,cat,labs)=>{const e=effObj(name,labels&&labels[0],cat,[...(labels||[]),...(labs||[])]);const s=effSeen(name,labels);return e?[e,...s.filter(l=>l!==e&&(cat!=='animal'||ANIG.has(OBJG[l])))].slice(0,3):s};
+const effSeen=(name,labels)=>{const id=nameId(name);if(id)return [id];return (labels||[]).filter(l=>!UNSURE.has(l))};
 /* 端末のAIは電車とSLを区別できないので、名前にSL・蒸気・機関車などがあれば蒸気機関車の言葉にする */
 const STEAM=/SL|ＳＬ|蒸気|機関車|汽車|steam|locomotive/i;
 const ogOf=r=>{const g=objG(r.obj);return g==='train'&&STEAM.test(r.name||'')?'steam':g};
@@ -1288,7 +1319,7 @@ function startSeeing(){
     return r}).catch(()=>{clearInterval(iv);if(cur.img===im){if(!cur.cat){catOther();el.textContent=t('seenOther')}else el.hidden=true}return null});
 }
 /* ジャンルが決まらなかったときの受け皿：「その他」を選んだ状態にする（あとから変えられる） */
-function autoNm(seen,cat,tag){const cl=CATS.find(c=>c[0]===cat);if(seen&&seen.length)return t('autoName',{c:seenName(seen[0])}).slice(0,16);
+function autoNm(seen,cat,tag){const cl=CATS.find(c=>c[0]===cat);seen=(seen||[]).filter(l=>!UNSURE.has(l));if(seen&&seen.length)return t('autoName',{c:seenName(seen[0])}).slice(0,16);
   if(cat&&cat!=='other'&&cl)return t('autoName',{c:L4(cl[1])}).slice(0,16);return tag?t('autoTag',{x:tag}):t('autoOther')}
 function catOther(){cur.cat='other';cur.catAuto=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c==='other'));chk();saveDraft()}
 const seenName=l=>{const li=LI[lang];return li===1?l:(COCO[l]||[l,l,l])[li===0?0:li-1]};
@@ -1400,7 +1431,7 @@ $('#goScan').addEventListener('click',()=>{ev('scan');ev(MODE==='love'?'sl':'sn'
   if(S.offline){const noai=lUsed()>=3;lSet(lUsed()+1);S.left=Math.max(0,3-lUsed());j={status:200,comment:'',noai:noai?1:0}}
   else{
     const ctl=typeof AbortController!=='undefined'?new AbortController():null;const to=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},20000);
-    seenWait(3500).then(seen=>fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({d:dev,lang,premium:pm,name,cat:CATS.find(c=>c[0]===cat)[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen,feat:(cur.seen&&cur.seen.feat)||null,prev:prevCm(),sample:cur.sample?1:0,mode:MODE,trait:(res.obj=res.obj||(cur.seen&&cur.seen.obj)||'',trait({...res,name}).join(' — ')),od:res.od})}))
+    seenWait(3500).then(seen=>fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({d:dev,lang,premium:pm,name,cat:CATS.find(c=>c[0]===cat)[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen:sendSeen(name,seen,cat,(cur.seen&&cur.seen.feat&&cur.seen.feat.objs)||[]),feat:fixFeat(name,(cur.seen&&cur.seen.feat)||null),prev:prevCm(),sample:cur.sample?1:0,mode:MODE,trait:(res.obj=effObj(name,res.obj||(cur.seen&&cur.seen.obj)||'',cat,[...((cur.seen&&cur.seen.labels)||[]),...((cur.seen&&cur.seen.feat&&cur.seen.feat.objs)||[])]),res.objN=(nameId(name)&&nameId(name)!==((cur.seen&&cur.seen.obj)||''))?1:0,trait({...res,name}).join(' — ')),od:res.od})}))
       .then(async r=>{let x={};try{x=await r.json()}catch(e){}j={status:r.status,...x}}).catch(()=>{j={status:0}}).finally(()=>clearTimeout(to));
   }
   const sb=$('#scBox');$('#scImg').src=cur.full;sb.className='scan';$('#phase').className='phase';$('#ctr').className='num';go('scan');
@@ -1431,7 +1462,7 @@ $('#goScan').addEventListener('click',()=>{ev('scan');ev(MODE==='love'?'sl':'sn'
     tm+=60;
     if(tm>need&&j){clearInterval(iv);sb.onclick=null;chk();
       if(!S.offline){S.left=j.left;S.credits=j.credits}paint();
-      res.obj=res.obj||(cur.seen&&cur.seen.obj)||'';res.comment=j.comment||'';pushCm(j.comment);res.md=MODE;if(!res.comment&&(j.noai||!S.offline)){res.comment=MODE==='love'?localLove(res,name):localComment(res,name);res.cl=j.noai?1:2}finish(name,cat,res,a);
+      res.obj=res.obj||effObj(name,(cur.seen&&cur.seen.obj)||'',cat,[...((cur.seen&&cur.seen.labels)||[]),...((cur.seen&&cur.seen.feat&&cur.seen.feat.objs)||[])]);res.comment=j.comment||'';pushCm(j.comment);res.md=MODE;if(!res.comment&&(j.noai||!S.offline)){res.comment=MODE==='love'?localLove(res,name):localComment(res,name);res.cl=j.noai?1:2}finish(name,cat,res,a);
       }},60);
 });
 function openLimit(){$('#limT').textContent=S.left===0?t('limEnd'):t('premPlan');$('#limit').classList.add('on')}
@@ -1460,7 +1491,7 @@ function renderCard(r,anim){
   $('#cardWrap').innerHTML=(fl?`<div class="flags">${fl}</div>`:'')+`<div class="card${r.pm?' pm':r.od?' od':''}"><div class="cph"><img src="${thumbOf(r)}" alt=""></div>
   <div class="nrow"><div class="cname">${esc(r.name)}</div><div class="bdg">${isLove(r)?'':`<span class="attr2" style="--ac:${r.ac}">${esc(attrName(r.attr))}</span>`}<span class="rank2${r.rank.length>3?' long':''}" style="--rc:${r.rc}">${r.rank}</span></div></div>
   ${r.tk?`<div class="tbox ${tr}" style="--tc:${tc}"><div class="tl"><span class="st4${tr==='MYTHIC'?' rb':''}">${stars(tr)}</span><em>${esc(rShort(tr))}</em></div><div><small>TITLE</small><b>${esc(titleName(r))}</b></div></div>`:''}
-  <div class="ccat">${esc(L4(CATS.find(c=>c[0]===r.cat)[1]))}${r.obj&&COCO[r.obj]?esc(t('seenAs',{x:seenName(r.obj)})):''}・${fdate(r)}</div>
+  <div class="ccat">${esc(L4(CATS.find(c=>c[0]===r.cat)[1]))}${r.obj&&COCO[r.obj]&&!r.objN?esc(t('seenAs',{x:seenName(r.obj)})):''}・${fdate(r)}</div>
   <div class="pw"><small>${t('power')}</small><span class="num" id="pwN">${anim?0:nf(r.power)}</span></div>
   <div class="rnk" style="--rc:${r.rc}"><span>RANK ${r.rank}</span>${esc(nickR(r))}</div>
   <div class="stats">${SL.map(k=>`<div class="st${isLove(r)?' lv':''}"><span>${esc(statL(k,r))}</span><div class="bar"><i data-w="${r.stats[k]}"></i></div><b>${r.stats[k]}</b></div>`).join('')}</div>
@@ -1953,9 +1984,9 @@ async function bScanOne(it,best){
   const res=analyze(it.img,cat,best,false);let j={status:0};
   if(S.offline){const noai=lUsed()>=3;lSet(lUsed()+1);S.left=Math.max(0,3-lUsed());j={status:200,comment:'',noai:noai?1:0}}
   else{try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
-    const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,body:JSON.stringify({d:dev,lang,premium:false,name,cat:cl[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen,feat:sfeat,prev:prevCm(),sample:0,mode:B.mode,trait:(res.obj=sobj,trait(res).join(' — ')),od:res.od})});
+    const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},signal:ctl.signal,body:JSON.stringify({d:dev,lang,premium:false,name,cat:cl[1][1],attr:ATTR[res.attr][0][1],rank:res.rank+'（'+nick(res.rank)+'）',power:res.power,stats:res.stats,title:TI[res.tk][1][1],titleRarity:res.tr,ck:cat,ak:res.attr,tk:res.tk,seen:sendSeen(name,seen,cat,(sfeat&&sfeat.objs)||[]),feat:fixFeat(name,sfeat),prev:prevCm(),sample:0,mode:B.mode,trait:(res.obj=sobj,trait(res).join(' — ')),od:res.od})});
     clearTimeout(to);let x={};try{x=await r.json()}catch(e){}j={status:r.status,...x};if(r.status===200){S.left=x.left;if(x.credits!=null)S.credits=x.credits}}catch(e){j={status:0}}}
-  res.obj=sobj;res.md=B.mode;res.comment=j.status===200?(j.comment||''):'';pushCm(res.comment);
+  res.obj=effObj(name,sobj,cat,[...seen,...((sfeat&&sfeat.objs)||[])]);res.objN=(nameId(name)&&nameId(name)!==sobj)?1:0;res.md=B.mode;res.comment=j.status===200?(j.comment||''):'';pushCm(res.comment);
   if(!res.comment){const used=B.items.filter(x=>x!==it&&x.res).map(x=>String(x.res.comment||'').replace(x.res.name,''));
     for(let k=0;k<12;k++){res.comment=B.mode==='love'?localLove(res,name):localComment(res,name);if(!used.includes(res.comment.replace(name,'')))break}res.cl=j.noai?1:2}
   const r={id:Date.now()+Math.floor(Math.random()*1000),name,cat,thumb:draw(it.img,480,360).toDataURL('image/jpeg',.78),day:today(),...res};
