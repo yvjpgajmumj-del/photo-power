@@ -196,10 +196,10 @@ async function comment(env, b, premium) {
   // 端末で測った写真の特徴（写真そのものは受け取らない）。決まった値だけを受け付ける
   const F = b.feat && typeof b.feat === 'object' ? b.feat : {};
   const pick = (v, ok) => ok.includes(v) ? v : '';
-  const fb = pick(F.br, ['dark', 'normal', 'bright']), fc = pick(F.col, ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'white', 'black', 'gray']), fv = pick(F.viv, ['vivid', 'normal', 'muted']);
+  const fb = pick(F.br, ['dark', 'normal', 'bright']), fc = pick(F.col, ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'beige', 'brown', 'white', 'black', 'gray']), fv = pick(F.viv, ['vivid', 'normal', 'muted']);
   const fp = pick(F.pos, ['left', 'center', 'right']), fy = pick(F.vpos, ['top', 'middle', 'bottom']), fs = pick(F.size, ['big', 'medium', 'small']);
   const fo = (Array.isArray(F.objs) ? F.objs : []).filter(x => typeof x === 'string' && /^[a-z ]{2,20}$/.test(x)).slice(0, 3);
-  const CJ = { red: '赤', orange: 'オレンジ', yellow: '黄色', green: '緑', blue: '青', purple: '紫', pink: 'ピンク', white: '白っぽい', black: '黒っぽい', gray: 'グレー' };
+  const CJ = { red: '赤', orange: 'オレンジ', yellow: '黄色', green: '緑', blue: '青', purple: '紫', pink: 'ピンク', beige: 'ベージュ', brown: '茶色', white: '白っぽい', black: '黒っぽい', gray: 'グレー' };
   const featJ = [fb === 'dark' ? '全体に暗め' : fb === 'bright' ? '全体に明るい' : '', fc ? `写真全体の色味は${CJ[fc]}${['white', 'black', 'gray'].includes(fc) ? '' : '系'}が多め（主役の毛や物の色も含めた全体の平均。背景の色とは限らないので「〇色の背景」とは書かない）` : '', fv === 'vivid' ? '色が鮮やか' : fv === 'muted' ? '色が落ち着いている' : '',
     fs ? `主役は画面の${{ left: '左', center: '真ん中', right: '右' }[fp] || ''}${{ top: '上', middle: '', bottom: '下' }[fy] || ''}に${{ big: '大きく', medium: 'そこそこの大きさで', small: '小さく' }[fs]}写っている` : '',
     fo.length > 1 ? `写っている物の種類: ${fo.join(', ')}（英語名。使うときは日本語に）` : '', F.person ? '人も写っている（人の見た目にはふれない）' : ''].filter(Boolean);

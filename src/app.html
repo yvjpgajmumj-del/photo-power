@@ -1239,11 +1239,12 @@ async function seeImage(im){
   /* いちばん目立って写っている物（人以外）。必殺技やひとことを写真の中身に寄せるのに使う */
   const main=os.filter(o=>OBJ_CAT[o.label]&&OBJ_CAT[o.label]!=='person'&&area(o)>=.05).sort((a,b)=>area(b)*b.score-area(a)*a.score)[0];
   /* 写真の特徴の目安（明るさ・色・主役の位置と大きさ・写っている物）。写真そのものは送らず、この目安だけをコメント用AIに渡す */
-  let feat=null;try{const d=g.getImageData(0,0,c.width,c.height).data;let L=0,n=0,col=0,sat=0;const hb=new Array(12).fill(0);
+  let feat=null;try{const d=g.getImageData(0,0,c.width,c.height).data;let L=0,n=0,col=0,sat=0;const hc={};
     for(let i=0;i<d.length;i+=16){const r=d[i],gg=d[i+1],bb=d[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb),s2=mx?(mx-mn)/mx:0;L+=.299*r+.587*gg+.114*bb;n++;sat+=s2;
-      if(s2>.25&&mx>50){col++;let h=mx===r?((gg-bb)/(mx-mn))%6:mx===gg?(bb-r)/(mx-mn)+2:(r-gg)/(mx-mn)+4;h=(h*60+360)%360;hb[Math.floor(h/30)%12]++}}
-    L/=n;sat/=n;const HN=['red','orange','yellow','green','green','green','blue','blue','blue','purple','pink','red'];
-    const hc={};hb.forEach((v,i)=>hc[HN[i]]=(hc[HN[i]]||0)+v);const top2=Object.keys(hc).sort((a,b)=>hc[b]-hc[a]);
+      /* 色の名前：赤〜オレンジのあたりは、うすい色をベージュ・ピンク、暗い色を茶色として分ける（クリーム色の猫を「赤」と言わないように） */
+      if(s2>.25&&mx>50){col++;let h=mx===r?((gg-bb)/(mx-mn))%6:mx===gg?(bb-r)/(mx-mn)+2:(r-gg)/(mx-mn)+4;h=(h*60+360)%360;
+        const nm=(h<15||h>=345)?(s2<.45?(mx>=150?'pink':'brown'):'red'):h<50?(s2<.45?(mx>=100?'beige':'brown'):mx<150?'brown':'orange'):h<70?'yellow':h<170?'green':h<255?'blue':h<290?'purple':'pink';hc[nm]=(hc[nm]||0)+1}}
+    L/=n;sat/=n;const top2=Object.keys(hc).sort((a,b)=>hc[b]-hc[a]);
     const color=col/n<.15?(L>170?'white':L<70?'black':'gray'):top2[0];
     const ob=main&&main.boxRaw?main.boxRaw:null,ar=ob?ob[2]*ob[3]:0;
     feat={br:L<85?'dark':L>170?'bright':'normal',col:color,viv:sat>.45?'vivid':sat<.15?'muted':'normal',
