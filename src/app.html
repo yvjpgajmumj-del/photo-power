@@ -257,6 +257,17 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 #v-batch.love .bsteps li.now{background:#ff8fc2;border-color:#ff8fc2}
 .qs .qpair{background:rgba(255,143,194,.14)}
 .nengabtn{background:linear-gradient(135deg,#e8434f,#b8142a);color:#fff7e6;border:2px solid #e0b84a}
+.qs .qnenga{order:0;background:linear-gradient(135deg,rgba(232,67,79,.22),rgba(184,20,42,.18));border:1.5px solid #e0b84a;color:#ffe9b8}
+.qs .qnenga.qmain{order:-2;background:linear-gradient(135deg,#e8434f,#b8142a);color:#fff7e6}
+.ngbox{background:#0f1c2b;border:1px solid #23384a;border-radius:18px;padding:16px 14px;text-align:left}
+.ngbox h2{margin:0 0 10px;font-size:19px;text-align:center}
+.ngbox #ngImg{display:block;width:62%;margin:0 auto;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.5);background:#f3e8cf;aspect-ratio:100/148}
+.ngsz{margin:6px 0 12px;text-align:center;font-size:12.5px;color:#8fb0bf}
+.ngo{margin:10px 0;text-align:left}.ngo>b{display:block;font-size:13px;color:#9fe7dc;margin-bottom:5px;text-align:left}
+.ngc{display:flex;flex-wrap:wrap;gap:6px}.ngc button{font:inherit;font-size:13.5px;padding:7px 11px;border-radius:999px;border:1.5px solid #2d4a5e;background:#0a1824;color:#cfe3ea;cursor:pointer}
+.ngc button.on{border-color:#e0b84a;background:rgba(224,184,74,.16);color:#ffe9b8;font-weight:700}
+.ngi{display:block;margin:10px 0;font-size:13px;color:#9fe7dc;text-align:left}.ngi input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border-radius:10px;border:1.5px solid #2d4a5e;background:#0a1824;color:#eaf7fb;font:inherit;font-size:16px}
+.ngnote{font-size:12px;color:#8fb0bf;margin:8px 0}
 .chalAsk{margin:16px 4px 4px;text-align:center;font-weight:800;font-size:15.5px;line-height:1.6;color:#ffd24a;white-space:pre-line}
 .pslots{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px}.pslot{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.px{flex:none;align-self:center;font:900 26px var(--f);color:#ff8fc2;margin-top:-30px}
 .pimg{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:16px;border:2px dashed rgba(255,143,194,.6);background:rgba(255,143,194,.06);cursor:pointer;overflow:hidden;color:#ffd6e8;font:700 14px var(--f);text-align:center;padding:6px}
@@ -340,6 +351,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div class="qs" id="qs">
     <label for="file" class="qbat qmain" data-qm="normal"><span class="em">⚔️</span><span><span data-i="qBat"></span><small data-i="qBatS"></small></span></label>
     <label for="file" class="qlove qsub" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
+    <label for="file" class="qnenga qsub" id="qNenga" data-qm="normal" hidden><span class="em">🎍</span><span><span>ペットの写真で年賀状を作る</span><small>無料・はがきサイズ・2027年 未年</small></span></label>
     <button type="button" class="qsam" id="qSample" data-i="qSam"></button>
     <label for="fileCam" class="qcam" id="qCam" data-qm="normal"><span data-i="qCam"></span></label>
     <p class="qmore" data-i="qMore"></p>
@@ -424,12 +436,12 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div id="cardWrap"></div>
   <div class="thRes" id="thRes" hidden></div>
   <div class="chalRes" id="chalRes" hidden></div>
+  <div class="row" id="nengaRow" hidden><button class="btn nengabtn" id="nenga">🎍 この結果で年賀状を作る</button></div>
   <p class="chalAsk" id="chalAsk" hidden></p>
   <div class="row"><a class="btn linebtn" id="lineChal" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8.1-6C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8Z"/></svg><span data-i="lineChal"></span></a></div>
   <div class="row"><button class="btn chalbtn" id="chal" data-i="chal"></button></div>
   <div class="row"><button class="btn storybtn" id="story"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="12" r="3"/></svg><span data-i="story"></span></button></div>
   <div class="row"><button class="btn" id="share" data-i="share"></button></div>
-  <div class="row" id="nengaRow" hidden><button class="btn nengabtn" id="nenga">🎍 年賀状にする（はがきサイズ）</button></div>
   <div class="bentry" id="bEntry" role="button" tabindex="0"><div class="bprev" id="bPrevR"></div><b data-i="batchBtn"></b><small data-i="batchSub"></small></div>
   <div class="row"><a class="btn xbtn" id="xPost" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.3 8.3L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.8-8.9L1.5 2h6.7l4.7 6.2L18.9 2Zm-1.2 18h1.7L7.3 3.9H5.5L17.7 20Z"/></svg><span data-i="xPost"></span></a><button class="btn ghost" id="copy" data-i="copy"></button></div>
   <div class="row"><button class="btn ghost" id="again" data-i="again"></button></div>
@@ -491,6 +503,19 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 <div class="modal" id="bVidM"><div class="mbox bvid"><video id="bVid" controls playsinline muted loop></video><button class="btn" id="bVidShare" data-i="bVidShare" hidden></button><button class="btn ghost" id="bVidSave" data-i="bVidSave"></button><p class="bhint" id="bVidNote"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
 <div class="modal" id="bImgM"><div class="mbox bimgs"><div id="bImgs"></div><button class="btn" id="bShareAll" data-i="bShareAll" hidden></button><button class="btn ghost" id="bSaveAll" data-i="bSaveAll"></button><button class="btn ghost" id="bToVid" data-i="bToVid"></button><p class="bhint" data-i="bImgHint"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
 <div class="modal" id="modal"><div class="mbox"><img id="shareImg" alt=""><button class="btn" id="snsBtn" hidden data-i="snsPost"></button><button class="btn ghost" id="dlBtn" data-i="dlImg"></button><p data-i="saveHint" id="saveHintE"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
+<div class="modal" id="ngM"><div class="mbox ngbox">
+  <h2>🎍 年賀状をつくる</h2>
+  <img id="ngImg" alt="年賀状のプレビュー">
+  <p class="ngsz">はがき（100×148mm）と同じ比率<br>1200×1776px</p>
+  <div class="ngo"><b>あいさつ</b><div class="ngc" data-k="g"><button data-v="kinga">謹賀新年</button><button data-v="ake">あけましておめでとうございます</button><button data-v="gasho">賀正</button><button data-v="hny">HAPPY NEW YEAR</button></div></div>
+  <div class="ngo"><b>色</b><div class="ngc" data-k="th"><button data-v="shu">朱と金</button><button data-v="kon">紺と金</button><button data-v="sakura">桜色</button></div></div>
+  <div class="ngo"><b>写真の位置</b><div class="ngc" data-k="pos"><button data-v="auto">おまかせ</button><button data-v="top">上を見せる</button><button data-v="mid">まん中</button><button data-v="bot">下を見せる</button></div></div>
+  <label class="ngi">ひとこと（なくてもOK）<input id="ngMsg" maxlength="24" placeholder="旧年中は大変お世話になりました"></label>
+  <label class="ngi">差出人（なくてもOK）<input id="ngFrom" maxlength="16" placeholder="例：〇〇家"></label>
+  <button class="btn nengabtn" id="ngSave" disabled>⬇ 年賀状を保存</button>
+  <p class="ngnote">宛名面は、ふだん使っている年賀状アプリや印刷サービスで用意してください。</p>
+  <button class="btn ghost" data-close data-i="close"></button>
+</div></div>
 <div class="modal" id="helpM"><div class="mbox help" id="helpBox"></div></div>
 <div class="modal" id="limit"><div class="mbox">
   <h2 style="margin:0 0 4px;font-size:20px" id="limT"></h2>
@@ -749,6 +774,7 @@ const D={
  busy:['混み合っています。少し時間をおいてから、もう一度お試しください','It\'s busy right now. Please try again in a moment.','当前较为拥挤，请稍后再试','지금 혼잡해요. 잠시 후 다시 시도해 주세요'],
  guideL:['遊び方','How to play','玩法','플레이 방법'], rankL:['ランク一覧','Ranks','等级一览','랭크 목록'], loveL:['恋愛相談モード','Love mode','恋爱咨询模式','연애 상담 모드'], faqL:['よくある質問','FAQ','常见问题','자주 묻는 질문'],
  contact:['お問い合わせ','Contact','联系我们','문의하기'],
+ saved:['保存しました','Saved','已保存','저장했어요'],
  chalAsk:['⚔️ POWER {p}\n友だちの写真で超えられる？','⚔️ {p} POWER\nCan a friend\'s photo beat it?','⚔️ POWER {p}\n朋友的照片能超越吗？','⚔️ POWER {p}\n친구 사진으로 넘을 수 있을까?'],
  chal:['ほかのアプリで挑戦状を送る','Send a challenge via other apps','用其他应用发送挑战书','다른 앱으로 도전장 보내기'],
  chalTxt:['【挑戦状】「{name}」のPOWER値は {p}（ランク{r}）！ この写真、超えられる？ #PHOTOPOWER','[CHALLENGE] "{name}" hit {p} POWER (Rank {r})! Can your photo beat it? #PHOTOPOWER','【挑战书】「{name}」的POWER值为 {p}（等级{r}）！你的照片能超越吗？ #PHOTOPOWER','[도전장] 「{name}」의 POWER는 {p} (랭크 {r})! 당신의 사진은 이길 수 있을까? #PHOTOPOWER'],
@@ -1122,7 +1148,8 @@ $('#trySample').addEventListener('click',()=>{const sm=SAMPLES[Math.floor(Math.r
 let MODE='normal';try{MODE=localStorage.getItem('pp_mode')==='love'?'love':'normal'}catch(e){}
 const modePaint=()=>document.querySelectorAll('#modeSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));
 const setMode=m=>{MODE=m==='love'?'love':'normal';try{localStorage.setItem('pp_mode',MODE)}catch(x){}modePaint()};
-$('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l)setMode(l.dataset.qm)});
+let NG_FLOW=false;
+$('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l){setMode(l.dataset.qm);NG_FLOW=l.id==='qNenga';if(NG_FLOW)ev('nengaq')}});
 /* 下の「写真を選んで戦闘力を測る」枠は戦闘力モードの入口 */
 try{document.querySelector('.box .drop').addEventListener('click',()=>setMode('normal'))}catch(e){}
 $('#qSample').addEventListener('click',()=>$('#trySample').click());
@@ -1378,10 +1405,11 @@ $('#goScan').addEventListener('click',()=>{ev('scan');ev(MODE==='love'?'sl':'sn'
 function openLimit(){$('#limT').textContent=S.left===0?t('limEnd'):t('premPlan');$('#limit').classList.add('on')}
 function finish(name,cat,res,a){
   const th=draw(cur.img,480,360).toDataURL('image/jpeg',.78);
-  result={id:Date.now(),name,cat,thumb:th,day:today(),...res};LAST={id:result.id,img:cur.img,full:cur.full};
+  result={id:Date.now(),name,cat,thumb:th,day:today(),...res};LAST={id:result.id,img:cur.img,full:cur.full,focus:cur.seen&&cur.seen.focus||null};
   addCards([result]);clearDraft();scheduleBackup();ev('res');
   lastMsg={id:result.id,th:cur.sample?0:themeCheck(cat,res),ch:CH?{...CH}:null};
   renderCard(result,true);go('res');
+  if(NG_FLOW){NG_FLOW=false;setTimeout(()=>{try{openNenga(result)}catch(e){}},700)}
 }
 let lastMsg=null;
 function resMsgs(r){
@@ -1593,7 +1621,7 @@ function saveDl(b,name){const u=URL.createObjectURL(b),a=document.createElement(
 /* スマホ：「SNSに投稿する」と同じ作り済みのファイルで、押したその場で共有メニューを開く（写真アプリに保存できる） */
 $('#dlBtn').addEventListener('click',()=>{if(!dlBlob)return;ev('save');
   if(shareFile&&phoneShare()){navigator.share({files:[shareFile]}).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(dlBlob,dlName)}});return}
-  saveDl(dlBlob,dlName)});
+  saveDl(dlBlob,dlName);toast(t('saved'))});
 async function openShare(btn,make,fname,txt){if(!make)return;btn.disabled=true;
   try{shareTxt=typeof txt==='string'?txt:(result?shareText(result):'');const c=await make(result);$('#shareImg').src=c.toDataURL('image/png');shareFile=null;$('#snsBtn').hidden=true;$('#dlBtn').hidden=false;
     dlBlob=null;dlName=fname;c.toBlob(b=>{try{if(b){dlBlob=b;const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;$('#snsBtn').hidden=false;
@@ -1603,48 +1631,86 @@ async function openShare(btn,make,fname,txt){if(!make)return;btn.disabled=true;
   btn.disabled=false}
 $('#share').addEventListener('click',()=>openShare($('#share'),shareImg,'photo-power.png'));
 $('#story').addEventListener('click',()=>{openShare($('#story'),storyImg,'photo-power-story.png');ev('story')});
-/* ===== 年賀状（はがき 100×148mm の比率。1200×1776px ≒ 約300dpi相当の8割）。11月〜1月15日だけボタンを出す ===== */
+/* ===== 年賀状（はがき 100×148mm と同じ比率、1200×1776px）。11月〜1月15日・日本語のときだけ入口を出す ===== */
 function nengaSeason(){const d=new Date(),m=d.getMonth()+1;return m>=11||(m===1&&d.getDate()<=15)}
 function nengaYear(){const d=new Date();return d.getMonth()+1>=11?d.getFullYear()+1:d.getFullYear()}
+const ETO='子丑寅卯辰巳午未申酉戌亥',ETO_Y=y=>ETO[((y-4)%12+12)%12];
+const NG_TH={shu:{b1:'#fbf5e6',b2:'#f3e8cf',ac:'#b8142a',ac2:'#e8434f',gold:'#c9a227',ink:'#2a1a12',sub:'#8a6d3b',dot:'#2a1a12'},
+  kon:{b1:'#1d2d50',b2:'#101a33',ac:'#e0b84a',ac2:'#f3d77a',gold:'#d4af37',ink:'#fbf3df',sub:'#cdb88a',dot:'#ffffff'},
+  sakura:{b1:'#fff3f5',b2:'#fbdfe6',ac:'#c2255c',ac2:'#f06595',gold:'#c9a227',ink:'#3b1f2b',sub:'#9c5b73',dot:'#3b1f2b'}};
+const NG={g:'kinga',th:'shu',pos:'auto',msg:'',from:''};try{Object.assign(NG,JSON.parse(localStorage.getItem('pp_ng')||'{}'))}catch(e){}
 function plum(x,cx,cy,R,col){x.save();x.fillStyle=col;for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;x.beginPath();x.arc(cx+Math.cos(a)*R*.62,cy+Math.sin(a)*R*.62,R*.48,0,7);x.fill()}
   x.fillStyle='#f3d77a';x.beginPath();x.arc(cx,cy,R*.3,0,7);x.fill();x.restore()}
-async function nengaImg(r){
+/* オリジナルの、もこもこの羊 */
+function sheep(x,cx,cy,s,T){x.save();x.translate(cx,cy);x.scale(s,s);x.lineWidth=3;
+  x.fillStyle='#4a3428';[[-34,52],[-12,56],[14,56],[36,52]].forEach(([lx,ly])=>{x.beginPath();x.roundRect(lx-6,ly-22,12,30,6);x.fill()});
+  x.fillStyle='#ffffff';x.strokeStyle='#d8cbb5';const W=[[-40,-6,26],[-18,-22,28],[8,-24,28],[32,-10,26],[42,12,24],[20,26,28],[-6,28,28],[-32,20,26],[0,2,34]];
+  W.forEach(([wx,wy,wr])=>{x.beginPath();x.arc(wx,wy,wr,0,7);x.fill();x.stroke()});W.forEach(([wx,wy,wr])=>{x.beginPath();x.arc(wx,wy,wr-3,0,7);x.fill()});
+  x.fillStyle='#4a3428';x.beginPath();x.ellipse(-52,-4,20,26,-.25,0,7);x.fill();
+  x.beginPath();x.ellipse(-74,-16,14,7,-.7,0,7);x.fill();x.beginPath();x.ellipse(-34,-24,13,7,.6,0,7);x.fill();
+  x.fillStyle='#ffffff';x.beginPath();x.arc(-46,-30,11,0,7);x.arc(-58,-28,10,0,7);x.fill();
+  x.fillStyle='#ffffff';x.beginPath();x.arc(-58,-6,4.5,0,7);x.arc(-44,-8,4.5,0,7);x.fill();x.fillStyle='#1a1a1a';x.beginPath();x.arc(-57,-5,2.4,0,7);x.arc(-43,-7,2.4,0,7);x.fill();
+  x.fillStyle='rgba(255,140,160,.75)';x.beginPath();x.arc(-64,6,4.5,0,7);x.arc(-38,4,4.5,0,7);x.fill();
+  x.restore()}
+/* 干支のはんこ */
+function etoSeal(x,cx,cy,R,ch,T){x.save();x.fillStyle=T.ac;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.strokeStyle=T.b1;x.lineWidth=4;x.beginPath();x.arc(cx,cy,R-9,0,7);x.stroke();
+  x.fillStyle=T.b1;x.textAlign='center';x.textBaseline='middle';x.font='900 '+Math.round(R*1.15)+'px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif';x.fillText(ch,cx,cy+3);x.restore()}
+async function nengaImg(r,opt){
+  const o=Object.assign({},NG,opt||{}),T=NG_TH[o.th]||NG_TH.shu;
   const F=getComputedStyle(document.documentElement).getPropertyValue('--f'),MIN='"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif';
-  try{await Promise.all([document.fonts.load('900 56px '+F,r.name),document.fonts.load('700 120px "Chakra Petch"','0123456789,')]);await document.fonts.ready}catch(e){}
-  const W=1200,H=1776,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),lv=isLove(r);
-  const RED='#b8142a',GOLD='#c9a227',INK='#2a1a12',Y=nengaYear();
-  /* 和紙っぽい生成り色の地と、金の二重枠 */
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fbf5e6');g.addColorStop(1,'#f3e8cf');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.globalAlpha=.06;x.fillStyle=INK;for(let i=0;i<900;i++){x.fillRect((i*7919)%W,(i*104729)%H,2,2)}x.globalAlpha=1;
-  x.strokeStyle=GOLD;x.lineWidth=6;x.strokeRect(36,36,W-72,H-72);x.lineWidth=2;x.strokeRect(52,52,W-104,H-104);
-  /* 四隅の梅（オリジナルの簡単な形） */
-  [[110,110],[W-110,110],[110,H-110],[W-110,H-110]].forEach(([px,py],i)=>{plum(x,px,py,34,i%2?'#e8434f':RED);plum(x,px+(i%2?-58:58),py+(i<2?44:-44),20,'#e8434f')});
-  /* 謹賀新年 */
-  x.textAlign='center';x.fillStyle=RED;x.font='900 128px '+MIN;x.fillText('謹賀新年',W/2,250);
-  x.fillStyle=GOLD;x.font='700 40px "Chakra Petch"';x.fillText(String(Y),W/2,312);
-  /* 写真（赤い枠）とランク */
-  /* 印刷してもぼやけないよう、今SCANした写真なら元の大きさの写真を使う（図鑑から開いた古い結果はサムネイル） */
-  let im=LAST&&LAST.id===r.id&&LAST.img&&LAST.img.width?LAST.img:null;if(!im){im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=thumbOf(r)})}
-  const PX=170,PY=360,PW=860,PH=700;x.save();x.beginPath();x.roundRect(PX,PY,PW,PH,24);x.clip();
-  const k=Math.max(PW/(im.width||1),PH/(im.height||1));x.drawImage(im,PX+(PW-im.width*k)/2,PY+(PH-im.height*k)/2,im.width*k,im.height*k);x.restore();
-  x.strokeStyle=RED;x.lineWidth=10;x.beginPath();x.roundRect(PX,PY,PW,PH,24);x.stroke();
-  x.font='700 '+(r.rank.length>3?44:68)+'px "Chakra Petch"';const rw=Math.max(130,x.measureText(r.rank).width+50);
-  x.fillStyle='rgba(255,250,238,.94)';x.beginPath();x.roundRect(PX+PW-rw-22,PY+PH-118,rw,96,18);x.fill();x.strokeStyle=GOLD;x.lineWidth=5;x.stroke();
-  x.fillStyle=RED;x.textBaseline='middle';x.fillText(r.rank,PX+PW-22-rw/2,PY+PH-70);x.textBaseline='alphabetic';
-  /* 名前・POWER・必殺技 */
-  x.fillStyle=INK;fitFont(x,r.name,900,62,900,34,F);x.fillText(r.name,W/2,1150);
-  x.fillStyle='#8a6d3b';x.font='700 30px "Chakra Petch"';x.fillText('POWER',W/2,1206);
-  x.fillStyle=RED;x.font='700 128px "Chakra Petch"';x.fillText(r.power.toLocaleString('en-US'),W/2,1326);
-  x.fillStyle='#8a6d3b';x.font='900 34px '+F;x.fillText(nickR(r),W/2,1380);
-  const mv=lv?lmvOf(r):trait(r)[0];x.fillStyle=INK;fitFont(x,t('sp')+'：'+mv,800,38,960,24,F);x.fillText(t('sp')+'：'+mv,W/2,1446);
-  /* あいさつ */
-  x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();x.moveTo(260,1496);x.lineTo(W-260,1496);x.stroke();
-  x.fillStyle=INK;x.font='700 52px '+MIN;x.fillText('本年もよろしくお願いいたします',W/2,1580);
-  x.fillStyle='#6b5233';x.font='500 36px '+MIN;x.fillText('令和'+(Y-2018)+'年　元旦',W/2,1646);
-  /* 小さくサイト名（年賀状なので控えめに） */
-  x.fillStyle='rgba(42,26,18,.38)';x.font='600 20px "Chakra Petch",'+F;x.fillText('PHOTO POWER  '+location.host,W/2,H-66);
+  try{await Promise.all([document.fonts.load('900 56px '+F,r.name+(o.from||'')+(o.msg||'')),document.fonts.load('700 120px "Chakra Petch"','0123456789,HAPYNEWR')]);await document.fonts.ready}catch(e){}
+  const W=1200,H=1776,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),lv=isLove(r),Y=nengaYear(),eto=ETO_Y(Y);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,T.b1);g.addColorStop(1,T.b2);x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.globalAlpha=.06;x.fillStyle=T.dot;for(let i=0;i<900;i++){x.fillRect((i*7919)%W,(i*104729)%H,2,2)}x.globalAlpha=1;
+  x.strokeStyle=T.gold;x.lineWidth=6;x.strokeRect(36,36,W-72,H-72);x.lineWidth=2;x.strokeRect(52,52,W-104,H-104);
+  [[110,H-110],[W-110,H-110]].forEach(([px,py],i)=>{plum(x,px,py,34,i?T.ac2:T.ac);plum(x,px+(i?-58:58),py-44,20,T.ac2)});
+  /* 上：干支（羊の絵と、はんこ）＋あいさつ */
+  if(eto==='未')sheep(x,190,190,1.15,T);else plum(x,170,170,44,T.ac);
+  etoSeal(x,W-170,180,64,eto,T);
+  x.textAlign='center';x.fillStyle=T.ac;
+  const G={kinga:['謹賀新年','900 124px '+MIN,250],ake:['あけまして','900 84px '+MIN,196],gasho:['賀正','900 150px '+MIN,262],hny:['HAPPY NEW YEAR','700 74px "Chakra Petch"',236]}[o.g]||null;
+  if(o.g==='ake'){x.font=G[1];x.fillText('あけまして',W/2,180);x.font='900 64px '+MIN;x.fillText('おめでとうございます',W/2,268)}else{x.font=G[1];x.fillText(G[0],W/2,G[2])}
+  x.fillStyle=T.gold;x.font='700 36px "Chakra Petch",'+F;x.fillText(Y+'  ・  '+eto+'年',W/2,o.g==='ake'?326:318);
+  /* 写真：印刷してもぼやけないよう、今SCANした写真なら元の写真を使う。位置は「おまかせ」なら写っている物の位置に合わせる */
+  let im=LAST&&LAST.id===r.id&&LAST.img&&LAST.img.width?LAST.img:null,foc=im&&LAST.focus||null;if(!im){im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=thumbOf(r)})}
+  const PX=170,PY=370,PW=860,PH=640,iw=im.naturalWidth||im.width||1,ih=im.naturalHeight||im.height||1,k=Math.max(PW/iw,PH/ih),dw=iw*k,dh=ih*k,ox=dw-PW,oy=dh-PH;
+  const cl=v=>Math.min(1,Math.max(0,v));let fx=.5,fy=o.pos==='top'?0:o.pos==='bot'?1:.5;
+  if(o.pos==='auto'){if(foc){fx=ox>0?cl((foc.x*dw-PW/2)/ox):.5;fy=oy>0?cl((foc.y*dh-PH*.55)/oy):.5}else fy=.25}
+  x.save();x.beginPath();x.roundRect(PX,PY,PW,PH,24);x.clip();x.drawImage(im,PX-ox*fx,PY-oy*fy,dw,dh);x.restore();
+  x.strokeStyle=T.ac;x.lineWidth=10;x.beginPath();x.roundRect(PX,PY,PW,PH,24);x.stroke();
+  x.font='700 '+(r.rank.length>3?44:66)+'px "Chakra Petch"';const rw=Math.max(126,x.measureText(r.rank).width+50);
+  x.fillStyle='rgba(255,250,238,.94)';x.beginPath();x.roundRect(PX+PW-rw-22,PY+PH-114,rw,92,18);x.fill();x.strokeStyle=T.gold;x.lineWidth=5;x.stroke();
+  x.fillStyle='#b8142a';x.textBaseline='middle';x.fillText(r.rank,PX+PW-22-rw/2,PY+PH-68);x.textBaseline='alphabetic';
+  /* 名前・POWER・二つ名とレア度・必殺技 */
+  x.fillStyle=T.ink;fitFont(x,r.name,900,58,900,32,F);x.fillText(r.name,W/2,1084);
+  x.fillStyle=T.sub;x.font='700 28px "Chakra Petch"';x.fillText('POWER',W/2,1132);
+  x.fillStyle=T.ac;x.font='700 118px "Chakra Petch"';x.fillText(r.power.toLocaleString('en-US'),W/2,1240);
+  const nk=nickR(r)+(r.tr&&RAR[r.tr]?'　'+stars(r.tr)+' '+rShort(r.tr):'');x.fillStyle=T.sub;fitFont(x,nk,900,32,960,22,F);x.fillText(nk,W/2,1292);
+  const mv=lv?lmvOf(r):trait(r)[0];x.fillStyle=T.ink;fitFont(x,t('sp')+'：'+mv,800,36,960,22,F);x.fillText(t('sp')+'：'+mv,W/2,1350);
+  /* あいさつ文 */
+  x.strokeStyle=T.gold;x.lineWidth=2;x.beginPath();x.moveTo(260,1392);x.lineTo(W-260,1392);x.stroke();
+  const msg=(o.msg||'').trim()||'旧年中は大変お世話になりました';x.fillStyle=T.ink;fitFont(x,msg,500,40,900,26,MIN);x.fillText(msg,W/2,1458);
+  x.font='700 50px '+MIN;x.fillText('本年もよろしくお願いいたします',W/2,1534);
+  const dl='令和'+(Y-2018)+'年　元旦'+((o.from||'').trim()?'　　'+o.from.trim():'');x.fillStyle=T.sub;fitFont(x,dl,500,36,760,24,MIN);x.fillText(dl,W/2,1604);
+  x.globalAlpha=.4;x.fillStyle=T.ink;x.font='600 20px "Chakra Petch",'+F;x.fillText('PHOTO POWER  '+location.host,W/2,H-66);x.globalAlpha=1;
   x.textAlign='left';return c}
-$('#nenga').addEventListener('click',()=>{openShare($('#nenga'),nengaImg,'photo-power-nenga.png','');ev('nenga')});
+/* 年賀状の設定画面。選ぶたびにプレビューを作り直し、保存用のファイルも先に作っておく（スマホの共有メニューはボタンを押したその場で開く必要があるため） */
+let ngR=null,ngFile=null,ngBlob=null,ngT=0,ngSeq=0;
+function ngPaint(){document.querySelectorAll('#ngM .ngc').forEach(el=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',NG[el.dataset.k]===b.dataset.v)))}
+async function ngRender(){if(!ngR)return;const my=++ngSeq;$('#ngSave').disabled=true;ngFile=null;ngBlob=null;
+  try{localStorage.setItem('pp_ng',JSON.stringify(NG))}catch(e){}
+  const c=await nengaImg(ngR);if(my!==ngSeq)return;$('#ngImg').src=c.toDataURL('image/jpeg',.85);
+  c.toBlob(b=>{if(my!==ngSeq||!b)return;ngBlob=b;try{ngFile=new File([b],'photo-power-nenga-'+nengaYear()+'.png',{type:'image/png'})}catch(e){}$('#ngSave').disabled=false},'image/png')}
+function openNenga(r){if(!r)return;ngR=r;$('#ngMsg').value=NG.msg||'';$('#ngFrom').value=NG.from||'';ngPaint();
+  const one=phoneShare();$('#ngSave').textContent=one?'📤 年賀状を保存・共有':'⬇ 年賀状を保存';$('#ngImg').removeAttribute('src');$('#ngM').classList.add('on');ngRender();ev('nenga')}
+$('#ngM').addEventListener('click',e=>{const b=e.target.closest('.ngc button');if(!b)return;NG[b.parentElement.dataset.k]=b.dataset.v;ngPaint();ngRender()});
+['ngMsg','ngFrom'].forEach(id=>$('#'+id).addEventListener('input',()=>{NG[id==='ngMsg'?'msg':'from']=$('#'+id).value;clearTimeout(ngT);ngT=setTimeout(ngRender,450)}));
+$('#ngSave').addEventListener('click',()=>{if(!ngBlob)return;ev('save');
+  if(ngFile&&phoneShare()&&navigator.canShare({files:[ngFile]})){navigator.share({files:[ngFile]}).then(()=>toast(t('saved'))).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(ngBlob,ngFile.name)}});return}
+  saveDl(ngBlob,'photo-power-nenga-'+nengaYear()+'.png');toast(t('saved'))});
+$('#nenga').addEventListener('click',()=>openNenga(result));
+/* トップの入口：季節中だけ出す。年賀状の読みもの（?m=nenga）から来た人には大きく出す */
+try{if(lang==='ja'&&nengaSeason()){$('#qNenga').hidden=false;if(START_M==='nenga'){const b=document.querySelector('#qs .qbat');b.classList.replace('qmain','qsub');$('#qNenga').classList.replace('qsub','qmain')}}}catch(e){}
 
 $('#lineChal').addEventListener('click',()=>ev('line'));
 
