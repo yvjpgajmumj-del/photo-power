@@ -260,6 +260,10 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 .bsteps li::before{content:counter(bs) '. '}.bsteps li.now{color:#07131d;background:var(--cy);border-color:var(--cy)}.bsteps li.done{color:var(--cy);border-color:rgba(95,211,196,.5)}
 #v-batch.love .bsteps li.now{background:#ff8fc2;border-color:#ff8fc2}
 .qs .qpair{background:rgba(255,143,194,.14)}
+.omibtn{background:linear-gradient(135deg,#d62f3a,#9b1520);color:#fff;border:2px solid #f3d77a}
+.qs .qomi{order:0;background:linear-gradient(135deg,#d62f3a,#8e1019);border:2px solid #f3d77a;color:#fff;box-shadow:0 4px 18px rgba(214,47,58,.35)}.qs .qomi small{color:#ffe3c2}.qs .qomi.qmain{order:-2}
+.omwait{text-align:center;padding:26px 0}.omwait p{margin:8px 0 0;color:#ffe9b8;font-weight:800}.omtube{font-size:64px;display:inline-block;animation:omshake .5s ease-in-out infinite alternate}@keyframes omshake{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+#omImg{display:block;width:70%;margin:0 auto 8px;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .xmasbtn{background:linear-gradient(135deg,#2d9a5f,#1b6b3f);color:#fff;border:2px solid #f6c453}
 .qs .qxmas{order:0;background:linear-gradient(135deg,#2fa866,#1b6b3f);border:2px solid #f6c453;color:#fff;box-shadow:0 4px 18px rgba(40,160,100,.3)}.qs .qxmas small{color:#e6f6d8}.qs .qxmas.qmain{order:-2}
 .nengabtn{background:linear-gradient(135deg,#ff5a5f,#e0243b);color:#fff;border:2px solid #ffd77a}
@@ -362,6 +366,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
       <button type="button" data-s="food"><img src="/s/food.jpg" alt="" width="96" height="96"><span data-i="smFood"></span></button>
       <button type="button" data-s="dog"><img src="/s/dog.jpg" alt="" width="96" height="96"><span data-i="smDog"></span></button>
     </div></div>
+    <label for="file" class="qomi qsub" id="qOmi" data-qm="normal" hidden><span class="em">⛩️</span><span><span>写真おみくじ2027</span><small>写真1枚で今年の運勢・無料</small></span></label>
     <label for="file" class="qxmas qsub" id="qXmas" data-qm="normal" hidden><span class="em">🎄</span><span><span>ペットの写真でクリスマスカード</span><small>無料・12/25まで</small></span></label>
     <label for="file" class="qnenga qsub" id="qNenga" data-qm="normal" hidden><span class="em">🎍</span><span><span>ペットの写真で年賀状を作る</span><small>無料・はがきサイズ・2027年 未年</small></span></label>
     <label for="fileCam" class="qcam" id="qCam" data-qm="normal"><span data-i="qCam"></span></label>
@@ -447,6 +452,7 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div id="cardWrap"></div>
   <div class="thRes" id="thRes" hidden></div>
   <div class="chalRes" id="chalRes" hidden></div>
+  <div class="row" id="omiRow" hidden><button class="btn omibtn" id="omiBtn">⛩️ この写真でおみくじを引く</button></div>
   <div class="row" id="xmasRow" hidden><button class="btn xmasbtn" id="xmas">🎄 この結果でクリスマスカードを作る</button></div>
   <div class="row" id="nengaRow" hidden><button class="btn nengabtn" id="nenga">🎍 この結果で年賀状を作る</button></div>
   <p class="chalAsk" id="chalAsk" hidden></p>
@@ -518,6 +524,15 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
 <div class="modal" id="bVidM"><div class="mbox bvid"><video id="bVid" controls playsinline muted loop></video><button class="btn" id="bVidShare" data-i="bVidShare" hidden></button><button class="btn ghost" id="bVidSave" data-i="bVidSave"></button><p class="bhint" id="bVidNote"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
 <div class="modal" id="bImgM"><div class="mbox bimgs"><div id="bImgs"></div><button class="btn" id="bShareAll" data-i="bShareAll" hidden></button><button class="btn ghost" id="bSaveAll" data-i="bSaveAll"></button><button class="btn ghost" id="bToVid" data-i="bToVid"></button><p class="bhint" data-i="bImgHint"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
 <div class="modal" id="modal"><div class="mbox"><img id="shareImg" alt=""><button class="btn" id="snsBtn" hidden data-i="snsPost"></button><button class="btn ghost" id="dlBtn" data-i="dlImg"></button><p data-i="saveHint" id="saveHintE"></p><button class="btn ghost" data-close data-i="close"></button></div></div>
+<div class="modal" id="omM"><div class="mbox ngbox">
+  <h2>⛩️ 写真おみくじ</h2>
+  <div id="omWait" class="omwait"><div class="omtube">🎋</div><p>おみくじを引いています…</p></div>
+  <img id="omImg" alt="おみくじの結果" hidden>
+  <label class="ngi">名前（なくてもOK）<input id="omNm" maxlength="12" placeholder="例：うちの猫"></label>
+  <button class="btn omibtn" id="omSave" disabled>⏳ 準備中…</button>
+  <p class="ngnote">同じ写真なら、何度引いても同じ結果です。運勢は遊びとして楽しんでください。</p>
+  <button class="btn ghost" data-close data-i="close"></button>
+</div></div>
 <div class="modal" id="ngM"><div class="mbox ngbox">
   <h2 id="ngT">🎍 年賀状をつくる</h2>
   <img id="ngImg" alt="">
@@ -1211,8 +1226,8 @@ $('#qSam3').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if
 let MODE='normal';try{MODE=localStorage.getItem('pp_mode')==='love'?'love':'normal'}catch(e){}
 const modePaint=()=>document.querySelectorAll('#modeSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));
 const setMode=m=>{MODE=m==='love'?'love':'normal';try{localStorage.setItem('pp_mode',MODE)}catch(x){}modePaint()};
-let NG_FLOW=false;
-$('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l){setMode(l.dataset.qm);NG_FLOW=l.id==='qNenga'?'nenga':l.id==='qXmas'?'xmas':false;if(NG_FLOW)ev(NG_FLOW+'q')}});
+let NG_FLOW=false,OMI_FLOW=false;
+$('#qs').addEventListener('click',e=>{const l=e.target.closest('[data-qm]');if(l){setMode(l.dataset.qm);NG_FLOW=l.id==='qNenga'?'nenga':l.id==='qXmas'?'xmas':false;OMI_FLOW=l.id==='qOmi';if(NG_FLOW)ev(NG_FLOW+'q');if(OMI_FLOW)ev('omiq')}});
 /* 下の「写真を選んで戦闘力を測る」枠は戦闘力モードの入口 */
 try{document.querySelector('.box .drop').addEventListener('click',()=>setMode('normal'))}catch(e){}
 $('#exCard').addEventListener('click',()=>$('#trySample').click());
@@ -1332,9 +1347,13 @@ function seenWait(ms){const p=cur.seeP;if(!p)return Promise.resolve([]);
 $('#nm').addEventListener('input',chk);
 /* 写真の読み込み：大きな写真は縮小してから使い、入力中の内容は一時保存（ページが再読み込みされても復元） */
 const DR='pp_draft_v1';
-const saveDraft=()=>{try{if(cur.full)sessionStorage.setItem(DR,JSON.stringify({img:cur.full,name:$('#nm').value,cat:cur.cat}))}catch(e){}};
+const saveDraft=()=>{try{if(cur.full&&!cur.omi)sessionStorage.setItem(DR,JSON.stringify({img:cur.full,name:$('#nm').value,cat:cur.cat}))}catch(e){}};
 const clearDraft=()=>{try{sessionStorage.removeItem(DR)}catch(e){}};
-function setPhoto(data,nav){const im=new Image();im.onload=()=>{cur.img=im;cur.full=data;$('#regImg').src=data;$('#goReg').disabled=false;saveDraft();
+function setPhoto(data,nav){const im=new Image();im.onload=()=>{cur.img=im;cur.full=data;$('#regImg').src=data;$('#goReg').disabled=false;
+  /* おみくじの流れでは登録画面に進まず、下書きも残さない（次に開いたとき登録画面に飛ばないように） */
+  cur.omi=!!(nav&&OMI_FLOW);
+  if(nav&&OMI_FLOW){OMI_FLOW=false;cur.sample=false;ev('pick');try{startSeeing()}catch(e){}openOmi({img:im,seenP:cur.seeP,name:''});return}
+  saveDraft();
   if(nav&&$('#v-home').classList.contains('on'))go('reg');chk();if(nav){cur.sample=false;ev('pick');cur.catManual=false;if(cur.catAuto){cur.cat=null;cur.catAuto=false;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',false));chk()}try{startSeeing()}catch(e){}}};im.src=data}
 $('#file').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
 /* iPhoneは写真の選択画面を閉じるとき、縮小した画面の絵を一瞬かぶせる。直後に重い処理をすると、その絵が描き直されずに残ることがある。
@@ -1482,6 +1501,7 @@ function resMsgs(r){
 }
 function renderCard(r,anim){
   bPrevPaint(r);resMsgs(r);$('#chal').hidden=!!S.offline;
+  try{$('#omiRow').hidden=!(lang==='ja'&&omiSeason())}catch(e){}
   try{$('#nengaRow').hidden=!(lang==='ja'&&nengaSeason());$('#xmasRow').hidden=!(lang==='ja'&&xmasSeason())}catch(e){}
   try{const ca=$('#chalAsk');ca.hidden=!!S.offline||r.md==='love';ca.textContent=t('chalAsk',{p:nf(r.power)})}catch(e){}
   try{$('#xPost').href=xHref(r)}catch(e){}
@@ -1830,6 +1850,71 @@ $('#ngSave').addEventListener('click',()=>{if(!ngBlob)return;ev('save');
   if(ngFile&&phoneShare()&&navigator.canShare({files:[ngFile]})){navigator.share({files:[ngFile]}).then(()=>toast(t('saved'))).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(ngBlob,ngName())}});return}
   saveDl(ngBlob,ngName());toast(t('saved'))});
 
+/* ===== 写真おみくじ（12/20〜1/31）。写真から計算した値で運勢を決めるので、同じ写真なら何度引いても同じ結果 ===== */
+function omiSeason(){const d=new Date(),m=d.getMonth()+1;return (m===12&&d.getDate()>=20)||m===1}
+const OMI_LV=[['大吉',20,0],['中吉',20,0],['小吉',18,1],['吉',20,1],['末吉',15,2],['凶',7,2]];
+const OMI_MSG={'大吉':'なにをやってもうまくいく年。迷ったら「やってみる」が正解。','中吉':'追い風がふいている年。小さな一歩が大きな結果につながる。','小吉':'コツコツが実を結ぶ年。毎日のちょっとした習慣が運を呼ぶ。',
+  '吉':'おだやかに運がめぐる年。いつもの景色に、いいことが隠れている。','末吉':'後半にかけて運が上がる年。あせらず、春を待とう。','凶':'ここから上がるだけの年。引いた時点で、運の底はもう過ぎた。'};
+const OMI_CAT=[['願い事',[['思ったより早く叶う','声に出すと叶いやすい','人に話すと協力者が現れる'],['ゆっくりだが叶う','形を変えて叶う','夏ごろに動きあり'],['焦らなければ叶う','いったん寝かせると吉','小さな願いから叶えよう']]],
+  ['金運',[['思わぬ臨時収入あり','ポイントがたまりやすい','財布を新しくすると吉'],['使いすぎなければ安定','小さな得が積み重なる','レシートを見直すと吉'],['衝動買いに注意','セールの日は深呼吸','貯金箱を用意しよう']]],
+  ['恋愛',[['近くにいる人と急接近','笑顔が最大の武器','連絡は自分からで吉'],['友だちの紹介に縁あり','季節のイベントが鍵','ゆっくり育てると実る'],['自分磨きの年','まずは身近な人を大切に','焦らず待てば道が開く']]],
+  ['健康',[['体が軽く、よく眠れる','新しい運動が続く','朝の散歩が吉'],['寝る前のスマホを少し減らそう','水をこまめに飲むと吉','ストレッチで運気上昇'],['夜ふかしに注意','あたたかくして過ごそう','無理せず早めに休もう']]],
+  ['仕事・学業',[['実力以上の力が出る','新しいことに挑戦して吉','頼られる場面が増える'],['こつこつ型が報われる','メモをとると吉','朝の時間に集中できる'],['整理整頓から始めよう','見直しを忘れずに','休むことも仕事のうち']]]];
+const OMI_PET=['ペット運',[['ごはんの時間に最高の笑顔','新しいおもちゃが大当たり','いつもより甘えてくれる'],['いっしょにお昼寝すると吉','写真がよく撮れる年','散歩コースに新しい発見'],['ちょっぴり気まぐれな年','おやつは控えめに','いつもの場所でのんびりと']]];
+const OMI_ITEM=['あたたかいマグカップ','新しいハンカチ','白いスニーカー','手帳','観葉植物','お気に入りのペン','ふかふかのタオル','みかん','おろしたての靴下','好きな音楽'];
+const OMI_OBJ={cat:'日なたの座布団',dog:'お散歩用のリード',bird:'朝の窓辺',rabbit:'にんじん',hamster:'ひまわりの種',car:'洗車スポンジ',train:'ICカード',cake:'いちごのショートケーキ',pizza:'焼きたてのピザ',cup:'あたたかいマグカップ',book:'読みかけの本',teddy:'ぬいぐるみ'};
+const OMI_COL={red:'赤',orange:'オレンジ',yellow:'黄色',green:'緑',blue:'青',purple:'紫',pink:'ピンク',beige:'ベージュ',brown:'茶色',white:'白',black:'黒',gray:'シルバー'};
+const OMI_COL2=['金色','赤','白','若草色','空色','桜色','山吹色','紺色'];
+/* 写真を16×16に縮めて、明るさと色をざっくり数えたものから決める（細かな画質の差で結果が変わりにくいように） */
+function omiHash(im){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data;let h=2166136261;
+  for(let i=0;i<d.length;i+=4){const v=((d[i]>>5)<<6)|((d[i+1]>>5)<<3)|(d[i+2]>>5);h^=v;h=Math.imul(h,16777619)>>>0}return h>>>0}
+function omiPick(h,obj,col,animal){const rnd=k=>{let x=(h^Math.imul(k+1,2654435761))>>>0;x^=x>>>15;x=Math.imul(x,2246822507)>>>0;x^=x>>>13;return x>>>0};
+  let p=rnd(0)%100,lv=OMI_LV[0];for(const L of OMI_LV){if(p<L[1]){lv=L;break}p-=L[1]}
+  const cats=OMI_CAT.slice(0,animal?4:5).concat(animal?[OMI_PET]:[]);
+  return {lv:lv[0],msg:OMI_MSG[lv[0]],items:cats.map((c,i)=>[c[0],c[1][lv[2]][rnd(i+1)%3]]),item:OMI_OBJ[obj]||OMI_ITEM[rnd(9)%OMI_ITEM.length],color:OMI_COL[col]||OMI_COL2[rnd(10)%OMI_COL2.length]}}
+async function omiImg(src,res,name){
+  const F=getComputedStyle(document.documentElement).getPropertyValue('--f'),Y=nengaYear();
+  try{await Promise.all([document.fonts.load('900 56px '+F,(name||'')+res.items.map(x=>x.join('')).join('')+res.item+res.color),document.fonts.load('700 40px "Chakra Petch"','0123456789')]);await document.fonts.ready}catch(e){}
+  const W=1200,H=1776,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),RED='#b8141f',INK='#2b1a14',GOLD='#c9a227';
+  x.fillStyle='#fbf7ef';x.fillRect(0,0,W,H);x.globalAlpha=.05;x.fillStyle=INK;for(let i=0;i<900;i++)x.fillRect((i*7919)%W,(i*104729)%H,2,2);x.globalAlpha=1;
+  x.strokeStyle=RED;x.lineWidth=10;x.strokeRect(34,34,W-68,H-68);x.lineWidth=3;x.strokeRect(54,54,W-108,H-108);
+  /* 上の帯 */
+  x.fillStyle=RED;x.fillRect(54,54,W-108,170);x.fillStyle='#fff';x.textAlign='center';x.font='900 76px '+MINF;x.fillText('写真おみくじ',W/2,160);x.fillStyle='#f3d77a';x.font='700 34px "Chakra Petch",'+F;x.fillText(Y+'  ・  '+ETO_Y(Y)+'年',W/2,206);
+  /* 写真 */
+  cardPhoto(x,src.img,src.focus||null,250,270,700,420,'auto',18);x.strokeStyle=RED;x.lineWidth=6;x.beginPath();x.roundRect(250,270,700,420,18);x.stroke();
+  /* 運勢 */
+  const who=(name||'').trim();x.fillStyle='#8a6d3b';x.font='800 34px '+F;x.fillText(who?who+' の運勢':'今年の運勢',W/2,760);
+  x.fillStyle=RED;x.font='900 '+(res.lv.length>1?190:220)+'px '+MINF;x.fillText(res.lv,W/2,950);
+  x.fillStyle=INK;fitFont(x,res.msg,700,36,1000,24,MINF);x.fillText(res.msg,W/2,1022);
+  x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();x.moveTo(150,1062);x.lineTo(W-150,1062);x.stroke();
+  /* 項目 */
+  let y=1132;x.textAlign='left';res.items.forEach(([k,v])=>{x.fillStyle=RED;x.beginPath();x.roundRect(150,y-46,210,62,10);x.fill();x.fillStyle='#fff';x.font='900 32px '+F;x.textAlign='center';x.fillText(k,255,y-4);
+    x.textAlign='left';x.fillStyle=INK;fitFont(x,v,700,38,640,24,MINF);x.fillText(v,392,y-2);y+=84});
+  x.strokeStyle=GOLD;x.beginPath();x.moveTo(150,y-28);x.lineTo(W-150,y-28);x.stroke();
+  x.textAlign='center';x.fillStyle='#8a6d3b';x.font='800 30px '+F;x.fillText('ラッキーアイテム',W/2-260,y+24);x.fillText('ラッキーカラー',W/2+260,y+24);
+  x.fillStyle=INK;fitFont(x,res.item,900,40,440,26,F);x.fillText(res.item,W/2-260,y+82);fitFont(x,res.color,900,40,440,26,F);x.fillText(res.color,W/2+260,y+82);
+  x.globalAlpha=.42;x.fillStyle=INK;x.font='600 22px "Chakra Petch",'+F;x.fillText('PHOTO POWER  '+location.host,W/2,H-80);x.globalAlpha=1;
+  return c}
+let omSrc=null,omRes=null,omBlob=null,omFile=null,omSeq=0,omT=0;
+const omName=()=>'photo-power-omikuji-'+nengaYear()+'.png';
+async function omRender(){if(!omSrc||!omRes)return;const my=++omSeq;$('#omSave').disabled=true;$('#omSave').textContent='⏳ 準備中…';omBlob=null;omFile=null;
+  let c;try{c=await omiImg(omSrc,omRes,$('#omNm').value)}catch(e){toast(t('imgFail'));return}if(my!==omSeq)return;
+  $('#omImg').src=c.toDataURL('image/jpeg',.85);$('#omImg').hidden=false;$('#omWait').hidden=true;
+  c.toBlob(b=>{if(my!==omSeq||!b)return;omBlob=b;try{omFile=new File([b],omName(),{type:'image/png'})}catch(e){}$('#omSave').disabled=false;$('#omSave').textContent=phoneShare()?'📤 おみくじを保存・共有':'⬇ おみくじを保存'},'image/png')}
+/* src: {img, seenP, name} または {img, obj, focus, col, name} */
+async function openOmi(src){omSrc=src;omRes=null;$('#omImg').hidden=true;$('#omWait').hidden=false;$('#omNm').value=src.name||'';$('#omM').classList.add('on');ev('omi');
+  const t0=performance.now();let seen=null;if(src.seenP){try{seen=await Promise.race([src.seenP,new Promise(r=>setTimeout(()=>r(null),6000))])}catch(e){}}
+  const obj=src.obj!==undefined?src.obj:(seen&&seen.obj)||'',col=src.col||(seen&&seen.feat&&seen.feat.col)||'';omSrc.focus=src.focus||(seen&&seen.focus)||null;
+  const og=OBJG[obj],animal=['cat','dog','bird','beast','rabbit','otter','panda','hamster'].includes(og);
+  omRes=omiPick(omiHash(src.img),obj,col,animal);
+  const wait=1600-(performance.now()-t0);if(wait>0)await new Promise(r=>setTimeout(r,wait));omRender()}
+$('#omNm').addEventListener('input',()=>{clearTimeout(omT);omT=setTimeout(omRender,350)});
+$('#omSave').addEventListener('click',()=>{if(!omBlob)return;ev('save');
+  if(omFile&&phoneShare()&&navigator.canShare({files:[omFile]})){navigator.share({files:[omFile]}).then(()=>toast(t('saved'))).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(omBlob,omName())}});return}
+  saveDl(omBlob,omName());toast(t('saved'))});
+$('#omiBtn').addEventListener('click',async()=>{const r=result;if(!r)return;let im=LAST&&LAST.id===r.id&&LAST.img&&LAST.img.width?LAST.img:null,foc=im&&LAST.focus||null;
+  if(!im){im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=thumbOf(r)})}openOmi({img:im,obj:r.obj||'',focus:foc,name:r.name})});
+try{if(lang==='ja'&&omiSeason()){$('#qOmi').hidden=false;if(START_M==='omikuji'){const b=document.querySelector('#qs .qbat');b.classList.replace('qmain','qsub');$('#qOmi').classList.replace('qsub','qmain')}}}catch(e){}
 /* 結果の文をコピー（XやTikTokなどに貼れる短い文）。URLの末尾に目印を付けて、ここから来た人を数える */
 $('#copyRes').addEventListener('click',async()=>{if(!result)return;const r=result,mv=isLove(r)?lmvOf(r):trait(r)[0];
   const tx=t('copyTxt',{n:r.name,p:nf(r.power),r:r.rank,m:mv})+'\n'+location.origin+'/?src=copy';let ok=false;
