@@ -1775,7 +1775,10 @@ function cardPhoto(x,im,foc,PX,PY,PW,PH,pos,rad){
     offX=sw<=PW?(sw-PW)/2:cl(offX,0,sw-PW);offY=sh<=PH?(sh-PH)/2:cl(offY,0,sh-PH)}
   else{if(foc&&foc.x!=null)offX=cl(foc.x*dw-PW/2,0,ox);offY=oy*(pos==='top'?.15:pos==='bot'?.85:pos==='mid'?.5:(foc&&foc.y!=null?cl((foc.y*dh-PH*.55)/(oy||1),0,1):.3))}
   x.save();x.beginPath();x.roundRect(PX,PY,PW,PH,rad);x.clip();
-  if(s<1){const tc=document.createElement('canvas');tc.width=32;tc.height=24;tc.getContext('2d').drawImage(im,0,0,32,24);x.imageSmoothingEnabled=true;x.drawImage(tc,PX,PY,PW,PH);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(PX,PY,PW,PH)}
+  if(s<1){/* 余白はぼかした写真で埋める。小さく描いてから何段階かに分けて広げると、どの端末でもモザイクにならずになめらかにぼける */
+    let tc=document.createElement('canvas');tc.width=24;tc.height=18;let tg=tc.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(im,0,0,24,18);
+    for(const [w2,h2] of [[48,36],[96,72],[192,144]]){const nc=document.createElement('canvas');nc.width=w2;nc.height=h2;const ng=nc.getContext('2d');ng.imageSmoothingEnabled=true;ng.imageSmoothingQuality='high';ng.drawImage(tc,0,0,w2,h2);tc=nc}
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(tc,PX,PY,PW,PH);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(PX,PY,PW,PH)}
   x.drawImage(im,PX-offX,PY-offY,dw*s,dh*s);x.restore()}
 /* src: {r} 1枚の結果 / {pair:P.res} 相性診断 */
 async function seasonImg(kind,src,o){
