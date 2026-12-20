@@ -1876,9 +1876,11 @@ const OMI_OBJ={cat:'日なたの座布団',dog:'お散歩用のリード',bird:'
 const OMI_COL={red:'赤',orange:'オレンジ',yellow:'黄色',green:'緑',blue:'青',purple:'紫',pink:'ピンク',beige:'ベージュ',brown:'茶色',white:'白',black:'黒',gray:'シルバー'};
 const OMI_COL2=['金色','赤','白','若草色','空色','桜色','山吹色','紺色'];
 /* 写真を16×16に縮めて、明るさと色をざっくり数えたものから決める（細かな画質の差で結果が変わりにくいように） */
-function omiHash(im){/* 写真を4×4に縮めて、明るさを4段階で見る。端末や画像の大きさのわずかな差で結果が変わりにくいように、あえて粗く見る */
-  const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,4,4);const d=g.getImageData(0,0,4,4).data;let h=2166136261;
-  for(let i=0;i<d.length;i+=4){const v=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)>>6;h^=v+1;h=Math.imul(h,16777619)>>>0}return h>>>0}
+function omiHash(im){/* 差分ハッシュ：写真を9×8に縮め、横に隣り合うマスの明るさを比べた64個の大小から決める。
+     画像の大きさや画質が変わっても結果が変わりにくく、写真が違えば結果もばらける */
+  const c=document.createElement('canvas');c.width=9;c.height=8;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,9,8);const d=g.getImageData(0,0,9,8).data;
+  const L=[];for(let i=0;i<d.length;i+=4)L.push(d[i]*.299+d[i+1]*.587+d[i+2]*.114);let h=2166136261;
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){const b=L[y*9+x]<L[y*9+x+1]?2:1;h^=b+y*16+x*2;h=Math.imul(h,16777619)>>>0}return h>>>0}
 /* ラッキーカラーは認識を待たずに、写真の色から直接決める（色の名前の分け方はAI用と同じ） */
 function omiCol(im){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(im,0,0,32,32);const d=g.getImageData(0,0,32,32).data,hc={};
   for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],bb=d[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb),s2=mx?(mx-mn)/mx:0;if(!(s2>.25&&mx>50))continue;
