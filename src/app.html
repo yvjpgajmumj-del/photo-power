@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visibl
 .qs label.qsub,.qs .qbatch.qsub{min-height:50px;padding:8px 14px;font-size:15px;box-shadow:none}.qs .qsub small{display:none}.qs .qomi small,.qs .qxmas small,.qs .qnenga small{display:block}.qs .qsub .em{font-size:22px}
 .qs .qlove.qsub{background:rgba(255,143,194,.1);border:1.5px solid rgba(255,143,194,.55);color:#ffd6e8}
 .qs .qbat.qsub{background:rgba(95,211,196,.08);border:1.5px solid rgba(95,211,196,.55);color:var(--cy)}
-.ex{cursor:pointer}.extap{display:block;margin-top:8px;text-align:center;font:700 12.5px var(--f);color:var(--cy)}
+.exf{display:flex;gap:12px;align-items:center;margin:0 0 4px;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;background:rgba(159,240,230,.04);cursor:pointer}.exf[hidden]{display:none}.exf img{width:84px;height:auto;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.4);flex:none}.exf small{display:block;color:var(--cy);font:700 12px var(--f);margin-bottom:4px}.exf b{display:block;font-size:16px;margin-bottom:2px}.exf div>span:not(.extap){display:block;font-size:12.5px;color:var(--mut);line-height:1.45}.exf .extap{text-align:left;margin-top:6px}.ex{cursor:pointer}.extap{display:block;margin-top:8px;text-align:center;font:700 12.5px var(--f);color:var(--cy)}
 h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.02em;margin:0}
 .tag{color:var(--cy);font:500 14px "Chakra Petch",sans-serif;letter-spacing:.08em;margin:8px 0 2px}
 .sub{color:var(--mut);margin:0}
@@ -354,16 +354,18 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
     <p class="sub" data-i="tag"></p>
   </div>
   <div class="chal" id="chalIn" hidden></div>
-  <!-- 結果の見本（タップでサンプル診断）。まだ遊んだことのない人だけに出す -->
-  <div class="ex" id="exCard" hidden role="button" tabindex="0">
-    <small data-i="exH"></small>
-    <div class="exb"><img id="exImg" alt=""><div><b id="exName"></b><span class="exbd"><i id="exAttr"></i><i class="exrk">SS</i></span><span class="expw">POWER <em>523,108</em></span><span class="exmv" data-i="exMove"></span></div></div>
-    <span class="extap" data-i="exTap"></span>
-    <button class="btn ghost" id="trySample" type="button" data-i="trySample" hidden></button>
-  </div>
   <div class="qs" id="qs">
     <label for="file" class="qbat qmain" data-qm="normal"><span class="em">⚔️</span><span><span data-i="qBat"></span><small data-i="qBatS"></small></span></label>
     <label for="file" class="qlove qsub" data-qm="love"><span class="em">🐶</span><span><span data-i="qLove"></span><small data-i="qLoveS"></small></span></label>
+    <!-- 結果の見本（タップでサンプル診断）。まだ遊んだことのない人だけに出す -->
+    <div class="ex" id="exCard" hidden role="button" tabindex="0">
+      <small data-i="exH"></small>
+      <div class="exb"><img id="exImg" alt=""><div><b id="exName"></b><span class="exbd"><i id="exAttr"></i><i class="exrk">SS</i></span><span class="expw">POWER <em>523,108</em></span><span class="exmv" data-i="exMove"></span></div></div>
+      <span class="extap" data-i="exTap"></span>
+      <button class="btn ghost" id="trySample" type="button" data-i="trySample" hidden></button>
+    </div>
+    <!-- 投稿などから機能を指定して来た人（?m=omikuji / xmas / nenga）向けの見本。タップで写真を選ぶ -->
+    <div class="exf" id="exFeat" hidden role="button" tabindex="0"><img id="exfImg" alt="" width="84" height="124"><div><small>こんな画像が作れます（見本）</small><b id="exfT"></b><span id="exfS"></span><span class="extap">▶ 写真を選んで作る</span></div></div>
     <div class="qsam3" id="qSam3"><p data-i="qSam3H"></p><div class="qs3">
       <button type="button" data-s="cat"><img src="/s/cat.jpg" alt="" width="96" height="96"><span data-i="smCat"></span></button>
       <button type="button" data-s="food"><img src="/s/food.jpg" alt="" width="96" height="96"><span data-i="smFood"></span></button>
@@ -1208,7 +1210,7 @@ const chk=()=>{$('#goScan').disabled=!(cur.img&&cur.cat);const h=$('#catHint');i
 /* ===== 見本カードと、サンプル画像でのお試しSCAN（ランキングには載せない） ===== */
 const SAMPLES=[{"svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 640\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2b1b5a\"/><stop offset=\".45\" stop-color=\"#e2557a\"/><stop offset=\".7\" stop-color=\"#ffb347\"/></linearGradient><linearGradient id=\"w\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f08a5d\"/><stop offset=\"1\" stop-color=\"#1d1840\"/></linearGradient><radialGradient id=\"g\"><stop offset=\"0\" stop-color=\"#fff6c8\"/><stop offset=\".4\" stop-color=\"#ffd36b\"/><stop offset=\"1\" stop-color=\"#ffd36b\" stop-opacity=\"0\"/></radialGradient></defs><rect width=\"640\" height=\"640\" fill=\"url(#s)\"/><circle cx=\"420\" cy=\"330\" r=\"150\" fill=\"url(#g)\"/><circle cx=\"420\" cy=\"330\" r=\"58\" fill=\"#fff1b0\"/><path d=\"M0 360 120 230 210 320 320 180 430 300 520 220 640 340V430H0Z\" fill=\"#5a2a5e\"/><path d=\"M0 400 90 320 190 390 300 290 400 380 500 310 640 400V440H0Z\" fill=\"#2e1a45\"/><rect y=\"430\" width=\"640\" height=\"210\" fill=\"url(#w)\"/><g fill=\"#fff1b0\" opacity=\".75\"><rect x=\"380\" y=\"450\" width=\"80\" height=\"5\" rx=\"2\"/><rect x=\"395\" y=\"475\" width=\"50\" height=\"4\" rx=\"2\"/><rect x=\"405\" y=\"500\" width=\"30\" height=\"4\" rx=\"2\"/></g></svg>", "cat": "scene", "name": ["夕焼けの山", "Sunset Peaks", "夕阳山峰", "노을 진 산"]}, {"svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 640\"><defs><linearGradient id=\"n\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#070b22\"/><stop offset=\"1\" stop-color=\"#1f2d6b\"/></linearGradient></defs><rect width=\"640\" height=\"640\" fill=\"url(#n)\"/><g fill=\"#fff\"><circle cx=\"60\" cy=\"60\" r=\"2\"/><circle cx=\"150\" cy=\"110\" r=\"1.6\"/><circle cx=\"250\" cy=\"50\" r=\"2\"/><circle cx=\"330\" cy=\"130\" r=\"1.4\"/><circle cx=\"560\" cy=\"80\" r=\"2\"/><circle cx=\"600\" cy=\"170\" r=\"1.5\"/><circle cx=\"90\" cy=\"190\" r=\"1.4\"/></g><circle cx=\"480\" cy=\"120\" r=\"46\" fill=\"#f4f1d0\"/><circle cx=\"500\" cy=\"108\" r=\"44\" fill=\"#0b1230\"/><g fill=\"#101735\"><rect x=\"0\" y=\"300\" width=\"110\" height=\"340\"/><rect x=\"100\" y=\"220\" width=\"90\" height=\"420\"/><rect x=\"185\" y=\"330\" width=\"80\" height=\"310\"/><rect x=\"260\" y=\"170\" width=\"110\" height=\"470\"/><rect x=\"365\" y=\"270\" width=\"85\" height=\"370\"/><rect x=\"445\" y=\"200\" width=\"100\" height=\"440\"/><rect x=\"540\" y=\"310\" width=\"100\" height=\"330\"/></g><g fill=\"#ffd36b\"><rect x=\"120\" y=\"250\" width=\"14\" height=\"18\"/><rect x=\"150\" y=\"290\" width=\"14\" height=\"18\"/><rect x=\"120\" y=\"350\" width=\"14\" height=\"18\"/><rect x=\"280\" y=\"200\" width=\"14\" height=\"18\"/><rect x=\"310\" y=\"240\" width=\"14\" height=\"18\"/><rect x=\"340\" y=\"200\" width=\"14\" height=\"18\"/><rect x=\"280\" y=\"320\" width=\"14\" height=\"18\"/><rect x=\"340\" y=\"390\" width=\"14\" height=\"18\"/><rect x=\"465\" y=\"230\" width=\"14\" height=\"18\"/><rect x=\"495\" y=\"290\" width=\"14\" height=\"18\"/><rect x=\"525\" y=\"230\" width=\"14\" height=\"18\"/><rect x=\"465\" y=\"380\" width=\"14\" height=\"18\"/><rect x=\"20\" y=\"340\" width=\"14\" height=\"18\"/><rect x=\"60\" y=\"400\" width=\"14\" height=\"18\"/><rect x=\"560\" y=\"350\" width=\"14\" height=\"18\"/><rect x=\"600\" y=\"420\" width=\"14\" height=\"18\"/></g><g fill=\"#5fd3c4\"><rect x=\"200\" y=\"360\" width=\"12\" height=\"16\"/><rect x=\"380\" y=\"300\" width=\"12\" height=\"16\"/><rect x=\"410\" y=\"360\" width=\"12\" height=\"16\"/><rect x=\"230\" y=\"430\" width=\"12\" height=\"16\"/></g><rect y=\"590\" width=\"640\" height=\"50\" fill=\"#0a0f26\"/><g fill=\"#ff5fa2\" opacity=\".8\"><rect x=\"40\" y=\"606\" width=\"60\" height=\"5\" rx=\"2\"/><rect x=\"300\" y=\"616\" width=\"90\" height=\"5\" rx=\"2\"/></g><g fill=\"#5fd3c4\" opacity=\".8\"><rect x=\"160\" y=\"620\" width=\"70\" height=\"5\" rx=\"2\"/><rect x=\"470\" y=\"608\" width=\"80\" height=\"5\" rx=\"2\"/></g></svg>", "cat": "building", "name": ["眠らない街", "City That Never Sleeps", "不夜城", "잠들지 않는 도시"]}, {"svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 640\"><defs><linearGradient id=\"k\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1f8fe0\"/><stop offset=\"1\" stop-color=\"#9fe0ff\"/></linearGradient><linearGradient id=\"o\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#0aa5b8\"/><stop offset=\"1\" stop-color=\"#05506e\"/></linearGradient></defs><rect width=\"640\" height=\"640\" fill=\"url(#k)\"/><circle cx=\"510\" cy=\"120\" r=\"56\" fill=\"#fff6c0\"/><circle cx=\"510\" cy=\"120\" r=\"90\" fill=\"#fff6c0\" opacity=\".25\"/><g fill=\"#fff\" opacity=\".95\"><ellipse cx=\"150\" cy=\"140\" rx=\"80\" ry=\"26\"/><ellipse cx=\"200\" cy=\"120\" rx=\"50\" ry=\"30\"/><ellipse cx=\"380\" cy=\"210\" rx=\"70\" ry=\"20\"/></g><rect y=\"330\" width=\"640\" height=\"310\" fill=\"url(#o)\"/><g fill=\"none\" stroke=\"#e8fbff\" stroke-width=\"6\" stroke-linecap=\"round\" opacity=\".85\"><path d=\"M30 380q30-18 60 0t60 0\"/><path d=\"M260 420q30-18 60 0t60 0\"/><path d=\"M470 370q30-18 60 0t60 0\"/><path d=\"M120 480q30-18 60 0t60 0\"/><path d=\"M380 520q30-18 60 0t60 0\"/></g><path d=\"M0 560q160-60 320 0t320 0V640H0Z\" fill=\"#f4d9a0\"/><path d=\"M0 560q160-60 320 0t320 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\" opacity=\".9\"/></svg>", "cat": "scene", "name": ["真夏の海", "Midsummer Sea", "盛夏之海", "한여름 바다"]}];
 const svgUrl=x=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
-function exPaint(){const el=$('#exCard');if(!el)return;el.hidden=load().length>0;if(el.hidden)return;
+function exPaint(){const el=$('#exCard');if(!el)return;el.hidden=load().length>0||!!window.__feat;if(el.hidden)return;
   if(!$('#exImg').src)$('#exImg').src=svgUrl(SAMPLES[0].svg);$('#exName').textContent=L4(SAMPLES[0].name);$('#exAttr').textContent=attrName('fire')}
 /* 見本の写真（猫・ごはん・犬）。何が写っているかは最初から決めておき、待ち時間なしで、その物に合った必殺技やコメントが出るようにする */
 const SAM3={cat:{cat:'animal',nm:['トラ','Tora','虎斑','토라'],seen:{labels:['cat'],obj:'cat',cat:'animal',focus:{x:.62,y:.5,box:[.25,.3,.75,.62]},feat:{br:'normal',col:'brown',viv:'normal',pos:'center',vpos:'middle',size:'big',objs:['cat'],person:0}}},
@@ -1237,7 +1239,7 @@ try{document.querySelector('.box .drop').addEventListener('click',()=>setMode('n
 $('#exCard').addEventListener('click',()=>$('#trySample').click());
 $('#qCam').addEventListener('click',()=>{try{humanLoad()}catch(e){}});
 /* SNSのモード別リンク（?m=love）で来た人には、そのモードの入口を大きく出す */
-const START_M=(()=>{try{return new URLSearchParams(location.search).get('m')||''}catch(e){return ''}})();
+const START_M=(()=>{try{const m=new URLSearchParams(location.search).get('m')||'';return {omi:'omikuji',card:'xmas'}[m]||m}catch(e){return ''}})();
 (function(){let mm='normal';try{if(new URLSearchParams(location.search).get('m')==='love')mm='love'}catch(e){}
   const bat=document.querySelector('#qs .qbat'),love=document.querySelector('#qs .qlove');if(mm==='love'){bat.classList.replace('qmain','qsub');love.classList.replace('qsub','qmain');$('#qCam').dataset.qm='love'}})();
 /* 宣伝リンク用：?m=love で恋愛相談モードを選んだ状態で開く */
@@ -1953,6 +1955,12 @@ $('#pXmas').addEventListener('click',()=>{if(P.res)openCard('xmas',{pair:P.res})
 try{if(lang==='ja'){const sw=id=>{const b=document.querySelector('#qs .qbat');b.classList.replace('qmain','qsub');$(id).classList.replace('qsub','qmain')};
   if(nengaSeason()){$('#qNenga').hidden=false;if(START_M==='nenga')sw('#qNenga')}
   if(xmasSeason()){$('#qXmas').hidden=false;if(START_M==='xmas')sw('#qXmas')}}}catch(e){}
+/* ?m=omikuji / xmas / nenga で来た人：その機能のボタンを一番上に、見本をその機能のものに、戦闘力のサンプル3枚は隠す */
+try{const F={omikuji:['#qOmi','omi','写真おみくじ2027','写真1枚で、大吉〜凶と今年の運勢。同じ写真なら、何度引いても同じ結果。'],xmas:['#qXmas','xmas','ペットのクリスマスカード','写真と名前を入れるだけ。2枚選べば、相性入りのカードも。'],nenga:['#qNenga','nenga','ペットの年賀状','写真1枚で、はがきサイズの年賀状。2027年 未年。']}[START_M];
+  if(lang==='ja'&&F&&!$(F[0]).hidden){window.__feat=1;const qs=$('#qs'),b=$(F[0]);qs.prepend(b);
+    $('#exfImg').src='/s/'+F[1]+'.jpg';$('#exfT').textContent=F[2];$('#exfS').textContent=F[3];
+    const ef=$('#exFeat');ef.hidden=false;b.after(ef);ef.onclick=()=>b.click();
+    $('#exCard').hidden=true;$('#qSam3').hidden=true}}catch(e){}
 
 $('#lineChal').addEventListener('click',()=>ev('line'));
 
