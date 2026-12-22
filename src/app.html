@@ -1949,7 +1949,9 @@ try{if(lang==='ja'&&omiSeason()){$('#qOmi').hidden=false;if(START_M==='omikuji')
 let bragFile=null,bragFor=null;
 const bragTxt=r=>{const mv=isLove(r)?lmvOf(r):trait(r)[0];return (lang==='ja'?t('copyTxt',{n:r.name,p:nf(r.power),r:r.rank,m:mv}):shareBody(r))+'\n'+location.origin+'/?src=share'};
 async function prepBrag(r){bragFile=null;bragFor=r;const b=$('#bragShare');
-  try{$('#brag').hidden=!!S.offline;const one=phoneShare&&phoneShare();b.textContent=one?'📤 画像つきでシェア':'📤 シェア用の画像を作る';$('#bragS').hidden=!one}catch(e){}
+  try{$('#brag').hidden=!!S.offline;const one=phoneShare&&phoneShare();b.textContent=one?'📤 画像つきでシェア':'📤 シェア用の画像を作る';$('#bragS').hidden=!one;
+    /* スマホでは「画像つきでシェア」と同じ動きになるので、「共有用の画像を作る」は隠す（パソコンでは残す） */
+    $('#share').closest('.row').hidden=one&&!S.offline}catch(e){}
   try{await new Promise(k=>setTimeout(k,600));if(result!==r)return;const c=await shareImg(r);if(result!==r)return;
     c.toBlob(bl=>{try{if(bl&&result===r){const f=new File([bl],'photo-power.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))bragFile=f}}catch(e){}},'image/png')}catch(e){}}
 $('#bragShare').addEventListener('click',()=>{if(!result)return;const r=result,tx=bragTxt(r);ev('brag');
