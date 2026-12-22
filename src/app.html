@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible,label:focus-visible,select:focus-visibl
 .qs label.qsub,.qs .qbatch.qsub{min-height:50px;padding:8px 14px;font-size:15px;box-shadow:none}.qs .qsub small{display:none}.qs .qomi small,.qs .qxmas small,.qs .qnenga small{display:block}.qs .qsub .em{font-size:22px}
 .qs .qlove.qsub{background:rgba(255,143,194,.1);border:1.5px solid rgba(255,143,194,.55);color:#ffd6e8}
 .qs .qbat.qsub{background:rgba(95,211,196,.08);border:1.5px solid rgba(95,211,196,.55);color:var(--cy)}
-.exf{display:flex;gap:12px;align-items:center;margin:0 0 4px;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;background:rgba(159,240,230,.04);cursor:pointer}.exf[hidden]{display:none}.exf img{width:84px;height:auto;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.4);flex:none}.exf small{display:block;color:var(--cy);font:700 12px var(--f);margin-bottom:4px}.exf b{display:block;font-size:16px;margin-bottom:2px}.exf div>span:not(.extap){display:block;font-size:12.5px;color:var(--mut);line-height:1.45}.exf .extap{text-align:left;margin-top:6px}.ex{cursor:pointer}.extap{display:block;margin-top:8px;text-align:center;font:700 12.5px var(--f);color:var(--cy)}
+.brag{margin:14px 0 6px;text-align:center}.bragH{margin:0 0 8px;font:800 15px var(--f);color:var(--ink,#fff)}.btn.bragbtn{width:100%;font-size:17px;margin-top:0;padding:16px;background:linear-gradient(135deg,#ffd45a,#ff8a3d);color:#1a1200;box-shadow:0 6px 20px rgba(255,170,60,.35)}.brag small{display:block;margin-top:6px;font-size:12px;color:var(--mut)}.exf{display:flex;gap:12px;align-items:center;margin:0 0 4px;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;background:rgba(159,240,230,.04);cursor:pointer}.exf[hidden]{display:none}.exf img{width:84px;height:auto;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.4);flex:none}.exf small{display:block;color:var(--cy);font:700 12px var(--f);margin-bottom:4px}.exf b{display:block;font-size:16px;margin-bottom:2px}.exf div>span:not(.extap){display:block;font-size:12.5px;color:var(--mut);line-height:1.45}.exf .extap{text-align:left;margin-top:6px}.ex{cursor:pointer}.extap{display:block;margin-top:8px;text-align:center;font:700 12.5px var(--f);color:var(--cy)}
 h1{font:700 clamp(34px,10vw,44px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.02em;margin:0}
 .tag{color:var(--cy);font:500 14px "Chakra Petch",sans-serif;letter-spacing:.08em;margin:8px 0 2px}
 .sub{color:var(--mut);margin:0}
@@ -458,6 +458,8 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div id="cardWrap"></div>
   <div class="thRes" id="thRes" hidden></div>
   <div class="chalRes" id="chalRes" hidden></div>
+  <!-- 結果のすぐ下：画像と文をそのまま共有メニューに出す（スマホは1タップ） -->
+  <div class="brag" id="brag"><p class="bragH">この結果を自慢する</p><button class="btn bragbtn" id="bragShare" type="button">📤 画像つきでシェア</button><small id="bragS">X・インスタ・LINEなどに、カードの画像と文がそのまま出ます</small></div>
   <div class="row" id="omiRow" hidden><button class="btn omibtn" id="omiBtn">⛩️ この写真でおみくじを引く</button></div>
   <div class="row" id="xmasRow" hidden><button class="btn xmasbtn" id="xmas">🎄 この結果でクリスマスカードを作る</button></div>
   <div class="row" id="nengaRow" hidden><button class="btn nengabtn" id="nenga">🎍 この結果で年賀状を作る</button></div>
@@ -867,7 +869,7 @@ const D={
  qrSub:['この結果に挑戦できます','Try to beat this result','来挑战这个结果吧','이 결과에 도전해 보세요'],
  power:['POWER値','POWER','POWER值','POWER 수치'],attrFmt:['{a}属性','{a}','{a}属性','{a} 속성'],
  atk:['攻撃','Attack','攻击','공격'],def:['防御','Defense','防御','방어'],spd:['素早さ','Speed','速度','스피드'],mag:['魔力','Magic','魔力','마력'],
- shareTxt:['【PHOTO POWER】「{name}」のPOWER値は {p}！ ランク{r}／{a}{t}{od} #PHOTOPOWER','[PHOTO POWER] "{name}" hit {p} POWER! Rank {r} / {a}{t}{od} #PHOTOPOWER','【PHOTO POWER】「{name}」的POWER值为 {p}！等级{r}／{a}{t}{od} #PHOTOPOWER','【PHOTO POWER】「{name}」의 POWER 수치는 {p}! 랭크 {r} / {a}{t}{od} #PHOTOPOWER'],
+ shareTxt:['「{name}」の戦闘力を測ったら {p} でした！ ランク{r}／{a}{t}{od}\nあなたの写真は何POWER？ #写真の戦闘力','[PHOTO POWER] "{name}" hit {p} POWER! Rank {r} / {a}{t}{od} #PHOTOPOWER','【PHOTO POWER】「{name}」的POWER值为 {p}！等级{r}／{a}{t}{od} #PHOTOPOWER','【PHOTO POWER】「{name}」의 POWER 수치는 {p}! 랭크 {r} / {a}{t}{od} #PHOTOPOWER'],
  helpT:['ランクとレアリティの見方','How ranks & rarity work','等级与稀有度说明','랭크와 레어도 보는 법'],
  rankH:['ランク：POWER値で決まります','Rank: set by your POWER','等级：由POWER值决定','랭크: POWER 수치로 결정돼요'],
  rarH:['TITLEのレアリティ：★が多いほど貴重','TITLE rarity: more ★ = rarer','TITLE稀有度：★越多越珍贵','TITLE 레어도: ★가 많을수록 귀해요'],
@@ -1513,6 +1515,7 @@ function renderCard(r,anim){
   try{$('#nengaRow').hidden=!(lang==='ja'&&nengaSeason());$('#xmasRow').hidden=!(lang==='ja'&&xmasSeason())}catch(e){}
   try{const ca=$('#chalAsk');ca.hidden=!!S.offline||r.md==='love';ca.textContent=t('chalAsk',{p:nf(r.power)})}catch(e){}
   try{$('#xPost').href=xHref(r)}catch(e){}
+  try{prepBrag(r)}catch(e){}
   try{$('#lineChal').href='https://line.me/R/share?text='+encodeURIComponent(t('lineTxt',{name:r.name,p:nf(r.power),r:rk2(r)})+'\n'+chalLink(r));$('#lineChal').hidden=!!S.offline}catch(e){}
   const fl=(r.od?'<span class="flag od">OVERDRIVE</span>':'')+(r.bt?`<span class="flag bt">${esc(t('bt'))}</span>`:'');
   const tr=r.tr||'COMMON',tc=RAR[tr][0],tw=trait(r);
@@ -1942,6 +1945,16 @@ $('#omSave').addEventListener('click',()=>{if(!omBlob)return;ev('save');
 $('#omiBtn').addEventListener('click',async()=>{const r=result;if(!r)return;let im=LAST&&LAST.id===r.id&&LAST.img&&LAST.img.width?LAST.img:null,foc=im&&LAST.focus||null;
   if(!im){im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=thumbOf(r)})}openOmi({img:im,obj:r.obj||'',focus:foc,name:r.name})});
 try{if(lang==='ja'&&omiSeason()){$('#qOmi').hidden=false;if(START_M==='omikuji'){const b=document.querySelector('#qs .qbat');b.classList.replace('qmain','qsub');$('#qOmi').classList.replace('qsub','qmain')}}}catch(e){}
+/* 「画像つきでシェア」：結果が出たら共有画像を先に作っておき、押したらすぐ共有メニューを開く（スマホは1タップ） */
+let bragFile=null,bragFor=null;
+const bragTxt=r=>{const mv=isLove(r)?lmvOf(r):trait(r)[0];return (lang==='ja'?t('copyTxt',{n:r.name,p:nf(r.power),r:r.rank,m:mv}):shareBody(r))+'\n'+location.origin+'/?src=share'};
+async function prepBrag(r){bragFile=null;bragFor=r;const b=$('#bragShare');
+  try{$('#brag').hidden=!!S.offline;const one=phoneShare&&phoneShare();b.textContent=one?'📤 画像つきでシェア':'📤 シェア用の画像を作る';$('#bragS').hidden=!one}catch(e){}
+  try{await new Promise(k=>setTimeout(k,600));if(result!==r)return;const c=await shareImg(r);if(result!==r)return;
+    c.toBlob(bl=>{try{if(bl&&result===r){const f=new File([bl],'photo-power.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))bragFile=f}}catch(e){}},'image/png')}catch(e){}}
+$('#bragShare').addEventListener('click',()=>{if(!result)return;const r=result,tx=bragTxt(r);ev('brag');
+  if(bragFile&&bragFor===r&&phoneShare()){navigator.share({files:[bragFile],text:tx}).catch(e=>{if(!e||e.name!=='AbortError')openShare($('#bragShare'),shareImg,'photo-power.png',tx)});return}
+  openShare($('#bragShare'),shareImg,'photo-power.png',tx)});
 /* 結果の文をコピー（XやTikTokなどに貼れる短い文）。URLの末尾に目印を付けて、ここから来た人を数える */
 $('#copyRes').addEventListener('click',async()=>{if(!result)return;const r=result,mv=isLove(r)?lmvOf(r):trait(r)[0];
   const tx=t('copyTxt',{n:r.name,p:nf(r.power),r:r.rank,m:mv})+'\n'+location.origin+'/?src=copy';let ok=false;
