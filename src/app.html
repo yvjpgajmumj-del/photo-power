@@ -1770,6 +1770,37 @@ function star5(x,cx,cy,R,col){x.save();x.fillStyle=col;x.beginPath();for(let i=0
 function flake(x,cx,cy,R,col){x.save();x.strokeStyle=col;x.lineWidth=Math.max(2,R/8);x.lineCap='round';for(let i=0;i<6;i++){const a=i*Math.PI/3,ex=cx+Math.cos(a)*R,ey=cy+Math.sin(a)*R;x.beginPath();x.moveTo(cx,cy);x.lineTo(ex,ey);x.stroke();
   const mx=cx+Math.cos(a)*R*.6,my=cy+Math.sin(a)*R*.6;[a+.6,a-.6].forEach(b=>{x.beginPath();x.moveTo(mx,my);x.lineTo(mx+Math.cos(b)*R*.3,my+Math.sin(b)*R*.3);x.stroke()})}x.restore()}
 /* 写真1枚を枠に入れる。おまかせは、写っている物（box）が収まるように。収まらないときは縮めて、空いたところはぼかした写真で埋める */
+/* 写真の中で「顔らしい」ところを探す。目・鼻・口は、毛並みより明暗の差がはっきりしているので、
+   小さく縮めた写真で明暗の差が強いところに枠を合わせる。写っている物の枠の外は軽く数える */
+const EDGE_C=new WeakMap();
+function edgeMap(im){let e=EDGE_C.get(im);if(e)return e;const iw=im.naturalWidth||im.width||1,ih=im.naturalHeight||im.height||1,k=72/Math.max(iw,ih),w=Math.max(8,Math.round(iw*k)),h=Math.max(8,Math.round(ih*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data,L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
+  const E=new Float32Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,gx=L[i+1]-L[i-1],gy=L[i+w]-L[i-w];const m=Math.hypot(gx,gy);E[i]=m*m}
+  e={w,h,E};try{EDGE_C.set(im,e)}catch(_){}return e}
+function faceWin(im,box,wn,hn,cx0,cy0){try{const {w,h,E}=edgeMap(im);if(wn>=1&&hn>=1)return null;
+  const W2=Math.max(1,Math.round(wn*w)),H2=Math.max(1,Math.round(hn*h));
+  /* 見つけた枠は鼻先や耳の先が少しはみ出しやすいので、ひと回り広げて使う */
+  const mX=box[2]*.08,mY=box[3]*.06,bx=box[0]-mX,by=box[1]-mY,bw=box[2]+mX*2,bh=box[3]+mY*2;
+  /* 枠の外は軽く数える */
+  const wt=(x,y)=>{const u=(x+.5)/w,v=(y+.5)/h;return u>=bx&&u<=bx+bw&&v>=by&&v<=by+bh?1:.25};
+  const I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=E[y*w+x]*wt(x,y);I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+r}}
+  const sum=(x,y)=>I[(y+H2)*(w+1)+x+W2]-I[y*(w+1)+x+W2]-I[(y+H2)*(w+1)+x]+I[y*(w+1)+x];
+  let best=-1,bx0=0,by0=0,tot=I[h*(w+1)+w]||1;
+  for(let y=0;y<=h-H2;y++)for(let x=0;x<=w-W2;x++){
+    /* いつもの位置から離れるほど少し減らす（大差がないときは今までどおりの切り取りになる） */
+    const dx=(x+W2/2)/w-cx0,dy=(y+H2/2)/h-cy0,sc=sum(x,y)/tot-.12*(dx*dx+dy*dy);if(sc>best){best=sc;bx0=x;by0=y}}
+  /* 写真全体（写っている物の枠の中を重く）で、明暗の差がとくに強いところ（目・鼻・口が集まりやすい）の重心に枠を合わせる。鼻先が端で切れるのを防ぐ */
+  const vals=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)vals.push(E[y*w+x]*wt(x,y));vals.sort((p,q)=>q-p);
+  const th=vals[Math.max(0,Math.floor(vals.length*.04))]||0;let sx=0,sy=0,sn=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=E[y*w+x]*wt(x,y);if(v>=th&&v>0){sx+=(x+.5)*v;sy+=(y+.5)*v;sn+=v}}
+  if(sn>0){const mx=sx/sn,my=sy/sn;bx0=Math.min(w-W2,Math.max(0,Math.round(mx-W2/2)));by0=Math.min(h-H2,Math.max(0,Math.round(my-H2*.45)))}
+  /* とくに強い点（上位1.5%）がまとまっていて枠に収まるなら、その範囲がちょうど真ん中に来るようにする（端の鼻先も入る） */
+  {const t2=vals[Math.max(0,Math.floor(vals.length*.015))]||0;let x1=1e9,x2=-1,y1=1e9,y2=-1;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=E[y*w+x]*wt(x,y);if(v>=t2&&v>0&&wt(x,y)===1){if(x<x1)x1=x;if(x>x2)x2=x;if(y<y1)y1=y;if(y>y2)y2=y}}
+   if(x2>=0&&x2-x1+1<=W2*.9)bx0=Math.min(w-W2,Math.max(0,Math.round((x1+x2+1)/2-W2/2)));
+   if(y2>=0&&y2-y1+1<=H2*.9)by0=Math.min(h-H2,Math.max(0,Math.round((y1+y2+1)/2-H2*.47)))}
+  return [bx0/w,by0/h]}catch(e){return null}}
 function cardPhoto(x,im,foc,PX,PY,PW,PH,pos,rad){
   const iw=im.naturalWidth||im.width||1,ih=im.naturalHeight||im.height||1,k=Math.max(PW/iw,PH/ih),dw=iw*k,dh=ih*k,ox=dw-PW,oy=dh-PH;
   const cl=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),bx=foc&&foc.box;let s=1,offX=ox/2,offY=oy/2;
@@ -1778,8 +1809,13 @@ function cardPhoto(x,im,foc,PX,PY,PW,PH,pos,rad){
     const sw=dw*s,sh=dh*s,L=bx[0]*sw,Wb=bx[2]*sw,T=rT*sh,Hb=rH*sh,fullH=bx[3]*sh;
     offX=Wb<=PW?L+Wb/2-PW/2:foc.x*sw-PW/2;
     offY=pos==='top'?T-PH*.06:pos==='bot'?bx[1]*sh+fullH-PH*.94:pos==='mid'?bx[1]*sh+fullH/2-PH/2:T+Hb/2-PH/2;
-    offX=sw<=PW?(sw-PW)/2:cl(offX,0,sw-PW);offY=sh<=PH?(sh-PH)/2:cl(offY,0,sh-PH)}
-  else{if(foc&&foc.x!=null)offX=cl(foc.x*dw-PW/2,0,ox);offY=oy*(pos==='top'?.15:pos==='bot'?.85:pos==='mid'?.5:(foc&&foc.y!=null?cl((foc.y*dh-PH*.55)/(oy||1),0,1):.3))}
+    offX=sw<=PW?(sw-PW)/2:cl(offX,0,sw-PW);offY=sh<=PH?(sh-PH)/2:cl(offY,0,sh-PH);
+    /* 写っている物が枠に入りきらないとき（横向きの犬・耳の長いうさぎなど）は、顔らしいところに寄せる（位置を指定したときは除く） */
+    if((pos==='auto'||!pos)&&(Wb>PW*1.02||fullH>PH*1.02)&&(sw>PW||sh>PH)){const fw=faceWin(im,bx,PW/sw,PH/sh,(offX+PW/2)/sw,(offY+PH/2)/sh);
+      if(fw){if(sw>PW)offX=cl(fw[0]*sw,0,sw-PW);if(sh>PH)offY=cl(fw[1]*sh,0,sh-PH)}}}
+  else{if(foc&&foc.x!=null)offX=cl(foc.x*dw-PW/2,0,ox);offY=oy*(pos==='top'?.15:pos==='bot'?.85:pos==='mid'?.5:(foc&&foc.y!=null?cl((foc.y*dh-PH*.55)/(oy||1),0,1):.3))
+    /* 写っている物がわからないとき（相性診断の写真など）も、顔らしいところに寄せる */
+    if((pos==='auto'||!pos)&&!(foc&&foc.x!=null)&&(ox>2||oy>2)){const fw=faceWin(im,[0,0,1,1],PW/dw,PH/dh,(offX+PW/2)/dw,(offY+PH/2)/dh);if(fw){if(ox>2)offX=cl(fw[0]*dw,0,ox);if(oy>2)offY=cl(fw[1]*dh,0,oy)}}}
   x.save();x.beginPath();x.roundRect(PX,PY,PW,PH,rad);x.clip();
   if(s<1){/* 余白はぼかした写真で埋める。小さく描いてから何段階かに分けて広げると、どの端末でもモザイクにならずになめらかにぼける */
     let tc=document.createElement('canvas');tc.width=24;tc.height=18;let tg=tc.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(im,0,0,24,18);
