@@ -549,6 +549,9 @@ input[type=text]:focus{border-color:var(--cy);outline:0}
   <div class="ngo"><b>色</b><div class="ngc" data-k="th" id="ngTh"></div></div>
   <div class="ngo"><b id="ngPwL">戦闘力</b><div class="ngc" data-k="pw"><button data-v="off">入れない（シンプル）</button><button data-v="on">入れる</button></div></div>
   <div class="ngo"><b>写真の位置</b><div class="ngc" data-k="pos"><button data-v="auto">おまかせ</button><button data-v="top">上を見せる</button><button data-v="mid">まん中</button><button data-v="bot">下を見せる</button></div></div>
+  <div class="ngo" id="ngHx"><b>左右の位置</b><div class="ngc" data-k="hx"><button data-v="l">◀ 左を見せる</button><button data-v="auto">おまかせ</button><button data-v="r">右を見せる ▶</button></div></div>
+  <div class="ngo" id="ngHxa"><b>左の写真の左右</b><div class="ngc" data-k="hxa"><button data-v="l">◀ 左を見せる</button><button data-v="auto">おまかせ</button><button data-v="r">右を見せる ▶</button></div></div>
+  <div class="ngo" id="ngHxb"><b>右の写真の左右</b><div class="ngc" data-k="hxb"><button data-v="l">◀ 左を見せる</button><button data-v="auto">おまかせ</button><button data-v="r">右を見せる ▶</button></div></div>
   <label class="ngi"><span id="ngMsgL">ひとこと</span><input id="ngMsg" maxlength="24" placeholder="ここにひとこと（24字まで）"></label>
   <label class="ngi">差出人（なくてもOK）<input id="ngFrom" maxlength="16" placeholder="ここに差出人（16字まで）"></label>
   <button class="btn nengabtn" id="ngSave" disabled>⬇ 保存</button>
@@ -1744,7 +1747,7 @@ const CARD={nenga:{em:'🎍',name:'年賀状',file:'nenga',btn:'nengabtn',
   xmas:{em:'🎄',name:'クリスマスカード',file:'xmas',btn:'xmasbtn',
     g:[['mc','Merry Christmas'],['jp','メリークリスマス'],['hh','Happy Holidays']],th:[['red','赤と金'],['green','緑と金'],['snow','雪の白']],
     msg0:'すてきなクリスマスを',line2:'',pairL:'ふたりの相性',note:'SNSに投稿したり、プリントしてカードとして渡したりできます。'}};
-const CP={nenga:{g:'kinga',th:'shu',pos:'auto',pw:'off',msg:'',from:''},xmas:{g:'mc',th:'red',pos:'auto',pw:'off',msg:'',from:''}};
+const CP={nenga:{g:'kinga',th:'shu',pos:'auto',hx:'auto',hxa:'auto',hxb:'auto',pw:'off',msg:'',from:''},xmas:{g:'mc',th:'red',pos:'auto',hx:'auto',hxa:'auto',hxb:'auto',pw:'off',msg:'',from:''}};
 let CFROM='';try{const o=JSON.parse(localStorage.getItem('pp_card2')||'{}');['nenga','xmas'].forEach(k=>{if(o[k]){if(o[k].g)CP[k].g=o[k].g;if(o[k].th)CP[k].th=o[k].th}});CFROM=String(o.from||'').slice(0,16)}catch(e){}
 function plum(x,cx,cy,R,col){x.save();x.fillStyle=col;for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;x.beginPath();x.arc(cx+Math.cos(a)*R*.62,cy+Math.sin(a)*R*.62,R*.48,0,7);x.fill()}
   x.fillStyle='#f3d77a';x.beginPath();x.arc(cx,cy,R*.3,0,7);x.fill();x.restore()}
@@ -1801,7 +1804,7 @@ function faceWin(im,box,wn,hn,cx0,cy0){try{const {w,h,E}=edgeMap(im);if(wn>=1&&h
    if(x2>=0&&x2-x1+1<=W2*.9)bx0=Math.min(w-W2,Math.max(0,Math.round((x1+x2+1)/2-W2/2)));
    if(y2>=0&&y2-y1+1<=H2*.9)by0=Math.min(h-H2,Math.max(0,Math.round((y1+y2+1)/2-H2*.47)))}
   return [bx0/w,by0/h]}catch(e){return null}}
-function cardPhoto(x,im,foc,PX,PY,PW,PH,pos,rad){
+function cardPhoto(x,im,foc,PX,PY,PW,PH,pos,rad,hx){
   const iw=im.naturalWidth||im.width||1,ih=im.naturalHeight||im.height||1,k=Math.max(PW/iw,PH/ih),dw=iw*k,dh=ih*k,ox=dw-PW,oy=dh-PH;
   const cl=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),bx=foc&&foc.box;let s=1,offX=ox/2,offY=oy/2;
   if(bx){const big=bx[3]>.6,rT=bx[1],rH=bx[3]*(big?.62:1);
@@ -1816,6 +1819,8 @@ function cardPhoto(x,im,foc,PX,PY,PW,PH,pos,rad){
   else{if(foc&&foc.x!=null)offX=cl(foc.x*dw-PW/2,0,ox);offY=oy*(pos==='top'?.15:pos==='bot'?.85:pos==='mid'?.5:(foc&&foc.y!=null?cl((foc.y*dh-PH*.55)/(oy||1),0,1):.3))
     /* 写っている物がわからないとき（相性診断の写真など）も、顔らしいところに寄せる */
     if((pos==='auto'||!pos)&&!(foc&&foc.x!=null)&&(ox>2||oy>2)){const fw=faceWin(im,[0,0,1,1],PW/dw,PH/dh,(offX+PW/2)/dw,(offY+PH/2)/dh);if(fw){if(ox>2)offX=cl(fw[0]*dw,0,ox);if(oy>2)offY=cl(fw[1]*dh,0,oy)}}}
+  /* 左右の指定（横向きの動物の顔が切れるときに）：写っている物の左端／右端が見えるように。わからなければ写真の端 */
+  if(hx==='l'||hx==='r'){const sw2=dw*s;if(sw2>PW){const b=foc&&foc.box,m=.06*sw2;offX=hx==='l'?(b?b[0]*sw2-m:0):(b?(b[0]+b[2])*sw2+m-PW:sw2-PW);offX=cl(offX,0,sw2-PW)}}
   x.save();x.beginPath();x.roundRect(PX,PY,PW,PH,rad);x.clip();
   if(s<1){/* 余白はぼかした写真で埋める。小さく描いてから何段階かに分けて広げると、どの端末でもモザイクにならずになめらかにぼける */
     let tc=document.createElement('canvas');tc.width=24;tc.height=18;let tg=tc.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(im,0,0,24,18);
@@ -1852,10 +1857,10 @@ async function seasonImg(kind,src,o){
   /* 写真（戦闘力を入れないときは大きく） */
   const PX=170,PY=370,PW=860,PH=showPw?640:780;
   if(pr){const gap=40,w2=(PW-gap)/2,ia=await bLoadImg(P.a.full),ib=await bLoadImg(P.b.full);
-    [[ia,P.a,PX],[ib,P.b,PX+w2+gap]].forEach(([im,it,px])=>{cardPhoto(x,im,it.focus||null,px,PY,w2,PH,o.pos,22);x.strokeStyle=T.ac;x.lineWidth=8;x.beginPath();x.roundRect(px,PY,w2,PH,22);x.stroke()});
+    [[ia,P.a,PX],[ib,P.b,PX+w2+gap]].forEach(([im,it,px])=>{cardPhoto(x,im,it.focus||null,px,PY,w2,PH,o.pos,22,px===PX?o.hxa:o.hxb);x.strokeStyle=T.ac;x.lineWidth=8;x.beginPath();x.roundRect(px,PY,w2,PH,22);x.stroke()});
     x.fillStyle=T.gold;x.beginPath();x.arc(W/2,PY+PH/2,38,0,7);x.fill();x.fillStyle=T.b2;x.font='900 44px '+SERIF;x.textBaseline='middle';x.fillText('&',W/2,PY+PH/2+2);x.textBaseline='alphabetic'}
   else{let im=LAST&&LAST.id===r.id&&LAST.img&&LAST.img.width?LAST.img:null,foc=im&&LAST.focus||null;if(!im){im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=thumbOf(r)})}
-    cardPhoto(x,im,foc,PX,PY,PW,PH,o.pos,24);x.strokeStyle=T.ac;x.lineWidth=10;x.beginPath();x.roundRect(PX,PY,PW,PH,24);x.stroke()}
+    cardPhoto(x,im,foc,PX,PY,PW,PH,o.pos,24,o.hx);x.strokeStyle=T.ac;x.lineWidth=10;x.beginPath();x.roundRect(PX,PY,PW,PH,24);x.stroke()}
   /* 名前と、選んだときだけ戦闘力（相性） */
   const y0=PY+PH;x.fillStyle=T.ink;fitFont(x,nm,900,58,900,30,F);x.fillText(nm,W/2,y0+74);
   if(showPw){
@@ -1883,7 +1888,7 @@ function ngPaint(){const C=CARD[ngK],o=ngO();
   $('#ngT').textContent=C.em+' '+C.name+'をつくる';$('#ngImg').alt=C.name+'のプレビュー';
   $('#ngG').innerHTML=C.g.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');$('#ngTh').innerHTML=C.th.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');
   $('#ngPwL').textContent=ngSrc&&ngSrc.pair?'相性（％）':'戦闘力（POWER・必殺技）';$('#ngMsgL').textContent='ひとこと（空欄なら「'+C.msg0+'」が入ります）';$('#ngNote').textContent=C.note;
-  $('#ngSave').className='btn '+C.btn;
+  $('#ngSave').className='btn '+C.btn;const pr=!!(ngSrc&&ngSrc.pair);$('#ngHx').hidden=pr;$('#ngHxa').hidden=!pr;$('#ngHxb').hidden=!pr;
   document.querySelectorAll('#ngM .ngc').forEach(el=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',o[el.dataset.k]===b.dataset.v)))}
 function ngIdle(){$('#ngSave').disabled=false;$('#ngSave').textContent=(phoneShare()?'📤 ':'⬇ ')+CARD[ngK].name+(phoneShare()?'を保存・共有':'を保存')}
 async function ngRender(){if(!ngSrc)return;const my=++ngSeq;$('#ngSave').disabled=true;$('#ngSave').textContent='⏳ '+CARD[ngK].name+'を作っています…';ngFile=null;ngBlob=null;
@@ -1891,7 +1896,7 @@ async function ngRender(){if(!ngSrc)return;const my=++ngSeq;$('#ngSave').disable
   let c;try{c=await seasonImg(ngK,ngSrc,ngO())}catch(e){toast(t('imgFail'));ngIdle();return}if(my!==ngSeq)return;$('#ngImg').src=c.toDataURL('image/jpeg',.85);
   c.toBlob(b=>{if(my!==ngSeq||!b)return;ngBlob=b;try{ngFile=new File([b],ngName(),{type:'image/png'})}catch(e){}ngIdle()},'image/png')}
 /* 開くたびに：戦闘力は「入れない」、写真の位置は「おまかせ」、ひとことは空欄から。差出人だけは年賀状とクリスマスで共通に覚えておく */
-function openCard(kind,src){if(!src||!(src.r||src.pair))return;ngK=kind;ngSrc=src;const o=ngO();o.pw='off';o.pos='auto';o.msg='';o.from=CFROM;$('#ngMsg').value='';$('#ngFrom').value=CFROM;ngPaint();
+function openCard(kind,src){if(!src||!(src.r||src.pair))return;ngK=kind;ngSrc=src;const o=ngO();o.pw='off';o.pos='auto';o.hx=o.hxa=o.hxb='auto';o.msg='';o.from=CFROM;$('#ngMsg').value='';$('#ngFrom').value=CFROM;ngPaint();
   $('#ngImg').removeAttribute('src');$('#ngM').classList.add('on');ngRender();ev(kind)}
 const openNenga=r=>openCard('nenga',{r});
 $('#ngM').addEventListener('click',e=>{const b=e.target.closest('.ngc button');if(!b)return;ngO()[b.parentElement.dataset.k]=b.dataset.v;ngPaint();ngRender()});
