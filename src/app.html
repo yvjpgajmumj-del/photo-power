@@ -2044,7 +2044,7 @@ function omiPick(h,obj,col,animal){const rnd=k=>{let x=(h^Math.imul(k+1,26544357
 async function omiImg(src,res,name){
   const F=getComputedStyle(document.documentElement).getPropertyValue('--f'),Y=omiYear();
   try{await Promise.all([document.fonts.load('900 56px '+F,(name||'')+res.items.map(x=>x.join('')).join('')+res.item+res.color),document.fonts.load('700 40px "Chakra Petch"','0123456789')]);await document.fonts.ready}catch(e){}
-  const W=1200,H=1776,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),RED='#b8141f',INK='#2b1a14',GOLD='#c9a227';
+  const W=1200,H=1880,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),RED='#b8141f',INK='#2b1a14',GOLD='#c9a227';
   x.fillStyle='#fbf7ef';x.fillRect(0,0,W,H);x.globalAlpha=.05;x.fillStyle=INK;for(let i=0;i<900;i++)x.fillRect((i*7919)%W,(i*104729)%H,2,2);x.globalAlpha=1;
   x.strokeStyle=RED;x.lineWidth=10;x.strokeRect(34,34,W-68,H-68);x.lineWidth=3;x.strokeRect(54,54,W-108,H-108);
   /* 上の帯 */
@@ -2054,6 +2054,11 @@ async function omiImg(src,res,name){
   /* 運勢 */
   const who=(name||'').trim();x.fillStyle='#8a6d3b';x.font='800 34px '+F;x.fillText(who?who+' の運勢':'今年の運勢',W/2,760);
   x.fillStyle=RED;x.font='900 '+(res.lv.length>1?190:220)+'px '+MINF;x.fillText(res.lv,W/2,950);
+  /* 大吉と凶だけ、ハンコで「話のネタ」にする（凶は出る確率7%のレア） */
+  const stp=res.lv==='大吉'?['大当たり','#c9a227']:res.lv==='凶'?['レア！7%','#6b3fa0']:null;
+  if(stp){const lw=x.measureText(res.lv).width;x.save();x.translate(W/2+lw/2+120,840);x.rotate(-.22);x.strokeStyle=stp[1];x.fillStyle=stp[1];x.lineWidth=7;
+    x.beginPath();x.arc(0,0,92,0,Math.PI*2);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,78,0,Math.PI*2);x.stroke();
+    x.font='900 34px '+F;x.textAlign='center';x.textBaseline='middle';fitFont(x,stp[0],900,34,140,20,F);x.fillText(stp[0],0,0);x.restore();x.textAlign='center';x.textBaseline='alphabetic'}
   x.fillStyle=INK;fitFont(x,res.msg,700,36,1000,24,MINF);x.fillText(res.msg,W/2,1022);
   x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();x.moveTo(150,1062);x.lineTo(W-150,1062);x.stroke();
   /* 項目 */
@@ -2062,10 +2067,17 @@ async function omiImg(src,res,name){
   x.strokeStyle=GOLD;x.beginPath();x.moveTo(150,y-28);x.lineTo(W-150,y-28);x.stroke();
   x.textAlign='center';x.fillStyle='#8a6d3b';x.font='800 30px '+F;x.fillText('ラッキーアイテム',W/2-260,y+24);x.fillText('ラッキーカラー',W/2+260,y+24);
   x.fillStyle=INK;fitFont(x,res.item,900,40,440,26,F);x.fillText(res.item,W/2-260,y+82);fitFont(x,res.color,900,40,440,26,F);x.fillText(res.color,W/2+260,y+82);
-  x.globalAlpha=.42;x.fillStyle=INK;x.font='600 22px "Chakra Petch",'+F;x.fillText('PHOTO POWER  '+location.host,W/2,H-80);x.globalAlpha=1;
+  /* 下の帯：見た人も引けるように */
+  x.fillStyle=RED;x.fillRect(54,H-190,W-108,136);x.fillStyle='#fff';x.font='900 46px '+F;x.textAlign='center';
+  fitFont(x,'あなたの写真でも引いてみて → '+location.host,900,46,W-180,28,F);x.fillText('あなたの写真でも引いてみて → '+location.host,W/2,H-108);
+  x.fillStyle='#f3d77a';x.font='700 26px '+F;x.fillText('写真1枚で、今年の運勢・無料',W/2,H-68);
   return c}
 let omSrc=null,omRes=null,omBlob=null,omFile=null,omSeq=0,omT=0;
 const omName=()=>'photo-power-omikuji-'+nengaYear()+'.png';
+/* 共有するときの文。結果と「あなたも」の一言とリンク */
+const omTxt=()=>{const n=($('#omNm').value||'').trim(),lv=omRes?omRes.lv:'';
+  const head=lv==='大吉'?'大吉が出た！':lv==='凶'?'まさかの凶（出る確率7%）…':lv+'でした。';
+  return '写真おみくじ'+omiYear()+'、'+(n?n+'は':'')+head+(omRes?'\nラッキーアイテムは「'+omRes.item+'」':'')+'\nあなたの写真は何が出る？ #写真おみくじ\n'+location.origin+'/?m=omikuji&src=omishare'};
 async function omRender(){if(!omSrc||!omRes)return;const my=++omSeq;$('#omSave').disabled=true;$('#omSave').textContent='⏳ 準備中…';omBlob=null;omFile=null;
   let c;try{c=await omiImg(omSrc,omRes,$('#omNm').value)}catch(e){toast(t('imgFail'));return}if(my!==omSeq)return;
   $('#omImg').src=c.toDataURL('image/jpeg',.85);$('#omImg').hidden=false;$('#omWait').hidden=true;
@@ -2081,7 +2093,7 @@ async function openOmi(src){omSrc=src;omRes=null;$('#omImg').hidden=true;$('#omW
   const wait=1600-(performance.now()-t0);if(wait>0)await new Promise(r=>setTimeout(r,wait));omRender()}
 $('#omNm').addEventListener('input',()=>{clearTimeout(omT);omT=setTimeout(omRender,350)});
 $('#omSave').addEventListener('click',()=>{if(!omBlob)return;ev('save');
-  if(omFile&&phoneShare()&&navigator.canShare({files:[omFile]})){navigator.share({files:[omFile]}).then(()=>toast(t('saved'))).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(omBlob,omName())}});return}
+  if(omFile&&phoneShare()&&navigator.canShare({files:[omFile]})){navigator.share({files:[omFile],text:omTxt()}).then(()=>toast(t('saved'))).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(omBlob,omName())}});return}
   saveDl(omBlob,omName());toast(t('saved'))});
 $('#omiBtn').addEventListener('click',async()=>{const r=result;if(!r)return;let im=LAST&&LAST.id===r.id&&LAST.img&&LAST.img.width?LAST.img:null,foc=im&&LAST.focus||null;
   if(!im){im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=thumbOf(r)})}openOmi({img:im,obj:r.obj||'',focus:foc,name:r.name})});
