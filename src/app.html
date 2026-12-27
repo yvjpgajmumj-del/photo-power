@@ -2203,7 +2203,7 @@ $('#mvPrev').addEventListener('click',()=>{const r=result;if(r&&r.ttH&&r.ttI>0)m
 $('#mvNext').addEventListener('click',()=>{const r=result;if(r&&r.ttH&&r.ttI<r.ttH.length-1)mvSet(r,r.ttI+1)});
 /* 「画像つきでシェア」：結果が出たら共有画像を先に作っておき、押したらすぐ共有メニューを開く（スマホは1タップ） */
 let bragFile=null,bragFor=null;
-const bragTxt=r=>{const mv=isLove(r)?lmvOf(r):trait(r)[0];return (lang==='ja'?t('copyTxt',{n:r.name,p:nf(r.power),r:r.rank,m:mv}):shareBody(r))+'\n'+location.origin+'/?src=share'};
+const bragTxt=r=>{const mv=isLove(r)?lmvOf(r):trait(r)[0];return (lang==='ja'?t('copyTxt',{n:r.name,p:nf(r.power),r:r.rank,m:mv}):shareBody(r))+'\n'+(isLove(r)?location.origin+'/?src=share':chalLink(r)+'&src=share')};/* 挑戦状リンクにして、相手が測ると勝ち負けが出るようにする */
 async function prepBrag(r){bragFile=null;bragFor=r;const b=$('#bragShare');
   try{$('#brag').hidden=!!S.offline;const one=phoneShare&&phoneShare();b.textContent=one?'📤 画像つきで送って勝負する':'📤 勝負用の画像を作る';$('#bragS').hidden=!one;
     /* スマホでは「画像つきでシェア」と同じ動きになるので、「共有用の画像を作る」は隠す（パソコンでは残す） */
