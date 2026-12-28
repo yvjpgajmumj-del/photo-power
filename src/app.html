@@ -2041,8 +2041,10 @@ function omiCol(im){const c=document.createElement('canvas');c.width=c.height=32
 function omiPick(h,obj,col,animal){const rnd=k=>{let x=(h^Math.imul(k+1,2654435761))>>>0;x^=x>>>15;x=Math.imul(x,2246822507)>>>0;x^=x>>>13;return x>>>0};
   let p=rnd(0)%100,lv=OMI_LV[0];for(const L of OMI_LV){if(p<L[1]){lv=L;break}p-=L[1]}
   const cats=OMI_CAT.slice(0,animal?4:5).concat(animal?[OMI_PET]:[]);
-  return {lv:lv[0],msg:OMI_MSG[lv[0]],items:cats.map((c,i)=>[c[0],c[1][lv[2]][rnd(i+1)%3]]),item:OMI_OBJ[obj]||OMI_ITEM[rnd(9)%OMI_ITEM.length],color:OMI_COL[col]||OMI_COL2[rnd(10)%OMI_COL2.length]}}
-async function omiImg(src,res,name){
+  return {lv:lv[0],msg:OMI_MSG[lv[0]],items:cats.map((c,i)=>[c[0],c[1][lv[2]][rnd(i+1)%3]]),animal,petAlt:[OMI_PET[0],OMI_PET[1][lv[2]][rnd(5)%3]],item:OMI_OBJ[obj]||OMI_ITEM[rnd(9)%OMI_ITEM.length],color:OMI_COL[col]||OMI_COL2[rnd(10)%OMI_COL2.length]}}
+/* 認識で動物と分からなくても、名前に動物らしい言葉があれば5つ目をペット運にする */
+const OMI_PETNM=/猫|ねこ|ネコ|にゃ|ニャ|犬|いぬ|イヌ|わん|ワン|トラ|三毛|ハチワレ|柴|コーギー|チワワ|ダックス|プードル|トイプー|ポメ|ハムスター|うさぎ|ウサギ|インコ|オウム|文鳥|鳥|ペット|フェレット|モルモット|カメ|かめ/;
+async function omiImg(src,res,name){if(res&&res.petAlt&&!res.animal&&OMI_PETNM.test(name||''))res={...res,items:res.items.slice(0,4).concat([res.petAlt])};
   const F=getComputedStyle(document.documentElement).getPropertyValue('--f'),Y=omiYear();
   try{await Promise.all([document.fonts.load('900 56px '+F,(name||'')+res.items.map(x=>x.join('')).join('')+res.item+res.color),document.fonts.load('700 40px "Chakra Petch"','0123456789')]);await document.fonts.ready}catch(e){}
   const W=1200,H=1880,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),RED='#b8141f',INK='#2b1a14',GOLD='#c9a227';
@@ -2090,7 +2092,7 @@ async function openOmi(src){omSrc=src;omRes=null;$('#omImg').hidden=true;$('#omW
   /* ラッキーアイテムは、いちばん大きい物だけでなく、写っている物を順に見て一覧にあるものを使う */
   const labs=[src.obj!==undefined?src.obj:(seen&&seen.obj)||'',...((seen&&seen.labels)||[]),...((seen&&seen.feat&&seen.feat.objs)||[])].filter(l=>l&&!UNSURE.has(l));
   const BG=new Set(['dining table','couch','bed','potted plant','tv','clock','vase']),obj=labs.find(l=>OMI_OBJ[l]&&!BG.has(l))||labs.find(l=>OMI_OBJ[l])||labs[0]||'',col=src.col||omiCol(src.img)||(seen&&seen.feat&&seen.feat.col)||'';omSrc.focus=src.focus||(seen&&seen.focus)||null;
-  const og=OBJG[obj],animal=['cat','dog','bird','beast','rabbit','otter','panda','hamster'].includes(og);
+  const ANI=['cat','dog','bird','beast','rabbit','otter','panda','hamster'],animal=ANI.includes(OBJG[obj])||labs.some(l=>ANI.includes(OBJG[l]))||src.cat==='animal'||!!(seen&&seen.cat==='animal');
   omRes=omiPick(omiHash(src.img),obj,col,animal);
   const wait=1600-(performance.now()-t0);if(wait>0)await new Promise(r=>setTimeout(r,wait));omRender()}
 $('#omNm').addEventListener('input',()=>{clearTimeout(omT);omT=setTimeout(omRender,350)});
@@ -2100,7 +2102,7 @@ $('#omSave').addEventListener('click',()=>{if(!omBlob)return;ev('save');
   if(omFile&&phoneShare()&&navigator.canShare({files:[omFile]})){navigator.share({files:[omFile],text:omTxt()}).then(()=>toast(t('saved'))).catch(e=>{if(!e||e.name!=='AbortError'){toast(t('saveFail'));saveDl(omBlob,omName())}});return}
   saveDl(omBlob,omName());toast(t('saved'))});
 $('#omiBtn').addEventListener('click',async()=>{const r=result;if(!r)return;let im=LAST&&LAST.id===r.id&&LAST.img&&LAST.img.width?LAST.img:null,foc=im&&LAST.focus||null;
-  if(!im){im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=thumbOf(r)})}openOmi({img:im,obj:r.obj||'',focus:foc,name:r.name})});
+  if(!im){im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=thumbOf(r)})}openOmi({img:im,obj:r.obj||'',focus:foc,name:r.name,cat:r.cat})});
 try{if(lang==='ja'&&omiSeason()){$('#qOmi').hidden=false;$('#qOmiT').textContent='写真おみくじ'+omiYear();if(START_M==='omikuji'){const b=document.querySelector('#qs .qbat');b.classList.replace('qmain','qsub');$('#qOmi').classList.replace('qsub','qmain')}
   /* 1/1〜1/3（日本時間）は、おみくじをメインのボタンのすぐ下（クイズより上）に出す */
   else if(!START_M&&(d=>d.getUTCMonth()===0&&d.getUTCDate()<=3)(new Date(Date.now()+9*3600e3))){const q=$('#qz');q.parentNode.insertBefore($('#qOmi'),q)}}}catch(e){}
