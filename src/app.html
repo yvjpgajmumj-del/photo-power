@@ -2057,7 +2057,7 @@ async function omiImg(src,res,name){
   x.fillStyle=RED;x.font='900 '+(res.lv.length>1?190:220)+'px '+MINF;x.fillText(res.lv,W/2,950);
   /* 大吉と凶だけ、ハンコで「話のネタ」にする（凶は出る確率7%のレア） */
   const stp=res.lv==='大吉'?['大当たり','#c9a227']:res.lv==='凶'?['レア！7%','#6b3fa0']:null;
-  if(stp){const lw=x.measureText(res.lv).width;x.save();x.translate(W/2+lw/2+120,840);x.rotate(-.22);x.strokeStyle=stp[1];x.fillStyle=stp[1];x.lineWidth=7;
+  if(stp){const lw=x.measureText(res.lv).width;x.save();x.translate(W/2+lw/2+118,895);x.rotate(-.22);x.strokeStyle=stp[1];x.fillStyle=stp[1];x.lineWidth=7;
     x.beginPath();x.arc(0,0,92,0,Math.PI*2);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,78,0,Math.PI*2);x.stroke();
     x.font='900 34px '+F;x.textAlign='center';x.textBaseline='middle';fitFont(x,stp[0],900,34,140,20,F);x.fillText(stp[0],0,0);x.restore();x.textAlign='center';x.textBaseline='alphabetic'}
   x.fillStyle=INK;fitFont(x,res.msg,700,36,1000,24,MINF);x.fillText(res.msg,W/2,1022);
